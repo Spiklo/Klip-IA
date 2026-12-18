@@ -825,7 +825,7 @@ function syncVideos(i){
 
 // ===== Moteur audio =====
 let ac = null, master = null, mdst = null, musGain = null;
-let musEl = null, voiceEl = null, musSrc = null, voiceSrc = null, noise = null, genTimer = 0;
+let musEl = null, voiceEl = null, voiceBuf = null, voiceNode = null, musSrc = null, voiceSrc = null, noise = null, genTimer = 0;
 function ensureAC(){
   try { if (navigator.audioSession) navigator.audioSession.type = "playback" } catch(e){}
   if (ac) return true;
@@ -897,7 +897,7 @@ function play(from = 0){
   ensureAC(); ac && ac.resume();
   playing = true; t0 = performance.now() - from * 1000; $("play").textContent = "Pause"; sel = -1;
   startMusic();
-  if (voiceEl){ voiceEl.currentTime = from; voiceEl.play().catch(()=>{}) }
+  if (voiceBuf && ac){ try { voiceNode = ac.createBufferSource(); voiceNode.buffer = voiceBuf; const g = ac.createGain(); g.gain.value = 1.15; voiceNode.connect(g); g.connect(master); if (from < voiceBuf.duration) voiceNode.start(ac.currentTime + .02, from) } catch(e){} }
   const loop = () => {
     const t = (performance.now() - t0) / 1000;
     if (t >= total()){ stop(); draw(total() - .01); if (onEnd){ const f = onEnd; onEnd = null; f() } return }
@@ -905,7 +905,7 @@ function play(from = 0){
   };
   loop();
 }
-function stop(){ playing = false; cancelAnimationFrame(raf); stopMusic(); if (voiceEl) voiceEl.pause(); $("play").textContent = "Lecture"; syncVideos(-1) }
+function stop(){ playing = false; cancelAnimationFrame(raf); stopMusic(); if (voiceNode){ try { voiceNode.stop() } catch(e){} voiceNode = null } $("play").textContent = "Lecture"; syncVideos(-1) }
 $("play").onclick = () => playing ? stop() : play(cur >= total() - .05 ? 0 : cur);
 
 // ===== Scènes =====
@@ -985,15 +985,16 @@ $("mus").onchange = e => {
   $("musName").textContent = "Musique : " + f.name + " (utilisez uniquement une musique dont vous avez les droits)";
 };
 $("voiceBtn").onclick = () => $("voiceIn").click();
-function setVoice(blob, nom){
-  const url = URL.createObjectURL(blob);
-  if (!voiceEl){ voiceEl = new Audio(); voiceEl.playsInline = true; voiceEl.src = url; try { voiceSrc = attach(voiceEl) } catch(err){} }
-  else voiceEl.src = url;
-  voiceEl.onloadedmetadata = () => {
-    const d = voiceEl.duration;
-    $("voiceName").textContent = nom + (isFinite(d) ? " (" + Math.round(d) + " s)" : "") + ". Elle sera dans la vidéo exportée, la musique baisse automatiquement.";
-    if (isFinite(d) && d > total() + .3){ const k = (d + .4) / total(); S.scenes.forEach(s => s.duree = Math.round(s.duree * k * 10) / 10); renderScenes(); save(); $("voiceName").textContent += " Durées des scènes ajustées à la voix." }
-  };
+async function setVoice(blob, nom){
+  ensureAC();
+  try {
+    const buf = await blob.arrayBuffer();
+    voiceBuf = await new Promise((ok, ko) => { const pr = ac.decodeAudioData(buf, ok, ko); if (pr && pr.then) pr.then(ok, ko) });
+  } catch(e){ $("voiceName").textContent = "Ce fichier audio n'a pas pu être lu. Essayez un autre format (m4a, mp3)."; return }
+  voiceEl = true;
+  const d = voiceBuf.duration;
+  $("voiceName").textContent = nom + " (" + Math.round(d) + " s). Elle sera dans la vidéo exportée, la musique baisse automatiquement.";
+  if (d > total() + .3){ const k = (d + .4) / total(); S.scenes.forEach(s => s.duree = Math.round(s.duree * k * 10) / 10); renderScenes(); save(); $("voiceName").textContent += " Durées des scènes ajustées à la voix." }
   $("voiceBtn").textContent = "Remplacer par ma voix";
 }
 $("voiceIn").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; setVoice(f, "Votre voix : " + f.name) };
@@ -1005,7 +1006,7 @@ async function voixIA(){
     const r = await fetch(API + "/klipia-voice", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify({text: txt, voice: $("voixType").value, style: "Ton " + $("ton").value.toLowerCase() + "."})});
     if (!r.ok){ let d = {}; try { d = await r.json() } catch(e){} throw {code: d.error || "voice_error"} }
     const blob = await r.blob(); if (!blob.size) throw {code: "voice_error"};
-    setVoice(blob, "Voix off IA (" + $("voixType").selectedOptions[0].text + ")");
+    await setVoice(blob, "Voix off IA (" + $("voixType").selectedOptions[0].text + ")");
     return true;
   } catch(e){
     $("voiceName").textContent = e.code === "not_configured" ? "La voix IA sera bientôt activée sur Klip-IA." : e.code === "rate_limited" ? "Limite de voix IA atteinte aujourd'hui, réessayez demain." : e.code === "login_required" ? "Connectez-vous pour utiliser la voix IA." : e.code === "no_credit" ? "La voix IA est en pause, revenez bientôt." : "La voix IA n'a pas pu être créée, réessayez.";
@@ -1393,8 +1394,8 @@ $("pSave").onclick = () => askChoice(() => {
   save(); renderProjets();
 }, "Avant d'enregistrer votre projet");
 $("undo").onclick = () => undo();
-$("newP").onclick = () => { $("pNew").click(); { const y = $("askBox").getBoundingClientRect().top + scrollY - ($("etapes").offsetHeight + 84); window.scrollTo({top: Math.max(0, y), behavior: "smooth"}) } setTimeout(() => { try { $("askQ").focus({preventScroll: true}) } catch(e){} }, 600) };
-$("pNew").onclick = () => { stop(); for (const k in media) delete media[k]; setProject(localScript($("sujet").value.trim() || "Ma nouvelle vidéo", +$("duree").value)); $("genStat").textContent = "Nouveau projet créé." };
+$("newP").onclick = () => { $("pNew").click(); const top = () => { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; window.scrollTo(0, 0) }; top(); setTimeout(top, 150); setTimeout(top, 500) };
+$("pNew").onclick = () => { stop(); voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Voix off : touchez « Créer la voix », ou ajoutez votre propre voix."; for (const k in media) delete media[k]; setProject(localScript($("sujet").value.trim() || "Ma nouvelle vidéo", +$("duree").value)); $("genStat").textContent = "Nouveau projet créé." };
 $("pList").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const l = projets();
   if (b.dataset.o != null){ const p = l[+b.dataset.o]; if (!p) return; stop(); for (const k in media) delete media[k]; setProject(JSON.parse(JSON.stringify(p.data))); S.pid = p.id; save(); $("genStat").textContent = "Projet « " + p.nom + " » ouvert."; location.hash = "studio" }
@@ -1561,12 +1562,13 @@ $("askGo").onclick = async () => {
 Voici son projet actuel (JSON) : ${JSON.stringify(etat)}
 Exécute sa demande en modifiant le projet. Possibilités :
 - scenes : renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi aucun/nb/vintage/chaud/froid/cine, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi fondu/glisse/zoom/flash, anim parmi pop/rebond/monte, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
+- voixoff : le texte COMPLET que la voix off lira, naturel, dans la langue du projet, qui correspond aux scènes (environ 2,3 mots par seconde de vidéo). Renvoie-le toujours si tu modifies les scènes ou si le client parle de voix, de narration ou d'explication.
 - musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules, aucun (aucun = pas de texte sur la vidéo). format parmi 916, 11, 169. titre, description, hashtags.
 - clips : scènes (index dans la nouvelle liste) où mettre un VRAI clip vidéo filmé, avec 2 à 4 mots-clés en anglais pour le chercher dans une banque de vidéos gratuites.
 - dessiner : scènes où dessiner une illustration, avec une description visuelle courte en anglais.
 - medias : si le client veut des musiques ou sons précis, donne des mots-clés de recherche.
 N'inclus que les champs que tu modifies. N'utilise jamais de musique ou d'image protégée par le droit d'auteur.
-Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en français, chaleureux","scenes":[{"n":0,"texte":"..."}],"musique":"pop","sousTitres":"karaoke","format":"916","titre":"","description":"","hashtags":["#..."],"clips":[{"scene":0,"recherche":"baker bread oven"}],"dessiner":[{"scene":0,"visuel":"..."}],"motsCles":"mots-clés en anglais si recherche de musique ou son"}`);
+Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en français, chaleureux","scenes":[{"n":0,"texte":"..."}],"musique":"pop","sousTitres":"karaoke","format":"916","titre":"","description":"","voixoff":"texte complet de la voix off","hashtags":["#..."],"clips":[{"scene":0,"recherche":"baker bread oven"}],"dessiner":[{"scene":0,"visuel":"..."}],"motsCles":"mots-clés en anglais si recherche de musique ou son"}`);
     let html = esc(p.reponse || "C'est fait.");
     if (Array.isArray(p.scenes) && p.scenes.length){
       const neu = p.scenes.slice(0, 20).map(x => { const o = reg[+x.n]; const b = o && +x.n >= 0 ? {...o} : {id: rid(), texte: "", duree: 3, svg: ""}; for (const k of ["texte","duree","couleurs","fond","filtre","son","trans","anim","emoji"]) if (x[k] != null) b[k] = x[k]; return b });
@@ -1576,6 +1578,8 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
     }
     if (p.titre) S.titre = String(p.titre);
     if (p.description) S.description = String(p.description);
+    const voixChange = typeof p.voixoff === "string" && p.voixoff.trim().length > 10;
+    if (voixChange) S.voixoff = p.voixoff.trim();
     if (Array.isArray(p.hashtags) && p.hashtags.length) S.hashtags = p.hashtags.map(String).slice(0, 12);
     if (["karaoke","classique","neon","encadre","majuscules","aucun"].includes(p.sousTitres)){ S.style = p.sousTitres; $("stSel").value = p.sousTitres; if (p.sousTitres !== "aucun") lastSub = p.sousTitres; setSubs(p.sousTitres !== "aucun") }
     if (["pop","lofi","electro","inspi","suspense","aucune"].includes(p.musique)) $("musSel").value = p.musique;
@@ -1595,6 +1599,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
       await Promise.all(des.map(x => dessinerUne(regN[+x.scene], String(x.visuel || regN[+x.scene].texte), $("sujet").value.trim() || S.titre, illuJob).catch(() => {})));
     }
     renderScenes();
+    if ((voixChange || /voix|parle|parler|explique|raconte|narrat|commente|dialogue/i.test(q)) && ($("voixOn").checked || /voix|parle|parler|explique|raconte|narrat|commente/i.test(q))){ $("askStat").textContent = "Enregistrement de la voix off…"; if (await voixIA()) html += "<br>🎙️ Voix off ajoutée : touchez Lecture pour l'écouter." }
     const kw = String(p.motsCles || "").trim();
     if (kw) html += `<br><span class="note">Musiques et sons gratuits pour « ${esc(kw)} » :</span><br>` + searchLinks(kw).slice(0, 6).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("") + `<br><span class="note">Téléchargez le fichier, puis ajoutez-le dans « Son » ou une scène. Vérifiez la licence.</span>`;
     askLog("c", html);
