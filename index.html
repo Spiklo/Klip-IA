@@ -313,13 +313,16 @@ body.fsOn{overflow:hidden}
 .fseBibA .sig{flex:none;border:0;background:none;color:#ffffff80;font-size:16px;width:30px;min-height:36px}
 /* ===== Micro ===== */
 .micw{position:relative}
-.micw>textarea,.micw>input{padding-right:58px!important}
+.micw>textarea,.micw>input{padding-right:110px!important}
+.plusb{position:absolute;right:58px;bottom:8px;width:44px;height:44px;min-height:0;border-radius:50%;border:1px solid var(--line);padding:0;background:#fff;color:var(--ink);font:600 28px/1 Inter,sans-serif;display:grid;place-items:center;cursor:pointer;z-index:1;box-shadow:0 4px 14px -6px #0b102044}
+.micw.inp .plusb{top:50%;bottom:auto;transform:translateY(-50%);width:38px;height:38px;right:52px;font-size:24px}
+.fse .plusb{background:#ffffff1f;border-color:#ffffff40;color:#fff}
 .micb{position:absolute;right:8px;bottom:8px;width:44px;height:44px;min-height:0;border-radius:50%;border:0;padding:0;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:var(--glow);cursor:pointer;z-index:1}
 .micw.inp .micb{top:50%;bottom:auto;transform:translateY(-50%);width:38px;height:38px}
 .micb.on{background:#ef4444;animation:micP 1.2s ease-in-out infinite}
 .micb:disabled{opacity:.6}
 @keyframes micP{0%,100%{box-shadow:0 0 0 0 #ef444466}50%{box-shadow:0 0 0 10px #ef444400}}
-.mict{position:absolute;right:58px;bottom:16px;z-index:1;background:#0b1020;color:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;pointer-events:none;white-space:nowrap;max-width:calc(100% - 70px);overflow:hidden;text-overflow:ellipsis}
+.mict{position:absolute;right:110px;bottom:16px;z-index:1;background:#0b1020;color:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;pointer-events:none;white-space:nowrap;max-width:calc(100% - 122px);overflow:hidden;text-overflow:ellipsis}
 .micw.inp .mict{bottom:auto;top:50%;transform:translateY(-50%)}
 .mict[hidden]{display:none}
 </style>
@@ -1589,11 +1592,22 @@ Réponds uniquement avec ce JSON : {"svg":"<svg ...>...</svg>"}`);
 }
 // ===== Mes photos en un geste =====
 $("addPh").onclick = () => $("medMulti").click();
+// Place les photos et vidéos du client dans les scènes libres, et crée de nouvelles scènes s'il en manque
+function ajouterMedias(files){
+  files = [...files].filter(f => /^(image|video)\//.test(f.type)).slice(0, 30); if (!files.length) return 0;
+  if (!S.scenes || !S.scenes.length) setProject(localScript($("sujet").value || "Ma vidéo", 15));
+  const libres = S.scenes.filter(x => !x.kind && !media[x.id] && !x.clip);
+  files.forEach((f, k) => {
+    let sc = libres[k];
+    if (!sc){ sc = {id: rid(), texte: "", duree: f.type.startsWith("video") ? 5 : 3, couleurs: PAL[S.scenes.length % PAL.length], fond: "uni", filtre: "aucun", son: "whoosh", emoji: "", trans: "fondu", anim: "pop"}; const end = S.scenes.at(-1)?.kind === "outro" ? S.scenes.length - 1 : S.scenes.length; S.scenes.splice(end, 0, sc) }
+    delete sc.clip; putMedia(sc.id, f);
+  });
+  renderScenes(); save();
+  return files.length;
+}
 $("medMulti").onchange = e => {
-  const files = [...e.target.files]; e.target.value = ""; if (!files.length) return;
-  let free = S.scenes.filter(x => !x.kind && !media[x.id]); if (free.length < files.length) free = S.scenes.filter(x => !x.kind);
-  files.slice(0, free.length).forEach((f, k) => putMedia(free[k].id, f));
-  $("genStat").textContent = Math.min(files.length, free.length) + " photo(s) placée(s) dans vos scènes, avec zoom animé.";
+  const n = ajouterMedias(e.target.files); e.target.value = ""; if (!n) return;
+  $("genStat").textContent = n + " photo(s) ou vidéo(s) placée(s) dans vos scènes.";
 };
 
 // ===== Traduction =====
@@ -2139,7 +2153,9 @@ $("format").addEventListener("change", setFormat);
 const MIC_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';
 const STOP_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-let micActif = null, srKO = false;
+let micActif = null, srKO = false, plusCible = null;
+{ const pi = document.createElement("input"); pi.type = "file"; pi.id = "plusIn"; pi.accept = "image/*,video/*"; pi.multiple = true; pi.hidden = true; document.body.appendChild(pi);
+  pi.onchange = () => { const n = ajouterMedias(pi.files); pi.value = ""; const t = plusCible; if (t){ t.hidden = false; t.textContent = n ? n + " photo(s)/vidéo(s) ajoutée(s) à la vidéo ✓" : "Choisissez des photos ou des vidéos"; setTimeout(() => t.hidden = true, 3500) } } }
 const micLang = () => ({"English":"en-US","Español":"es-ES","العربية":"ar-SA","Deutsch":"de-DE","Italiano":"it-IT","Português":"pt-PT"}[$("langue") && $("langue").value] || "fr-FR");
 function attachMic(field){
   if (!field || field.dataset.mic) return; field.dataset.mic = "1";
@@ -2147,7 +2163,9 @@ function attachMic(field){
   field.parentNode.insertBefore(w, field); w.appendChild(field);
   const b = document.createElement("button"); b.type = "button"; b.className = "micb"; b.innerHTML = MIC_SVG; b.setAttribute("aria-label", "Parler au lieu d'écrire");
   const t = document.createElement("span"); t.className = "mict"; t.hidden = true;
-  w.append(b, t);
+  const pl = document.createElement("button"); pl.type = "button"; pl.className = "plusb"; pl.textContent = "+"; pl.setAttribute("aria-label", "Ajouter mes photos ou vidéos");
+  pl.onclick = () => { plusCible = t; $("plusIn").click() };
+  w.append(pl, b, t);
   b.onclick = () => { if (micActif && micActif.btn === b) micActif.stop(); else micDemarrer(field, b, t) };
 }
 function micEtat(b, t, on, txt){ b.classList.toggle("on", !!on); b.innerHTML = on ? STOP_SVG : MIC_SVG; b.setAttribute("aria-label", on ? "Arrêter le micro" : "Parler au lieu d'écrire"); t.hidden = !txt; t.textContent = txt || "" }
