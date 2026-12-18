@@ -1,6 +1,8 @@
 import { cors, hit, json, member, evt } from "./common.ts";
 // Fichiers autorisés à passer par le proxy (vidéos, photos, musiques, sons)
 const OK_HOSTS = /^https:\/\/((videos|images)\.pexels\.com|cdn\.pixabay\.com|pixabay\.com\/get|cdn\.freesound\.org|freesound\.org\/data|upload\.wikimedia\.org|([\w-]+\.)?storage\.jamendo\.com|mp3l\.jamendo\.com|ccmixter\.org\/content)\//;
+// Clé Pexels refusée (émission de clés en pause chez Pexels) : on la met de côté quelques heures, Pixabay prend le relais
+let pexKO = 0;
 const clean = (v?: string) => (v || "").trim().replace(/^["']|["']$/g, "");
 const STOP = new Set(["a","an","the","of","in","on","at","with","and","for","to","by","from","is","her","his","their","its","video","footage","clip","shot","stock","close","up","view"]);
 const words = (s: string) => String(s || "").toLowerCase().replace(/[^a-z0-9à-ÿ ]+/g, " ").split(/\s+/).filter(w => w.length > 1 && !STOP.has(w)).map(w => w.replace(/(ies)$/, "y").replace(/(es|s)$/, ""));
@@ -106,7 +108,7 @@ Deno.serve(async (req) => {
   if (!(await hit(w, "media", 600, 20000))) return json(req, { error: "rate_limited" }, 429);
   const qw = words(q);
   const ck = type + "|" + (type === "videos" || type === "photos" ? ori : "") + "|" + qw.join(" ");
-  let items: any[] | null = await cacheGet(ck);
+  let items: any[] | null = await cacheGet(ck), pixKO = false;
   if (!items) {
     const errs: unknown[] = [];
     if (type === "music" || type === "sfx") {
@@ -117,8 +119,8 @@ Deno.serve(async (req) => {
     } else {
       if (!pix && !pex) return json(req, { error: "not_configured" }, 503);
       const res = await Promise.all([
-        pix ? pixabay(pix, q, type, ori).catch(e => { errs.push(e); return [] }) : [],
-        pex ? pexels(pex, q, type, ori).catch(e => { errs.push(e); return [] }) : [],
+        pix ? pixabay(pix, q, type, ori).catch(e => { errs.push(e); if (e === 400 || e === 401 || e === 403) pixKO = true; return [] }) : [],
+        pex && Date.now() > pexKO ? pexels(pex, q, type, ori).catch(e => { if (e === 401 || e === 403) { pexKO = Date.now() + 6 * 3600e3; console.log("pexels_key_refused", e) } else errs.push(e); return [] }) : [],
       ]);
       items = res.flat();
       if (type === "videos") {
@@ -129,7 +131,7 @@ Deno.serve(async (req) => {
     const seen = new Set<string>();
     items = items.filter(x => !seen.has(x.url) && seen.add(x.url)).map(x => { const s = score(qw, x.tags) - (x._o || 0); delete x._o; return { ...x, score: Math.round(s * 100) / 100 } });
     items.sort((a, b) => b.score - a.score);
-    if (errs.some(e => e === 401 || e === 403) && (type === "videos" || type === "photos")) await evt("media_error", errs.map(String).join(","));
+    if (pixKO && (type === "videos" || type === "photos")) await evt("media_error", "pixabay " + errs.map(String).join(","));
     if (!items.length && errs.length) return json(req, { error: "media_error", status: errs.map(String) }, 502);
     if (items.length) await cachePut(ck, items);
   }
