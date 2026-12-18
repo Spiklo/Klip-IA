@@ -980,7 +980,7 @@ $("tpl").innerHTML = TEMPLATES.map((t, i) => `<button data-i="${i}">${esc(t[0])}
 $("tpl").onclick = e => { const b = e.target.closest("button"); if (!b) return; const t = TEMPLATES[+b.dataset.i]; $("sujet").value = t[1]; $("ton").value = t[2]; $("gen").click() };
 
 // ===== IA : génération =====
-const aiErr = e => e && e.code === "rate_limited" ? "L'IA est très sollicitée, réessayez dans un instant." : e && e.code === "not_configured" ? "L'IA est en cours d'activation sur Klip-IA." : e && e.code === "network" ? "Pas de connexion internet." : "L'IA n'a pas pu répondre.";
+const aiErr = e => e && e.code === "rate_limited" ? "L'IA est très sollicitée, réessayez dans un instant." : e && e.code === "not_configured" ? "L'IA est en cours d'activation sur Klip-IA." : e && e.code === "network" ? "Pas de connexion internet." : e && e.code === "no_credit" ? "L'IA de Klip-IA est en pause (crédit épuisé), revenez bientôt." : e && e.code === "bad_key" ? "L'IA de Klip-IA est en maintenance, revenez dans un instant." : "L'IA n'a pas pu répondre.";
 $("gen").onclick = async () => {
   const sujet = $("sujet").value.trim() || "Ma vidéo", sec = +$("duree").value;
   stop();
