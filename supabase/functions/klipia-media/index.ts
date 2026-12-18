@@ -1,6 +1,6 @@
 import { cors, hit, json, member, evt } from "./common.ts";
 // Fichiers autorisés à passer par le proxy (vidéos, photos, musiques, sons)
-const OK_HOSTS = /^https:\/\/((videos|images)\.pexels\.com|cdn\.pixabay\.com|pixabay\.com\/get|cdn\.freesound\.org|freesound\.org\/data|upload\.wikimedia\.org|([\w-]+\.)?storage\.jamendo\.com|mp3l\.jamendo\.com|ccmixter\.org\/content)\//;
+const OK_HOSTS = /^https:\/\/((videos|images)\.pexels\.com|cdn\.pixabay\.com|pixabay\.com\/get|cdn\.freesound\.org|freesound\.org\/data|upload\.wikimedia\.org|([\w-]+\.)?storage\.jamendo\.com|mp3l\.jamendo\.com|ccmixter\.org\/content|images-assets\.nasa\.gov|live\.staticflickr\.com|farm\d+\.staticflickr\.com|uikdyqgfobcewvcuuzle\.supabase\.co\/storage\/v1\/object\/public\/communaute)\//;
 // Clé Pexels refusée (émission de clés en pause chez Pexels) : on la met de côté quelques heures, Pixabay prend le relais
 let pexKO = 0;
 const clean = (v?: string) => (v || "").trim().replace(/^["']|["']$/g, "");
@@ -98,6 +98,47 @@ async function openverse(q: string, type: string){
   return items;
 }
 
+// NASA (sans clé) : photos et vidéos du domaine public
+async function nasa(q: string, type: string){
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 7000);
+  try {
+    const r = await fetch(`https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=${type === "videos" ? "video" : "image"}&page_size=${type === "videos" ? 8 : 20}`, { signal: ctl.signal });
+    if (!r.ok) throw r.status;
+    const its = ((await r.json())?.collection?.items || []).slice(0, type === "videos" ? 6 : 20);
+    const out = await Promise.all(its.map(async (it: any) => {
+      const d = it.data?.[0] || {}, th = (it.links || []).find((l: any) => l.rel === "preview")?.href || "";
+      let url = "";
+      if (type === "videos") { try { const m = await (await fetch(it.href, { signal: ctl.signal })).json(); url = (m || []).find((u: string) => /~mobile\.mp4$/.test(u)) || (m || []).find((u: string) => /~(medium|small)\.mp4$/.test(u)) || "" } catch (_) {} }
+      else url = th.replace("~thumb.", "~medium.");
+      url = String(url).replace(/^http:/, "https:").replace(/ /g, "%20");
+      return url && OK_HOSTS.test(url) && { id: "na" + d.nasa_id, url, poster: th, thumb: th, auteur: "NASA", page: "https://images.nasa.gov/details/" + d.nasa_id, source: "NASA", licence: "Domaine public", credit: false, tags: (d.title || "") + " " + (d.keywords || []).join(" "), titre: d.title || "" };
+    }));
+    return out.filter(Boolean);
+  } finally { clearTimeout(t) }
+}
+
+// Openverse images (Flickr, Wikimedia… licences libres)
+async function ovImages(q: string, ori: string){
+  if (Date.now() < ovKO) throw 429;
+  const tok = await ovToken(), h: Record<string, string> = { "User-Agent": "Klip-IA/1.0 (https://spiklo.github.io/Klip-IA/)" };
+  if (tok) h.Authorization = "Bearer " + tok;
+  const r = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&license=cc0,pdm,by&page_size=20&mature=false${ori === "portrait" ? "&aspect_ratio=tall" : ori === "landscape" ? "&aspect_ratio=wide" : ""}`, { headers: h });
+  if (r.status === 429) ovKO = Date.now() + 90e3;
+  if (!r.ok) throw r.status;
+  return ((await r.json()).results || []).filter((a: any) => a.url && OK_HOSTS.test(a.url)).map((a: any) => ({ id: "oi" + a.id, url: a.url, thumb: a.thumbnail || a.url, w: a.width, h: a.height, auteur: a.creator || "", page: a.foreign_landing_url || "", source: a.source === "flickr" ? "Flickr" : a.source === "wikimedia" ? "Wikimedia" : String(a.source || "Openverse"), licence: (a.license || "").toUpperCase(), credit: a.license !== "cc0" && a.license !== "pdm", tags: (a.tags || []).map((t: any) => t.name).join(" ") + " " + (a.title || ""), titre: a.title || "" }));
+}
+
+// Communauté Klip-IA : fichiers partagés par les membres
+async function communaute(type: string, mots: string[]){
+  const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const ws = [...new Set(mots.map(w => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(w => w.length > 2))].slice(0, 6);
+  if (!ws.length) return [];
+  const or = ws.flatMap(w => [`titre.ilike.*${w}*`, `tags.ilike.*${w}*`]).join(",");
+  const r = await fetch(`${url}/rest/v1/klipia_partages?select=id,titre,tags,pseudo,chemin,duree&type=eq.${type}&masque=eq.false&or=(${encodeURIComponent(or)})&order=created_at.desc&limit=20`, { headers: { apikey: key, Authorization: "Bearer " + key } });
+  if (!r.ok) throw r.status;
+  return (await r.json()).map((a: any) => { const f = `${url}/storage/v1/object/public/communaute/${a.chemin}`; return { id: "km" + a.id, pid: a.id, url: f, poster: type === "photos" ? f : "", thumb: type === "photos" ? f : "", dur: a.duree || 0, titre: a.titre, auteur: a.pseudo || "Membre Klip-IA", page: "", source: "Communauté", licence: "Partage Klip-IA", credit: false, tags: a.titre + " " + a.tags } });
+}
+
 // Jamendo (clé gratuite JAMENDO_CLIENT_ID) : musiques sous licence Creative Commons, crédit à citer
 async function jamendo(id: string, q: string){
   const r = await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(id)}&format=json&limit=20&audioformat=mp32&search=${encodeURIComponent(q)}&order=relevance`);
@@ -178,7 +219,7 @@ Deno.serve(async (req) => {
   if (!w) return json(req, { error: "login_required" }, 401);
   if (!(await hit(w, "media", 600, 20000))) return json(req, { error: "rate_limited" }, 429);
   let qw = words(q);
-  const ck = "v4|" + type + "|" + (type === "videos" || type === "photos" ? ori : "") + "|" + qw.join(" ");
+  const ck = "v5|" + type + "|" + (type === "videos" || type === "photos" ? ori : "") + "|" + qw.join(" ");
   let items: any[] | null = await cacheGet(ck), pixKO = false;
   if (!items) {
     const errs: unknown[] = []; let tent = 0;
@@ -199,7 +240,10 @@ Deno.serve(async (req) => {
     } else {
       if (!pix && !pex) return json(req, { error: "not_configured" }, 503);
       tent = (pix ? 1 : 0) + (pex && Date.now() > pexKO ? 1 : 0);
+      tent += 1 + (type === "photos" ? 1 : 0);
       const res = await Promise.all([
+        nasa(q, type).catch(e => { errs.push("nasa " + e); return [] }),
+        type === "photos" ? ovImages(q, ori).catch(e => { errs.push("ovimages " + e); return [] }) : [],
         pix ? pixabay(pix, q, type, ori).catch(e => { errs.push(e); if (e === 400 || e === 401 || e === 403) pixKO = true; return [] }) : [],
         pex && Date.now() > pexKO ? pexels(pex, q, type, ori).catch(e => { if (e === 401 || e === 403) { pexKO = Date.now() + 6 * 3600e3; console.log("pexels_key_refused", e) } else errs.push(e); return [] }) : [],
       ]);
@@ -218,5 +262,7 @@ Deno.serve(async (req) => {
     if (!items.length && errs.length && errs.length >= tent) return json(req, { error: "media_error", status: errs.map(String) }, 502);
     if (items.length) await cachePut(ck, items);
   }
-  return json(req, { items: items.slice(0, n), q: trads.get(type + "|" + (u.searchParams.get("q") || "").slice(0, 90).trim()) || "" });
+  // La communauté n'est jamais mise en cache : les nouveaux partages apparaissent tout de suite
+  try { const q0 = (u.searchParams.get("q") || "").slice(0, 90).trim(), cm = await communaute(type, words(q0 + " " + (trads.get(type + "|" + q0) || ""))); if (cm.length) items = [...cm, ...(items || []).filter((x: any) => x.source !== "Communauté")] } catch (e) { console.log("communaute", e) }
+  return json(req, { items: (items || []).slice(0, Math.max(n, 30)), q: trads.get(type + "|" + (u.searchParams.get("q") || "").slice(0, 90).trim()) || "" });
 });

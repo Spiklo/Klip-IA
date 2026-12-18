@@ -309,6 +309,8 @@ body.fsOn{overflow:hidden}
 .fseBibG img{width:100%;height:100%;object-fit:cover;display:block}
 .fseBibG span{position:absolute;left:4px;bottom:4px;background:#000a;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:600}
 .fseBibG button:disabled{opacity:.5}
+.fseBibG .ph{position:absolute;inset:0;display:grid;place-items:center;align-content:center;font-style:normal;font-size:12px;padding:6px;text-align:center;line-height:1.3}
+.fseBibA .sig{flex:none;border:0;background:none;color:#ffffff80;font-size:16px;width:30px;min-height:36px}
 /* ===== Micro ===== */
 .micw{position:relative}
 .micw>textarea,.micw>input{padding-right:58px!important}
@@ -544,7 +546,8 @@ body.fsOn{overflow:hidden}
 <li><b>Musiques et effets de Klip-IA.</b> Les musiques, fonds animés et effets sonores créés par Klip-IA sont libres d'utilisation dans vos vidéos, y compris commerciales.</li>
 <li><b>Dons.</b> Les dons sont volontaires, sans contrepartie, et versés à l'éditrice à titre personnel. Ils ne donnent droit à aucun reçu fiscal ni réduction d'impôt. Le paiement est traité par Stripe.</li>
 <li><b>Responsabilité.</b> L'éditrice ne peut être tenue responsable de l'usage fait des contenus créés par les utilisateurs, ni des sites tiers vers lesquels pointent les liens.</li>
-<li><b>Signalement.</b> Pour signaler un contenu ou un abus : troc-france@outlook.fr.</li>
+<li><b>Bibliothèque de la communauté.</b> En partageant un fichier, vous déclarez l'avoir créé ou avoir le droit de le partager, et vous autorisez tous les membres de Klip-IA à l'utiliser gratuitement dans leurs vidéos, y compris commerciales. Sont interdits les œuvres protégées d'autrui (musiques, films, clips d'artistes), les images de personnes sans leur accord et tout contenu illégal. Tout fichier signalé peut être retiré sans préavis.</li>
+<li><b>Signalement.</b> Pour signaler un contenu ou un abus : bouton ⚑ dans la bibliothèque, ou troc-france@outlook.fr.</li>
 <li><b>Modifications et droit applicable.</b> Ces conditions peuvent évoluer ; la date de version figure en haut de cette section. Elles sont soumises au droit français.</li>
 </ol>
 </details>
@@ -814,7 +817,7 @@ const PAL = [["#2f6bff","#7c5cff"],["#7c5cff","#00c2ff"],["#0b1020","#5b5bf6"],[
 const EMO_K = [[/coiff|cheveu|balayage|coupe/,"✂️"],[/restau|plat|cuisine|chef|recette|manger/,"🍽️"],[/boulang|pain|croissant|viennois/,"🥐"],[/gâteau|anniv|fête|10 ans|ans\b/,"🎉"],[/immo|appart|maison|visite/,"🏠"],[/chantier|rénov|artisan|travaux/,"🛠️"],[/sport|coach|muscu|fitness/,"💪"],[/mode|robe|vêtement|boutique/,"👗"],[/beauté|esthé|soin|ongle|maquill/,"💅"],[/argent|économ|prix|€|promo|offert|gratuit/,"💰"],[/astuce|idée|conseil/,"💡"],[/abonne|suivez|follow/,"🔔"],[/commentaire|dites/,"💬"],[/enregistre|garde/,"📌"],[/résultat|surpren|wow/,"🤩"],[/temps|heure|vite|rapide/,"⏱️"],[/ia\b|intelligence|robot/,"🤖"],[/vidéo|film|montage/,"🎬"],[/voix|musique|son/,"🎵"]];
 const EMO_DEF = ["✨","🔥","🚀","👉","🎯","⭐","💥","🙌"];
 function emoFor(t, i){ t = String(t || "").toLowerCase(); for (const [r, e] of EMO_K) if (r.test(t)) return e; return EMO_DEF[i % EMO_DEF.length] }
-const TRANS = [["fondu","Fondu"],["glisse","Glissé"],["zoom","Zoom"],["flash","Flash"],["noir","Fondu au noir"],["monte","Glisse vers le haut"],["rideau","Rideau"],["cercle","Cercle"],["tourne","Rotation"],["pousse","Poussée"],["dezoom","Dézoom"],["volet","Volet vertical"]];
+const TRANS = [["fondu","Fondu"],["glisse","Glissé"],["zoom","Zoom"],["flash","Flash"],["noir","Fondu au noir"],["monte","Glisse vers le haut"],["rideau","Rideau"],["cercle","Cercle"],["tourne","Rotation"],["pousse","Poussée"],["dezoom","Dézoom"],["volet","Volet vertical"],["glitch","Glitch"],["blanc","Fondu au blanc"],["losange","Losange"],["stores","Stores"],["coin","Coin"],["descend","Glisse vers le bas"]];
 const ANIMS = ["pop","rebond","monte"], ANIMS_PLUS = ["fondu","gauche","tourne","geant","chute"];
 const ANIM_NOMS = {pop: "Pop", rebond: "Rebond", monte: "Monte", fondu: "Fondu", gauche: "Glisse", tourne: "Tourne", geant: "Géant", chute: "Chute"};
 const illu = {};
@@ -1053,8 +1056,24 @@ function paintScene(i, lt, d, alpha){
   cx.fillText("Klip-IA", W - fs * .5, H - fs * .5);
   cx.globalAlpha = 1;
 }
-const FXS = [["aucun","Aucun"],["zoomlent","Zoom lent"],["dezoomlent","Dézoom lent"],["secousse","Secousse"],["pulse","Pulsation"],["balayage","Travelling"],["vhs","Rétro VHS"],["lumiere","Lumière dorée"],["paillettes","Paillettes"],["neige","Neige"],["coeurs","Cœurs"],["flashs","Flashs"],["cadre","Cadre blanc"],["bandes","Bandes ciné"]];
+const FXS = [["aucun","Aucun"],["zoomlent","Zoom lent"],["dezoomlent","Dézoom lent"],["secousse","Secousse"],["pulse","Pulsation"],["balayage","Travelling"],["vhs","Rétro VHS"],["lumiere","Lumière dorée"],["paillettes","Paillettes"],["neige","Neige"],["coeurs","Cœurs"],["flashs","Flashs"],["cadre","Cadre blanc"],["bandes","Bandes ciné"],["glitch","Glitch"],["rgb","Décalage RVB"],["grain","Grain de film"],["arcenciel","Arc-en-ciel"],["confettis","Confettis"],["bokeh","Bokeh"],["pluie","Pluie"],["feux","Feux d'artifice"],["projecteur","Projecteur"],["miroir","Miroir"],["tremble","Tremblement"],["polaroid","Polaroïd"],["zoomcoup","Zoom coup de poing"],["etoilesfx","Étoiles filantes"],["bulles","Bulles"],["vignettefx","Vignette sombre"]];
+function stickerScene(s, lt, d, W, H){
+  const st = s.stick; if (!st || !st.e) return;
+  const base = Math.min(W, H) * ({p: .14, m: .22, g: .34}[st.t] || .22), pos = {hg: [.2, .16], hd: [.8, .16], c: [.5, .42], bg: [.2, .82], bd: [.8, .82], b: [.5, .8]}[st.p] || [.8, .16];
+  let x = W * pos[0], y = H * pos[1], z = ease(lt / .35) * (lt < .35 ? 1 + Math.sin(lt / .35 * Math.PI) * .25 : 1), r = 0;
+  const a = st.a || "rebond";
+  if (a === "rebond") y -= Math.abs(Math.sin(lt * 3.4)) * base * .25;
+  if (a === "tourne") r = lt * 2.5;
+  if (a === "flotte"){ y += Math.sin(lt * 1.6) * base * .15; x += Math.cos(lt * 1.1) * base * .1; r = Math.sin(lt * 1.3) * .15 }
+  if (a === "pulse") z *= 1 + Math.sin(lt * 6) * .12;
+  if (a === "secoue") r = Math.sin(lt * 18) * .18;
+  if (a === "traverse"){ x = -base + (lt / d) * (W + base * 2) }
+  cx.save(); cx.globalAlpha = 1; cx.translate(x, y); cx.rotate(r); cx.scale(z, z);
+  cx.font = `${Math.round(base)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.shadowColor = "#0006"; cx.shadowBlur = base * .12;
+  cx.fillText(st.e, 0, 0); cx.restore();
+}
 function fxScene(s, lt, d, W, H, avant){
+  if (!avant) stickerScene(s, lt, d, W, H);
   const f = s.fx || "aucun"; if (f === "aucun") return;
   if (avant){
     let z = 1, tx = 0, ty = 0;
@@ -1063,6 +1082,10 @@ function fxScene(s, lt, d, W, H, avant){
     if (f === "pulse") z = 1 + .035 * Math.max(0, Math.sin(lt * Math.PI * 4));
     if (f === "secousse" && lt < .5){ const k = (1 - lt / .5) * W * .025; tx = (rnd(Math.floor(lt * 60)) - .5) * 2 * k; ty = (rnd(Math.floor(lt * 60) + 7) - .5) * 2 * k }
     if (f === "balayage"){ z = 1.12; tx = (lt / d - .5) * W * .1 }
+    if (f === "tremble"){ tx = Math.sin(lt * 47) * W * .006; ty = Math.cos(lt * 53) * W * .006 }
+    if (f === "zoomcoup"){ const b = (lt % .9) / .9; z = 1 + .09 * Math.max(0, 1 - b * 4) }
+    if (f === "miroir"){ cx.translate(W, 0); cx.scale(-1, 1) }
+    if (f === "polaroid"){ z = .84; ty = -H * .03 }
     if (z !== 1 || tx || ty){ cx.translate(W / 2 + tx, H / 2 + ty); cx.scale(z, z); cx.translate(-W / 2, -H / 2) }
     return;
   }
@@ -1078,6 +1101,31 @@ function fxScene(s, lt, d, W, H, avant){
     }
   }
   if (f === "flashs"){ const b = (lt * 2) % 1; if (b < .12){ cx.globalAlpha = (1 - b / .12) * .55; cx.fillStyle = "#fff"; cx.fillRect(0, 0, W, H) } }
+  if (f === "glitch" || f === "rgb"){
+    const on = f === "rgb" || (lt * 3) % 1 < .18;
+    if (on){ const k = Math.round(W * (f === "rgb" ? .008 : .02)); try { cx.globalCompositeOperation = "screen"; cx.globalAlpha = .35; cx.drawImage(cv, k, 0); cx.globalAlpha = .25; cx.drawImage(cv, -k, 0) } catch(e){} cx.globalCompositeOperation = "source-over"; cx.globalAlpha = 1;
+      if (f === "glitch") for (let n = 0; n < 5; n++){ const y = rnd(Math.floor(lt * 20) + n) * H, h = H * .02 + rnd(n + 3) * H * .04; try { cx.drawImage(cv, 0, y, W, h, (rnd(n + Math.floor(lt * 20)) - .5) * W * .08, y, W, h) } catch(e){} } }
+  }
+  if (f === "grain"){ cx.globalAlpha = .08; for (let n = 0; n < 700; n++){ cx.fillStyle = rnd(n + Math.floor(lt * 24) * 7) > .5 ? "#fff" : "#000"; cx.fillRect(rnd(n * 3 + Math.floor(lt * 24)) * W, rnd(n * 5 + Math.floor(lt * 24)) * H, 2, 2) } }
+  if (f === "arcenciel"){ const g = cx.createLinearGradient(0, 0, W, H); const o = (lt * .2) % 1; ["#ff3b3b","#ffb02e","#ffe14a","#3bd16f","#2f9bff","#9a6bff"].forEach((c, k) => g.addColorStop((k / 5 * .6 + o) % 1, c)); cx.globalCompositeOperation = "soft-light"; cx.globalAlpha = .45; cx.fillStyle = g; cx.fillRect(0, 0, W, H) }
+  if (f === "confettis" || f === "bulles" || f === "bokeh" || f === "pluie" || f === "etoilesfx"){
+    const n = f === "pluie" ? 90 : f === "bokeh" ? 18 : 45, cols = ["#ff4fd8","#ffd84a","#2f6bff","#3bd16f","#ff7a3a","#ffffff"];
+    for (let k = 0; k < n; k++){
+      const sp = f === "pluie" ? H * 1.6 : f === "etoilesfx" ? W * .9 : 60 + rnd(k + 3) * 90;
+      if (f === "pluie"){ const x = rnd(k) * W, y = (rnd(k + 9) * H + lt * sp) % H; cx.strokeStyle = "#cfe6ffaa"; cx.lineWidth = W * .002; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - W * .01, y + H * .03); cx.stroke() }
+      else if (f === "etoilesfx"){ if (k > 6) break; const b = ((lt * .5 + rnd(k)) % 1), x = (rnd(k + 2) * W * .8) + b * W * .5, y = rnd(k + 5) * H * .5 + b * H * .2; cx.globalAlpha = 1 - b; const g = cx.createLinearGradient(x - W * .15, y - H * .06, x, y); g.addColorStop(0, "#fff0"); g.addColorStop(1, "#fff"); cx.strokeStyle = g; cx.lineWidth = W * .004; cx.beginPath(); cx.moveTo(x - W * .15, y - H * .06); cx.lineTo(x, y); cx.stroke() }
+      else if (f === "bokeh"){ const x = rnd(k) * W + Math.sin(lt * .6 + k) * W * .03, y = rnd(k + 9) * H + Math.cos(lt * .5 + k) * H * .02, r = W * (.04 + rnd(k + 4) * .08); const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, cols[k % 6] + "55"); g.addColorStop(1, cols[k % 6] + "00"); cx.globalAlpha = 1; cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill() }
+      else if (f === "bulles"){ const x = rnd(k) * W + Math.sin(lt * 2 + k) * W * .02, y = H - ((rnd(k + 9) * H + lt * sp) % (H + 40)), r = W * (.01 + rnd(k + 4) * .02); cx.globalAlpha = .7; cx.strokeStyle = "#ffffffcc"; cx.lineWidth = W * .003; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.stroke() }
+      else { const x = rnd(k) * W, y = ((rnd(k + 9) * H + lt * sp) % (H + 40)) - 20, w = W * (.012 + rnd(k + 3) * .012); cx.save(); cx.translate(x, y); cx.rotate(lt * 3 + k); cx.globalAlpha = .9; cx.fillStyle = cols[k % 6]; cx.fillRect(-w, -w / 2, w * 2, w); cx.restore() }
+    }
+  }
+  if (f === "feux"){
+    for (let k = 0; k < 3; k++){ const per = 1.6, b = ((lt + k * .55) % per) / per, cx0 = W * (.25 + .25 * k), cy0 = H * (.2 + .1 * (k % 2)), col = ["#ffd84a","#ff4fd8","#7df9ff"][k];
+      if (b < .75){ for (let n = 0; n < 24; n++){ const a = n / 24 * Math.PI * 2, r = ease(b / .75) * W * .2; cx.globalAlpha = 1 - b / .75; cx.fillStyle = col; cx.beginPath(); cx.arc(cx0 + Math.cos(a) * r, cy0 + Math.sin(a) * r + b * b * H * .05, W * .006, 0, 7); cx.fill() } } }
+  }
+  if (f === "projecteur"){ const x = W / 2 + Math.sin(lt * 1.2) * W * .25, y = H * .45, g = cx.createRadialGradient(x, y, W * .15, x, y, W * .7); g.addColorStop(0, "#0000"); g.addColorStop(1, "#000c"); cx.fillStyle = g; cx.fillRect(0, 0, W, H) }
+  if (f === "vignettefx"){ const g = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7); g.addColorStop(0, "#0000"); g.addColorStop(1, "#000e"); cx.fillStyle = g; cx.fillRect(0, 0, W, H) }
+  if (f === "polaroid"){ cx.fillStyle = "#fff"; const m = W * .08, top = H * .05, bot = H * .15; cx.fillRect(0, 0, W, top + H * .03); cx.fillRect(0, H - bot, W, bot); cx.fillRect(0, 0, m, H); cx.fillRect(W - m, 0, m, H) }
   if (f === "cadre"){ cx.strokeStyle = "#fff"; cx.lineWidth = W * .03; cx.strokeRect(W * .04, H * .04 * (W / H > 1 ? 1 : W / H) * 1.8, W * .92, H - H * .08 * (W / H > 1 ? 1 : W / H) * 1.8) }
   if (f === "bandes"){ cx.fillStyle = "#000"; const b = H * .1; cx.fillRect(0, 0, W, b); cx.fillRect(0, H - b, W, b) }
   cx.restore();
@@ -1098,6 +1146,12 @@ function paintAll(i, lt, d){
   else if (ty === "volet"){ cx.beginPath(); cx.rect(0, H * (1 - e) / 2, W, H * e); cx.clip(); paintScene(i + 1, 0, nd, 1) }
   else if (ty === "cercle"){ cx.beginPath(); cx.arc(W / 2, H / 2, Math.hypot(W, H) / 2 * e, 0, 7); cx.clip(); paintScene(i + 1, 0, nd, 1) }
   else if (ty === "tourne"){ cx.translate(W / 2, H / 2); cx.rotate((1 - e) * .6); const z = .6 + .4 * e; cx.scale(z, z); cx.translate(-W / 2, -H / 2); paintScene(i + 1, 0, nd, e) }
+  else if (ty === "glitch"){ paintScene(p > .5 ? i + 1 : i, p > .5 ? 0 : lt, p > .5 ? nd : d, 1); cx.restore(); cx.save(); if (Math.abs(p - .5) < .3){ for (let n = 0; n < 7; n++){ const y = rnd(n + Math.floor(p * 30)) * H, h = H * .03 + rnd(n) * H * .05; try { cx.drawImage(cv, 0, y, W, h, (rnd(n * 7 + Math.floor(p * 30)) - .5) * W * .15, y, W, h) } catch(e){} } } }
+  else if (ty === "blanc"){ if (p > .5) paintScene(i + 1, 0, nd, 1); cx.restore(); cx.save(); cx.globalAlpha = 1 - Math.abs(p - .5) * 2; cx.fillStyle = "#fff"; cx.fillRect(0, 0, W, H) }
+  else if (ty === "losange"){ const r = Math.hypot(W, H) * e; cx.beginPath(); cx.moveTo(W / 2, H / 2 - r); cx.lineTo(W / 2 + r, H / 2); cx.lineTo(W / 2, H / 2 + r); cx.lineTo(W / 2 - r, H / 2); cx.closePath(); cx.clip(); paintScene(i + 1, 0, nd, 1) }
+  else if (ty === "stores"){ cx.beginPath(); const n = 8, h = H / n; for (let k = 0; k < n; k++) cx.rect(0, k * h, W, h * e); cx.clip(); paintScene(i + 1, 0, nd, 1) }
+  else if (ty === "coin"){ cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(W * 2 * e, 0); cx.lineTo(0, H * 2 * e); cx.closePath(); cx.clip(); paintScene(i + 1, 0, nd, 1) }
+  else if (ty === "descend"){ cx.translate(0, -(1 - e) * H); paintScene(i + 1, 0, nd, 1) }
   else if (ty === "dezoom"){ const z = .7 + .3 * e; cx.translate(W / 2, H / 2); cx.scale(z, z); cx.translate(-W / 2, -H / 2); paintScene(i + 1, 0, nd, e) }
   else paintScene(i + 1, 0, nd, p);
   cx.restore(); cx.globalAlpha = 1;
@@ -1361,7 +1415,7 @@ function load(){ try { const v = JSON.parse(localStorage.getItem("klipia.projet"
 function guessMusic(txt){ const t = String(txt).toLowerCase(); return /lo-?fi|calme|doux|chill|zen/.test(t) ? "lofi" : /électro|electro|techno|house/.test(t) ? "electro" : /inspir|épique|emotion|émouv|cinéma/.test(t) ? "inspi" : /suspense|myst|tension|sombre/.test(t) ? "suspense" : "pop" }
 
 function setProject(p){
-  S = p; S.scenes = (S.scenes || []).filter(s => !s.kind).map((s, i) => ({id: s.id || rid(), texte: String(s.texte || ""), duree: Math.max(.5, Math.min(15, Math.round((+s.duree || 3) * 10) / 10)), off: Math.max(0, +s.off || 0), fx: FXS.some(f => f[0] === s.fx) ? s.fx : "aucun", sonInfo: s.sonInfo && /^https:\/\//.test(s.sonInfo.url || "") ? s.sonInfo : null,
+  S = p; S.scenes = (S.scenes || []).filter(s => !s.kind).map((s, i) => ({id: s.id || rid(), texte: String(s.texte || ""), duree: Math.max(.5, Math.min(15, Math.round((+s.duree || 3) * 10) / 10)), off: Math.max(0, +s.off || 0), stick: s.stick && typeof s.stick.e === "string" && s.stick.e ? {e: [...s.stick.e].slice(0, 4).join(""), a: String(s.stick.a || "rebond").slice(0, 10), p: String(s.stick.p || "hd").slice(0, 3), t: String(s.stick.t || "m").slice(0, 1)} : null, fx: FXS.some(f => f[0] === s.fx) ? s.fx : "aucun", sonInfo: s.sonInfo && /^https:\/\//.test(s.sonInfo.url || "") ? s.sonInfo : null,
     couleurs: Array.isArray(s.couleurs) && s.couleurs.length === 2 && s.couleurs.every(isHex) ? s.couleurs : PAL[i % PAL.length],
     fond: FONDS.some(f => f[0] === s.fond) ? s.fond : FONDS[i % 5][0],
     filtre: FILTRES.some(f => f[0] === s.filtre) ? s.filtre : "aucun",
@@ -1898,12 +1952,12 @@ $("askGo").onclick = async () => {
   const q = $("askQ").value.trim(); if (!q){ $("askQ").focus(); return }
   stop(); askLog("u", esc(q)); $("askQ").value = ""; $("askGo").disabled = true; $("askStat").textContent = "L'IA s'occupe de votre demande…";
   const reg = S.scenes.filter(x => !x.kind);
-  const etat = {titre: S.titre, format: $("format").value, musique: $("musSel").value, sousTitres: S.style, scenes: reg.map((x, i) => ({n: i, texte: x.texte, duree: x.duree, couleurs: x.couleurs, fond: x.fond, filtre: x.filtre, son: x.son, trans: x.trans, anim: x.anim, emoji: x.emoji, image: media[x.id] ? (media[x.id].stock ? "clip filmé" : "photo du client") : x.svg ? "dessin" : "aucune"})), description: S.description, hashtags: S.hashtags};
+  const etat = {titre: S.titre, format: $("format").value, musique: $("musSel").value, sousTitres: S.style, scenes: reg.map((x, i) => ({n: i, texte: x.texte, duree: x.duree, couleurs: x.couleurs, fond: x.fond, filtre: x.filtre, son: x.son, trans: x.trans, anim: x.anim, emoji: x.emoji, fx: x.fx || "aucun", stick: x.stick || null, image: media[x.id] ? (media[x.id].stock ? "clip filmé" : "photo du client") : x.svg ? "dessin" : "aucune"})), description: S.description, hashtags: S.hashtags};
   try {
     const p = await sample.json(`Tu es l'assistant de montage du site Klip-IA (vidéos courtes TikTok, Reels, Shorts). Un client te demande : « ${q} ».
 Voici son projet actuel (JSON) : ${JSON.stringify(etat)}
 Exécute sa demande en modifiant le projet. Possibilités :
-- scenes : renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi aucun/nb/vintage/chaud/froid/cine, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi fondu/glisse/zoom/flash, anim parmi pop/rebond/monte, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
+- scenes : renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi ${FILTRES.map(f => f[0]).join("/")}, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi ${TRANS.map(f => f[0]).join("/")}, anim parmi ${[...ANIMS, ...ANIMS_PLUS].join("/")}, fx (effet vidéo) parmi ${FXS.map(f => f[0]).join("/")}, stick (sticker animé par-dessus l'image, ou null) = {"e":"emoji","a":"rebond|flotte|tourne|pulse|secoue|traverse|fixe","p":"hg|hd|c|bg|bd|b","t":"p|m|g"}, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
 - voixoff : le texte COMPLET que la voix off lira, naturel, dans la langue du projet, qui correspond aux scènes (environ 2,3 mots par seconde de vidéo). Renvoie-le toujours si tu modifies les scènes ou si le client parle de voix, de narration ou d'explication.
 - musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules, aucun (aucun = pas de texte sur la vidéo). format parmi 916, 11, 169. titre, description, hashtags.
 - clips : scènes (index dans la nouvelle liste) où mettre un VRAI clip vidéo filmé, avec 2 à 4 mots-clés en anglais pour le chercher dans une banque de vidéos gratuites.
@@ -1913,7 +1967,7 @@ N'inclus que les champs que tu modifies. N'utilise jamais de musique ou d'image 
 Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en français, chaleureux","scenes":[{"n":0,"texte":"..."}],"musique":"pop","sousTitres":"karaoke","format":"916","titre":"","description":"","voixoff":"texte complet de la voix off","hashtags":["#..."],"clips":[{"scene":0,"recherche":"baker bread oven"}],"dessiner":[{"scene":0,"visuel":"..."}],"motsCles":"mots-clés en anglais si recherche de musique ou son"}`);
     let html = esc(p.reponse || "C'est fait.");
     if (Array.isArray(p.scenes) && p.scenes.length){
-      const neu = p.scenes.slice(0, 20).map(x => { const o = reg[+x.n]; const b = o && +x.n >= 0 ? {...o} : {id: rid(), texte: "", duree: 3, svg: ""}; for (const k of ["texte","duree","couleurs","fond","filtre","son","trans","anim","emoji"]) if (x[k] != null) b[k] = x[k]; return b });
+      const neu = p.scenes.slice(0, 20).map(x => { const o = reg[+x.n]; const b = o && +x.n >= 0 ? {...o} : {id: rid(), texte: "", duree: 3, svg: ""}; for (const k of ["texte","duree","couleurs","fond","filtre","son","trans","anim","emoji","fx","stick"]) if (x[k] !== undefined) b[k] = x[k]; if (b.fx && !FXS.some(f => f[0] === b.fx)) b.fx = "aucun"; if (b.stick && !b.stick.e) b.stick = null; return b });
       const keep = {}; neu.forEach(x => { if (media[x.id]) keep[x.id] = media[x.id] });
       for (const k in media) delete media[k]; Object.assign(media, keep);
       setProject({...S, scenes: neu});
@@ -2238,7 +2292,12 @@ async function micEnregistrer(field, b, t, base){
       if (!media[s.id]) h += `<div class="lb">Fond animé</div>` + chips(FONDS, s.fond, "fond");
       feuille("Effets · " + scT, h);
     } else if (t === "sup"){
-      feuille("Superposition · " + scT, `<div class="lb">Sticker sur la scène</div>` + chips([["", "Aucun"], ...EMOS.map(e => [e, e])], s.emoji || "", "emo", "emo") + `<button class="sec" data-a="mien">📁 Mettre ma photo ou ma vidéo</button>`);
+      const st = s.stick || {};
+      feuille("Superposition · " + scT, `<div class="lb">Sticker animé (par-dessus l'image)</div>` + chips([["", "Aucun"], ...EMOS.map(e => [e, e])], st.e || "", "stk", "emo")
+        + (st.e ? `<div class="lb">Animation</div>` + chips([["rebond", "Rebond"], ["flotte", "Flotte"], ["tourne", "Tourne"], ["pulse", "Pulsation"], ["secoue", "Secoue"], ["traverse", "Traverse"], ["fixe", "Fixe"]], st.a || "rebond", "stkA")
+          + `<div class="lb">Position</div>` + chips([["hg", "↖ Haut gauche"], ["hd", "↗ Haut droite"], ["c", "Centre"], ["bg", "↙ Bas gauche"], ["bd", "↘ Bas droite"], ["b", "Bas"]], st.p || "hd", "stkP")
+          + `<div class="lb">Taille</div>` + chips([["p", "Petit"], ["m", "Moyen"], ["g", "Grand"]], st.t || "m", "stkT") : "")
+        + `<div class="lb">Icône du fond animé</div>` + chips([["", "Aucune"], ...EMOS.slice(0, 16).map(e => [e, e])], s.emoji || "", "emo", "emo") + `<button class="sec" data-a="mien">📁 Mettre ma photo ou ma vidéo</button>`);
     } else if (t === "sub"){
       feuille("Légendes (sous-titres)", chips([...$("stSel").options].map(o => [o.value, o.text]), $("stSel").value, "sub"));
     } else if (t === "flt"){
@@ -2261,8 +2320,8 @@ async function micEnregistrer(field, b, t, base){
     stop(); tool = "bib"; bib.type = type; [...$("fseTools").children].forEach(b => b.classList.toggle("on", b.dataset.t === "bib"));
     const ph = {music: "Ex. musique joyeuse pour boulangerie", sfx: "Ex. applaudissements, whoosh", videos: "Ex. pâtissier qui sort le pain du four", photos: "Ex. croissants dorés"}[type];
     feuille("Bibliothèque", `<div class="fseBibS"><input type="search" id="bibQ" enterkeyhint="search" placeholder="${esc(ph)}" value="${esc(bib.q)}" aria-label="Rechercher"><button data-a="bibGo" aria-label="Chercher">🔎</button></div>`
-      + chips(BIB_T, type, "bibT") + `<div id="bibSrcs"></div><div id="bibR"></div><div class="lb">Idées</div><div class="ch">${BIB_S[type].map(x => `<button data-a="bibS">${esc(x)}</button>`).join("")}</div>`
-      + `<p class="nt">Sources : Pixabay, Freesound, ccMixter, Openverse (Wikimedia, Jamendo…). Les crédits à citer s'affichent dans « Publication ».</p>`);
+      + chips(BIB_T, type, "bibT") + `<button class="sec" data-a="bibShare">➕ Partager un son, une musique, une photo ou un clip avec la communauté</button><div id="bibSrcs"></div><div id="bibR"></div><div class="lb">Idées</div><div class="ch">${BIB_S[type].map(x => `<button data-a="bibS">${esc(x)}</button>`).join("")}</div>`
+      + `<p class="nt">Sources : Communauté Klip-IA, Pixabay, Freesound, ccMixter, NASA, Openverse (Flickr, Wikimedia, Jamendo…). Les crédits à citer s'affichent dans « Publication ».</p>`);
     const q = sh.querySelector("#bibQ"); attachMic(q);
     q.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); chercher() } });
     if (bib.items.length && bib.items._type === type) rendreBib();
@@ -2284,11 +2343,54 @@ async function micEnregistrer(field, b, t, base){
     const list = bib.items.map((x, k) => [x, k]).filter(([x]) => bib.src === "Tout" || (x.source || "Web") === bib.src);
     if (!list.length){ r.innerHTML = `<p class="nt">Aucun résultat. Essayez d'autres mots (en anglais, il y a souvent plus de choix).</p>`; return }
     if (bib.type === "music" || bib.type === "sfx"){
-      r.innerHTML = list.map(([x, k]) => `<div class="fseBibA"><button data-a="bibP" data-k="${k}" aria-label="Écouter">${k === preK && !pre.paused ? "❚❚" : "▶"}</button><div><b>${esc(x.titre || "Sans titre")}</b><small>${esc([x.auteur, x.source, bib.type === "music" && x.dur > total() + 5 ? "extrait " + Math.round(total()) + " s" : dureeT(x.dur), x.credit ? "crédit à citer" : "libre"].filter(Boolean).join(" · "))}</small></div><button data-a="bibU" data-k="${k}">Utiliser</button></div>`).join("");
+      r.innerHTML = list.map(([x, k]) => `<div class="fseBibA"><button data-a="bibP" data-k="${k}" aria-label="Écouter">${k === preK && !pre.paused ? "❚❚" : "▶"}</button><div><b>${esc(x.titre || "Sans titre")}</b><small>${esc([x.auteur, x.source, bib.type === "music" && x.dur > total() + 5 ? "extrait " + Math.round(total()) + " s" : dureeT(x.dur), x.credit ? "crédit à citer" : "libre"].filter(Boolean).join(" · "))}</small></div>${x.pid ? `<button data-a="bibSig" data-k="${k}" class="sig" aria-label="Signaler">⚑</button>` : ""}<button data-a="bibU" data-k="${k}">Utiliser</button></div>`).join("");
     } else {
-      r.innerHTML = `<div class="fseBibG">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média"><img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}"><span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>`;
+      r.innerHTML = `<div class="fseBibG">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média">${x.poster || x.thumb || bib.type === "photos" ? `<img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}">` : `<em class="ph">🎬<br>${esc((x.titre || "").slice(0, 40))}</em>`}<span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>`;
     }
   }
+  // ===== Partage avec la communauté =====
+  let pFichier = null, pDuree = 0;
+  function partager(){
+    stop(); tool = "bib"; pFichier = null; pDuree = 0;
+    let ps = ""; try { ps = localStorage.getItem("klipia.pseudo") || "" } catch(e){}
+    feuille("Partager avec la communauté", `<p class="nt" style="margin-top:0">Votre fichier sera visible et utilisable gratuitement par tous les membres de Klip-IA dans leurs vidéos.</p>
+      <input type="file" id="pIn" accept="audio/*,image/*,video/*" hidden><button class="big" data-a="pFile">📁 Choisir un fichier (20 Mo max)</button><p class="nt" id="pNom"></p>
+      <div class="lb">Titre</div><div class="fseBibS"><input id="pTitre" maxlength="80" placeholder="Ex. Applaudissements dans un stade"></div>
+      <div class="lb">Mots-clés (facultatif)</div><div class="fseBibS"><input id="pTags" maxlength="200" placeholder="Ex. foule, sport, joie"></div>
+      <div class="lb">Votre pseudo (facultatif)</div><div class="fseBibS"><input id="pPseudo" maxlength="40" value="${esc(ps)}" placeholder="Ex. Lina Créations"></div>
+      <label class="nt" style="display:flex;gap:10px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="pOk" style="width:22px;height:22px;flex:none;margin-top:2px"><span>J'ai créé ce fichier ou j'ai le droit de le partager, et j'accepte que tous les membres de Klip-IA l'utilisent gratuitement dans leurs vidéos, y compris commerciales. Pas de musique ou de vidéo d'artiste connu, pas de personne filmée sans son accord.</span></label>
+      <button class="big" data-a="pGo">Partager</button><p class="nt" id="pSt"></p>`);
+    const inp = sh.querySelector("#pIn");
+    inp.onchange = () => {
+      const f = inp.files[0]; inp.value = ""; if (!f) return;
+      if (f.size > 20 * 1024 * 1024){ sh.querySelector("#pNom").textContent = "Fichier trop lourd (20 Mo maximum)."; return }
+      pFichier = f; pDuree = 0; sh.querySelector("#pNom").textContent = "Fichier : " + f.name + " (" + (f.size / 1048576).toFixed(1) + " Mo)";
+      const t = sh.querySelector("#pTitre"); if (!t.value) t.value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").slice(0, 80);
+      if (/^(audio|video)\//.test(f.type)){ const m = document.createElement(f.type.startsWith("audio") ? "audio" : "video"); m.preload = "metadata"; m.onloadedmetadata = () => { pDuree = m.duration || 0; URL.revokeObjectURL(m.src) }; m.src = URL.createObjectURL(f) }
+    };
+  }
+  async function envoyerPartage(b){
+    const st = sh.querySelector("#pSt"), f = pFichier, titre = sh.querySelector("#pTitre").value.trim(), tags = sh.querySelector("#pTags").value.trim(), pseudo = sh.querySelector("#pPseudo").value.trim();
+    if (!f){ st.textContent = "Choisissez d'abord un fichier."; return }
+    if (titre.length < 2){ st.textContent = "Donnez un titre à votre fichier."; return }
+    if (!sh.querySelector("#pOk").checked){ st.textContent = "Cochez la case pour confirmer vos droits."; return }
+    const type = f.type.startsWith("image/") ? "photos" : f.type.startsWith("video/") ? "videos" : (pDuree && pDuree < 25 ? "sfx" : "music");
+    b.disabled = true; st.textContent = "Envoi en cours…";
+    try {
+      const {data} = await sb.auth.getSession(); const uid = data && data.session && data.session.user && data.session.user.id;
+      if (!uid) throw {m: "Connectez-vous pour partager."};
+      const ext = (f.name.match(/\.([a-z0-9]{2,5})$/i) || [, f.type.split("/")[1] || "bin"])[1].toLowerCase();
+      const chemin = uid + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+      const up = await sb.storage.from("communaute").upload(chemin, f, {contentType: f.type || undefined, upsert: false});
+      if (up.error) throw {m: /mime|type/i.test(up.error.message || "") ? "Ce format n'est pas accepté (mp3, m4a, wav, jpg, png, mp4, mov)." : "L'envoi n'a pas marché, réessayez."};
+      const ins = await sb.from("klipia_partages").insert({type, titre, tags, pseudo, chemin, duree: pDuree || null});
+      if (ins.error){ await sb.storage.from("communaute").remove([chemin]); throw {m: /limite/.test(ins.error.message || "") ? "Limite de 30 partages par jour atteinte." : "L'envoi n'a pas marché, réessayez."} }
+      try { localStorage.setItem("klipia.pseudo", pseudo) } catch(e){}
+      msg("Merci ! Votre fichier est dans la bibliothèque de la communauté ✓", 3500);
+      bib.q = titre; bib.items = []; biblio(type); setTimeout(() => chercher(), 50);
+    } catch(e){ st.textContent = e && e.m ? e.m : "L'envoi n'a pas marché, réessayez."; b.disabled = false }
+  }
+
   function ecouter(k, b){
     const x = bib.items[k]; if (!x) return;
     if (preK === k && !pre.paused){ pre.pause(); b.textContent = "▶"; return }
@@ -2335,6 +2437,10 @@ async function micEnregistrer(field, b, t, base){
     if (a === "bibGo"){ chercher(); return }
     if (a === "bibSrc"){ bib.src = v; rendreBib(); sh.querySelectorAll('[data-a="bibSrc"]').forEach(x => x.classList.toggle("on", x.dataset.v === v)); return }
     if (a === "bibP"){ ecouter(+b.dataset.k, b); return }
+    if (a === "bibShare"){ partager(); return }
+    if (a === "pFile"){ sh.querySelector("#pIn").click(); return }
+    if (a === "pGo"){ envoyerPartage(b); return }
+    if (a === "bibSig"){ const x = bib.items[+b.dataset.k]; if (!x || !x.pid) return; b.disabled = true; try { const {error} = await sb.rpc("klipia_signaler", {p: x.pid}); if (error) throw error; msg("Merci, le fichier est signalé. Il sera retiré s'il pose problème.", 3500) } catch(err){ msg("Connectez-vous pour signaler.") } return }
     if (a === "bibU"){ utiliser(+b.dataset.k, b); return }
     if (a === "mus"){ $("musSel").value = v; await $("musSel").onchange(); re(); return }
     if (a === "musW"){ msg("Recherche d'une autre musique…", 0); b.disabled = true; musBuf = null; $("musSel").value = "web"; const ok = await musiqueWeb(S.musiqueMots, guessMusic(S.musique || "")); if (!ok){ $("musSel").value = guessMusic(S.musique || ""); msg("Pas d'autre musique trouvée, musique Klip-IA gardée.") } else msg("Nouvelle musique ✓"); re(); return }
@@ -2349,6 +2455,8 @@ async function micEnregistrer(field, b, t, base){
     if (a === "iaGo"){ const ta = sh.querySelector("#fseIa"), q = ta.value.trim(); if (!q){ ta.focus(); return } $("askQ").value = q; b.disabled = true; const st = sh.querySelector("#fseIaSt"); const t = setInterval(() => { if (st) st.textContent = $("askStat").textContent }, 300); try { await $("askGo").onclick() } finally { clearInterval(t); if (st) st.textContent = $("askStat").textContent; b.disabled = false; ta.value = ""; cle = "" } return }
     if (!s || s.kind) return;
     if (a === "emo"){ s.emoji = v; maj(); re() }
+    else if (a === "stk"){ s.stick = v ? {...(s.stick || {a: "rebond", p: "hd", t: "m"}), e: v} : null; maj(i); re() }
+    else if (a === "stkA" || a === "stkP" || a === "stkT"){ if (s.stick){ s.stick[{stkA: "a", stkP: "p", stkT: "t"}[a]] = v; maj(i); re() } }
     else if (a === "col"){ s.couleurs = PAL[+v]; maj() }
     else if (a === "tr"){ s.trans = v; maj(); re(); if (S.scenes[i + 1]) draw(startOf(i + 1) - .3) }
     else if (a === "vfx"){ s.fx = v; maj(i); re() }
