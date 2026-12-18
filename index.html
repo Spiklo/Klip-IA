@@ -2395,11 +2395,27 @@ async function micEnregistrer(field, b, t, base){
     const q = sh.querySelector("#bibQ"); attachMic(q);
     q.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); chercher() } });
     if (bib.items.length && bib.items._type === type) rendreBib();
+    else if (type === "videos" || type === "photos"){ bib.items = []; bib.page = 0; parcourir() }
+  }
+  // Parcourir Pixabay comme sur pixabay.com/videos : les plus populaires, page après page
+  async function parcourir(){
+    const ty = bib.type, r = sh.querySelector("#bibR"); if (!r) return;
+    const page = (bib.parcourir ? bib.page : 0) + 1; bib.parcourir = true;
+    const more = sh.querySelector('[data-a="bibMore"]'); if (more){ more.disabled = true; more.textContent = "Chargement…" } else if (!bib.items.length) r.innerHTML = `<p class="nt">Chargement des ${ty === "videos" ? "vidéos" : "photos"} populaires de Pixabay…</p>`;
+    try {
+      const res = await fetch(API + "/klipia-media?parcourir=1&type=" + ty + "&orientation=" + oriNow() + "&page=" + page, {headers: await authH()});
+      let d = {}; try { d = await res.json() } catch(e){}
+      if (!res.ok) throw {code: d.error};
+      if (tool !== "bib" || bib.type !== ty || !bib.parcourir) return;
+      const vus0 = new Set(bib.items.map(x => x.url));
+      bib.items = [...bib.items, ...(d.items || []).filter(x => !vus0.has(x.url))]; bib.items._type = ty; bib.page = page; bib.en = ""; bib.src = "Tout";
+      rendreBib();
+    } catch(e){ if (r) r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour voir la bibliothèque." : "Chargement impossible, réessayez."}</p>` }
   }
   async function chercher(){
     const q = sh.querySelector("#bibQ"), r = sh.querySelector("#bibR"); if (!q || !r) return;
     const v = q.value.trim(); if (!v){ q.focus(); return } q.blur();
-    bib.q = v; bib.src = "Tout"; r.innerHTML = `<p class="nt">Recherche sur le web…</p>`;
+    bib.q = v; bib.src = "Tout"; bib.parcourir = false; r.innerHTML = `<p class="nt">Recherche sur le web…</p>`;
     let items = []; const ty = bib.type;
     try { items = await findMedia(v, ty, 30) } catch(e){ r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour chercher." : (bib.type === "music" || bib.type === "sfx" ? "Les banques de sons sont très demandées en ce moment, réessayez dans une minute." : "La recherche n'a pas marché, réessayez.")}</p>`; return }
     if (tool !== "bib" || bib.type !== ty) return;
@@ -2415,7 +2431,7 @@ async function micEnregistrer(field, b, t, base){
     if (bib.type === "music" || bib.type === "sfx"){
       r.innerHTML = list.map(([x, k]) => `<div class="fseBibA"><button data-a="bibP" data-k="${k}" aria-label="Écouter">${k === preK && !pre.paused ? "❚❚" : "▶"}</button><div><b>${esc(x.titre || "Sans titre")}</b><small>${esc([x.auteur, x.source, bib.type === "music" && x.dur > total() + 5 ? "extrait " + Math.round(total()) + " s" : dureeT(x.dur), x.credit ? "crédit à citer" : "libre"].filter(Boolean).join(" · "))}</small></div>${x.pid ? `<button data-a="bibSig" data-k="${k}" class="sig" aria-label="Signaler">⚑</button>` : ""}<button data-a="bibU" data-k="${k}">Utiliser</button></div>`).join("");
     } else {
-      r.innerHTML = `<div class="fseBibG">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média">${x.poster || x.thumb || bib.type === "photos" ? `<img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}">` : `<em class="ph">🎬<br>${esc((x.titre || "").slice(0, 40))}</em>`}<span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>`;
+      r.innerHTML = (bib.parcourir ? `<div class="lb">🔥 Populaires sur Pixabay — page ${bib.page}</div>` : "") + `<div class="fseBibG">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média">${x.poster || x.thumb || bib.type === "photos" ? `<img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}">` : `<em class="ph">🎬<br>${esc((x.titre || "").slice(0, 40))}</em>`}<span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>` + (bib.parcourir && bib.page < 20 ? `<button class="sec" data-a="bibMore">Voir plus (page ${bib.page + 1})</button>` : "");
     }
   }
   // ===== Partage avec la communauté =====
@@ -2523,6 +2539,7 @@ async function micEnregistrer(field, b, t, base){
     if (a === "bibSrc"){ bib.src = v; rendreBib(); sh.querySelectorAll('[data-a="bibSrc"]').forEach(x => x.classList.toggle("on", x.dataset.v === v)); return }
     if (a === "bibP"){ ecouter(+b.dataset.k, b); return }
     if (a === "bibShare"){ partager(); return }
+    if (a === "bibMore"){ parcourir(); return }
     if (a === "pFile"){ sh.querySelector("#pIn").click(); return }
     if (a === "pGo"){ envoyerPartage(b); return }
     if (a === "bibSig"){ const k = +b.dataset.k, x = bib.items[k]; if (!x || !x.pid) return; if (!confirm("Signaler ce fichier ? Il sera supprimé et bloqué immédiatement.")) return; b.disabled = true;
