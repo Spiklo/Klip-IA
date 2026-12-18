@@ -287,6 +287,17 @@ footer a{color:inherit}
 .fseSh .nt{font-size:13px;color:#ffffffb3;margin:8px 0 0}
 .fseMsg{position:absolute;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);z-index:6;background:#000c;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;max-width:86vw;text-align:center;pointer-events:none;transition:opacity .3s}
 body.fsOn{overflow:hidden}
+/* ===== Micro ===== */
+.micw{position:relative}
+.micw>textarea,.micw>input{padding-right:58px!important}
+.micb{position:absolute;right:8px;bottom:8px;width:44px;height:44px;min-height:0;border-radius:50%;border:0;padding:0;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:var(--glow);cursor:pointer;z-index:1}
+.micw.inp .micb{top:50%;bottom:auto;transform:translateY(-50%);width:38px;height:38px}
+.micb.on{background:#ef4444;animation:micP 1.2s ease-in-out infinite}
+.micb:disabled{opacity:.6}
+@keyframes micP{0%,100%{box-shadow:0 0 0 0 #ef444466}50%{box-shadow:0 0 0 10px #ef444400}}
+.mict{position:absolute;right:58px;bottom:16px;z-index:1;background:#0b1020;color:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;pointer-events:none;white-space:nowrap;max-width:calc(100% - 70px);overflow:hidden;text-overflow:ellipsis}
+.micw.inp .mict{bottom:auto;top:50%;transform:translateY(-50%)}
+.mict[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -317,7 +328,7 @@ body.fsOn{overflow:hidden}
 </nav>
 <div class="askc" id="askBox">
  <h3><i>✦</i> Demandez à l'IA</h3>
- <p class="note" style="margin:0 0 8px">Écrivez ce que vous voulez, avec vos mots. L'IA le fait dans votre vidéo : textes, scènes, images, vrais clips, effets, musique, couleurs.</p>
+ <p class="note" style="margin:0 0 8px">Écrivez ou dites 🎙️ ce que vous voulez, avec vos mots (informations, restrictions…). L'IA le fait dans votre vidéo : textes, scènes, images, vrais clips, effets, musique, couleurs.</p>
  <textarea id="askQ" placeholder="Ex. Ajoute une scène avec nos horaires, mets une musique calme et un clip de boulanger"></textarea>
  <div class="askx" id="askX"><button>Mets un vrai clip de boulanger qui sort le pain du four</button><button>Mets une musique plus dynamique et des transitions flash</button><button>Mets une vraie photo de croissants dorés</button><button>Ajoute une scène « Ouvert 7j/7 »</button><button>Passe tout en couleurs dorées</button></div>
  <p style="margin:10px 0 0"><button class="b1" id="askGo" style="width:100%">Envoyer à l'IA</button></p>
@@ -1929,6 +1940,72 @@ if (!subsOn() && S.style !== "aucun"){ lastSub = S.style; S.style = "aucun"; $("
 setFormat();
 $("format").addEventListener("change", setFormat);
 { let d = null; try { d = JSON.parse(localStorage.getItem("klipia.tendances")) } catch(e){} renderTrends(d) }
+// ===== Micro : parler à l'IA au lieu d'écrire =====
+const MIC_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';
+const STOP_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let micActif = null, srKO = false;
+const micLang = () => ({"English":"en-US","Español":"es-ES","العربية":"ar-SA","Deutsch":"de-DE","Italiano":"it-IT","Português":"pt-PT"}[$("langue") && $("langue").value] || "fr-FR");
+function attachMic(field){
+  if (!field || field.dataset.mic) return; field.dataset.mic = "1";
+  const w = document.createElement("div"); w.className = "micw" + (field.tagName === "INPUT" ? " inp" : "");
+  field.parentNode.insertBefore(w, field); w.appendChild(field);
+  const b = document.createElement("button"); b.type = "button"; b.className = "micb"; b.innerHTML = MIC_SVG; b.setAttribute("aria-label", "Parler au lieu d'écrire");
+  const t = document.createElement("span"); t.className = "mict"; t.hidden = true;
+  w.append(b, t);
+  b.onclick = () => { if (micActif && micActif.btn === b) micActif.stop(); else micDemarrer(field, b, t) };
+}
+function micEtat(b, t, on, txt){ b.classList.toggle("on", !!on); b.innerHTML = on ? STOP_SVG : MIC_SVG; b.setAttribute("aria-label", on ? "Arrêter le micro" : "Parler au lieu d'écrire"); t.hidden = !txt; t.textContent = txt || "" }
+function micEcrire(field, txt){ field.value = txt; field.dispatchEvent(new Event("input", {bubbles: true})) }
+function micDemarrer(field, b, t){
+  if (micActif) micActif.stop();
+  const base = field.value.trim() ? field.value.trim() + " " : "";
+  if (SRec && !srKO){
+    let r; try { r = new SRec() } catch(e){ srKO = true; return micEnregistrer(field, b, t, base) }
+    r.lang = micLang(); r.continuous = true; r.interimResults = true;
+    let fin = "", fini = false, bascule = false;
+    const finir = () => { if (fini) return; fini = true; if (micActif && micActif.btn === b) micActif = null; micEtat(b, t, false, "") };
+    r.onresult = e => { let inter = ""; for (let k = e.resultIndex; k < e.results.length; k++){ const x = e.results[k][0].transcript; if (e.results[k].isFinal) fin += x; else inter += x } micEcrire(field, (base + fin + inter).replace(/\s+/g, " ")) };
+    r.onerror = e => {
+      if (e.error === "service-not-allowed" || e.error === "not-allowed" || e.error === "language-not-supported" || e.error === "network"){ srKO = true; bascule = true; finir(); micEnregistrer(field, b, t, base + fin); return }
+    };
+    r.onend = () => { if (!bascule) finir() };
+    try { r.start() } catch(e){ srKO = true; return micEnregistrer(field, b, t, base) }
+    micActif = {btn: b, stop: () => { try { r.stop() } catch(e){} finir() }};
+    micEtat(b, t, true, "J'écoute… parlez");
+    return;
+  }
+  micEnregistrer(field, b, t, base);
+}
+async function micEnregistrer(field, b, t, base){
+  if (!navigator.mediaDevices || !window.MediaRecorder){ t.hidden = false; t.textContent = "Micro non disponible : utilisez le micro du clavier"; setTimeout(() => t.hidden = true, 4500); return }
+  let flux; try { flux = await navigator.mediaDevices.getUserMedia({audio: true}) } catch(e){ t.hidden = false; t.textContent = "Autorisez le micro pour ce site"; setTimeout(() => t.hidden = true, 4000); return }
+  const types = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"], mime = types.find(x => MediaRecorder.isTypeSupported(x)) || "";
+  let rec; try { rec = new MediaRecorder(flux, mime ? {mimeType: mime} : {}) } catch(e){ flux.getTracks().forEach(x => x.stop()); return }
+  const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
+  const limite = setTimeout(() => rec.state !== "inactive" && rec.stop(), 120000);
+  rec.onstop = async () => {
+    clearTimeout(limite); flux.getTracks().forEach(x => x.stop()); if (micActif && micActif.btn === b) micActif = null;
+    micEtat(b, t, false, "Transcription…"); b.disabled = true;
+    try {
+      const blob = new Blob(parts, {type: rec.mimeType || mime || "audio/mp4"});
+      if (blob.size < 1200) throw {code: "vide"};
+      const r = await fetch(API + "/klipia-ecoute?lang=" + micLang().slice(0, 2), {method: "POST", headers: {"content-type": blob.type, ...(await authH())}, body: blob});
+      let d = {}; try { d = await r.json() } catch(e){}
+      if (!r.ok) throw {code: d.error || "ecoute_error"};
+      if (d.text) micEcrire(field, base + d.text);
+      micEtat(b, t, false, "");
+    } catch(e){
+      micEtat(b, t, false, e.code === "login_required" ? "Connectez-vous pour utiliser le micro" : e.code === "vide" ? "Je n'ai rien entendu, réessayez" : "Le micro n'a pas marché, réessayez");
+      setTimeout(() => t.hidden = true, 4000);
+    } finally { b.disabled = false }
+  };
+  rec.start(250);
+  micActif = {btn: b, stop: () => { if (rec.state !== "inactive") rec.stop() }};
+  micEtat(b, t, true, "J'écoute… touchez ■ pour finir");
+}
+["askQ", "sujet", "tin", "wIdee"].forEach(id => attachMic($(id)));
+
 // ===== Montage plein écran (style CapCut) =====
 (() => {
   const F = $("fse"), stage = $("fseStage"), sh = $("fseSh"), phone = $("phone"), sc = $("fseSc"), inn = $("fseIn");
@@ -2057,7 +2134,7 @@ $("format").addEventListener("change", setFormat);
       feuille("Son", h);
     } else if (t === "txt"){
       feuille("Texte · " + scT, `<textarea id="fseTxt" aria-label="Texte de la scène">${esc(s.texte || "")}</textarea><div class="lb">Couleurs de la scène</div><div class="ch">${PAL.map((c, j) => `<button data-a="col" data-v="${j}" aria-label="Couleurs ${j + 1}" style="width:40px;height:40px;padding:0;background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join("")}</div>`);
-      const ta = sh.querySelector("#fseTxt"); ta.oninput = () => { s.texte = ta.value; save(); draw(cur) };
+      const ta = sh.querySelector("#fseTxt"); attachMic(ta); ta.oninput = () => { s.texte = ta.value; save(); draw(cur) };
     } else if (t === "fx"){
       let h = `<div class="lb">Transition</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Animation du texte</div>` + chips(ANIMS.map(a => [a, a[0].toUpperCase() + a.slice(1)]), s.anim, "anim");
       if (!media[s.id]) h += `<div class="lb">Fond animé</div>` + chips(FONDS, s.fond, "fond");
@@ -2072,6 +2149,7 @@ $("format").addEventListener("change", setFormat);
       feuille("Format", chips([["916", "Vertical 9:16"], ["11", "Carré 1:1"], ["169", "Paysage 16:9"]], $("format").value, "fmt"));
     } else if (t === "ia"){
       feuille("Demandez à l'IA", `<textarea id="fseIa" placeholder="Ex. Mets un clip plus joyeux, une musique calme et des transitions flash"></textarea><div class="ch" style="margin-top:8px"><button data-a="iaS">Rends la vidéo plus dynamique</button><button data-a="iaS">Change les clips pour des plus beaux</button><button data-a="iaS">Ajoute un appel à l'action à la fin</button><button data-a="iaS">Mets une musique plus calme</button></div><button class="big" data-a="iaGo">Envoyer à l'IA</button><p class="nt" id="fseIaSt"></p>`);
+      attachMic(sh.querySelector("#fseIa"));
     }
   }
   $("fseTools").onclick = e => { const b = e.target.closest("button"); if (!b) return; tool === b.dataset.t && !sh.hidden ? fermerSh() : outil(b.dataset.t) };
