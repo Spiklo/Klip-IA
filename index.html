@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Klip-IA, studio vidéo IA gratuit</title>
 <meta name="description" content="Klip-IA : studio gratuit de création de vidéos courtes par IA. Scénario, vrais clips filmés, sous-titres, musique et hashtags en quelques secondes. Financé par les dons.">
 <link rel="canonical" href="https://spiklo.github.io/Klip-IA/">
@@ -271,7 +271,7 @@ footer a{color:inherit}
 .fseTools button.on{color:#7fd6ff}
 .fse.shOn .fseTools,.fse.shOn .fseTl,.fse.shOn .fseTime{display:none}
 .fse.solo .fseTools,.fse.solo .fseTl,.fse.solo .fseTime{display:none}
-.fseSh{position:relative;flex:none;z-index:5;background:#1c1d21;border-radius:20px 20px 0 0;padding:14px 16px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-height:46vh;overflow-y:auto;box-shadow:0 -10px 30px #0008}
+.fseSh{position:relative;flex:none;overflow-x:hidden;z-index:5;background:#1c1d21;border-radius:20px 20px 0 0;padding:14px 16px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-height:46vh;overflow-y:auto;box-shadow:0 -10px 30px #0008}
 .fseSh[hidden]{display:none}
 .fseSh .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .fseSh .hd b{flex:1;font-size:17px}
@@ -700,10 +700,12 @@ const tts = "speechSynthesis" in window ? {speak: async txt => { speechSynthesis
 
 // ===== Vrais médias (Pixabay, Pexels, musiques et sons libres via le serveur) =====
 const oriNow = () => $("format").value === "169" ? "landscape" : $("format").value === "11" ? "square" : "portrait";
+let lastMediaQ = "";
 async function findMedia(q, type, n){
   const r = await fetch(API + "/klipia-media?q=" + encodeURIComponent(q) + "&type=" + type + "&orientation=" + oriNow() + "&n=" + (n || 20), {headers: await authH()});
   let d = {}; try { d = await r.json() } catch(e){}
   if (!r.ok) throw {code: d.error || "media_error"};
+  lastMediaQ = String(d.q || "");
   return Array.isArray(d.items) ? d.items : [];
 }
 const proxied = u => API + "/klipia-media?proxy=" + encodeURIComponent(u);
@@ -2262,12 +2264,13 @@ async function micEnregistrer(field, b, t, base){
     let items = []; const ty = bib.type;
     try { items = await findMedia(v, ty, 30) } catch(e){ r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour chercher." : (bib.type === "music" || bib.type === "sfx" ? "Les banques de sons sont très demandées en ce moment, réessayez dans une minute." : "La recherche n'a pas marché, réessayez.")}</p>`; return }
     if (tool !== "bib" || bib.type !== ty) return;
-    bib.items = items; bib.items._type = ty; rendreBib();
+    bib.items = items; bib.items._type = ty; bib.en = lastMediaQ; rendreBib();
   }
   function rendreBib(){
     const r = sh.querySelector("#bibR"), sr = sh.querySelector("#bibSrcs"); if (!r) return;
     const srcs = [...new Set(bib.items.map(x => x.source || "Web"))];
-    sr.innerHTML = srcs.length > 1 ? `<div class="lb">Sources</div>` + chips([["Tout", "Tout (" + bib.items.length + ")"], ...srcs.map(x => [x, x])], bib.src, "bibSrc") : "";
+    const info = bib.en && bib.en.toLowerCase() !== bib.q.toLowerCase() ? `<p class="nt">Recherché sur les banques libres avec : « ${esc(bib.en)} »${bib.type === "music" ? ". Les musiques de films et les chansons connues sont protégées : Klip-IA propose des musiques libres dans le même style." : "."}</p>` : "";
+    sr.innerHTML = info + (srcs.length > 1 ? `<div class="lb">Sources</div>` + chips([["Tout", "Tout (" + bib.items.length + ")"], ...srcs.map(x => [x, x])], bib.src, "bibSrc") : "");
     const list = bib.items.map((x, k) => [x, k]).filter(([x]) => bib.src === "Tout" || (x.source || "Web") === bib.src);
     if (!list.length){ r.innerHTML = `<p class="nt">Aucun résultat. Essayez d'autres mots (en anglais, il y a souvent plus de choix).</p>`; return }
     if (bib.type === "music" || bib.type === "sfx"){

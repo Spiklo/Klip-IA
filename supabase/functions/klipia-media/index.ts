@@ -134,18 +134,22 @@ async function freesound(fs: string, q: string, type: string){
 
 // Traduction des recherches en anglais (les banques de médias sont surtout indexées en anglais)
 const trads = new Map<string, string>();
-async function enAnglais(q: string): Promise<string> {
+async function enAnglais(q: string, type = "videos"): Promise<string> {
   if (q.length < 2) return q;
-  if (trads.has(q)) return trads.get(q)!;
+  const tk = type + "|" + q; if (trads.has(tk)) return trads.get(tk)!;
   const key = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim(); if (!key) return q;
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctl.signal, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 40, messages: [{ role: "user", content: "Translate this stock media search into 1 to 3 simple English words for a search engine (no commas, no punctuation). Reply with the words only.\n\n" + q }] }) });
+      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 40, messages: [{ role: "user", content: (type === "music"
+        ? "A user wants royalty-free music for a short video and typed this search (any language). If it names a famous song, film soundtrack or artist, describe its musical style instead (genre, mood, instruments). Reply with 2 to 4 simple English words for a music library search engine, no commas, no punctuation, nothing else.\n\n"
+        : type === "sfx"
+        ? "A user wants a free sound effect for a short video and typed this search (any language). Reply with 1 to 3 simple English words naming the concrete sound for a sound-effects search engine (for a theme, pick its most typical sound), no commas, no punctuation, nothing else.\n\n"
+        : "Translate this stock video or photo search (any language) into 1 to 3 simple English words describing what should be visible, for a search engine. No commas, no punctuation, nothing else.\n\n") + q }] }) });
     clearTimeout(t);
     if (!r.ok) return q;
     const d = await r.json(); const en = String(d?.content?.[0]?.text || "").split(/[,;\n]/)[0].replace(/["'.]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
-    if (en) { trads.set(q, en); if (trads.size > 500) trads.clear(); return en }
+    if (en) { trads.set(tk, en); if (trads.size > 500) trads.clear(); return en }
   } catch (_) {}
   return q;
 }
@@ -174,11 +178,11 @@ Deno.serve(async (req) => {
   if (!w) return json(req, { error: "login_required" }, 401);
   if (!(await hit(w, "media", 600, 20000))) return json(req, { error: "rate_limited" }, 429);
   let qw = words(q);
-  const ck = type + "|" + (type === "videos" || type === "photos" ? ori : "") + "|" + qw.join(" ");
+  const ck = "v3|" + type + "|" + (type === "videos" || type === "photos" ? ori : "") + "|" + qw.join(" ");
   let items: any[] | null = await cacheGet(ck), pixKO = false;
   if (!items) {
     const errs: unknown[] = []; let tent = 0;
-    const qo = q; q = (await enAnglais(q)).split(/[,;]/)[0].replace(/\b(royalty[- ]free|no copyright|free|instrumental|background)\b/gi, " ").replace(/\s+/g, " ").trim() || q; if (q !== qo) qw = words(q);
+    const qo = q; q = (await enAnglais(q, type)).split(/[,;]/)[0].replace(/\b(royalty[- ]free|no copyright|free|instrumental|background)\b/gi, " ").replace(/\s+/g, " ").trim() || q; if (q !== qo) qw = words(q);
     if (type === "music" || type === "sfx") {
       const fs = clean(Deno.env.get("FREESOUND_API_KEY"));
       items = [];
@@ -213,5 +217,5 @@ Deno.serve(async (req) => {
     if (!items.length && errs.length && errs.length >= tent) return json(req, { error: "media_error", status: errs.map(String) }, 502);
     if (items.length) await cachePut(ck, items);
   }
-  return json(req, { items: items.slice(0, n) });
+  return json(req, { items: items.slice(0, n), q: trads.get(type + "|" + (u.searchParams.get("q") || "").slice(0, 90).trim()) || "" });
 });
