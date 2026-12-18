@@ -58,20 +58,32 @@ async function pexels(pex: string, q: string, type: string, ori: string){
   return (d.photos || []).map((p: any) => ({ id: "px" + p.id, url: ori === "landscape" ? p.src?.large : p.src?.portrait || p.src?.large, thumb: p.src?.medium || p.src?.tiny || "", w: p.width, h: p.height, auteur: p.photographer || "", page: p.url, source: "Pexels", tags: (p.alt || "") + " " + slug(p.url) })).filter((x: any) => x.url);
 }
 // Musiques et effets sonores libres (CC0 / domaine public d'abord, puis CC BY avec crédit)
+let ovKO = 0;
 async function openverse(q: string, type: string){
+  if (Date.now() < ovKO) throw 429;
   const cat = type === "music" ? "music" : "sound_effect";
   const len = type === "music" ? "&length=short,medium" : "&length=shortest";
   const get = async (lic: string, large = false) => {
     const r = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}${large ? "" : `&category=${cat}${len}`}&license=${lic}&page_size=20&mature=false`, { headers: { "User-Agent": "Klip-IA/1.0 (https://spiklo.github.io/Klip-IA/)" } });
+    if (r.status === 429) ovKO = Date.now() + 90e3;
     if (!r.ok) throw r.status;
     const d = await r.json();
     return (d.results || []).filter((a: any) => a.url && OK_HOSTS.test(a.url) && (!a.duration || (type === "music" ? a.duration >= (large ? 15000 : 20000) && a.duration <= 600000 : a.duration <= (large ? 30000 : 6000))))
       .map((a: any) => ({ id: "ov" + a.id, url: a.url, dur: a.duration ? a.duration / 1000 : 0, titre: a.title || "", auteur: a.creator || "", page: a.foreign_landing_url || "", source: a.source || "Openverse", licence: (a.license || "").toUpperCase(), credit: a.license !== "cc0" && a.license !== "pdm", tags: (a.tags || []).map((t: any) => t.name).join(" ") + " " + (a.title || "") }));
   };
   let items = await get("cc0,pdm");
-  if (items.length < 4) { try { items = items.concat(await get("by")) } catch (_) {} }
-  if (items.length < 4) { try { items = items.concat(await get("cc0,pdm,by", true)) } catch (_) {} }
+  if (items.length < 4 && Date.now() >= ovKO) { try { items = items.concat(await get("by")) } catch (_) {} }
+  if (items.length < 4 && Date.now() >= ovKO) { try { items = items.concat(await get("cc0,pdm,by", true)) } catch (_) {} }
   return items;
+}
+
+// Jamendo (clé gratuite JAMENDO_CLIENT_ID) : musiques sous licence Creative Commons, crédit à citer
+async function jamendo(id: string, q: string){
+  const r = await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(id)}&format=json&limit=20&audioformat=mp32&search=${encodeURIComponent(q)}&order=relevance`);
+  if (!r.ok) throw r.status;
+  const d = await r.json();
+  if (d?.headers?.status && d.headers.status !== "success") throw d.headers.code || "jamendo";
+  return (d.results || []).filter((a: any) => a.audio && OK_HOSTS.test(a.audio)).map((a: any) => ({ id: "jm" + a.id, url: a.audio, dur: a.duration || 0, titre: a.name || "", auteur: a.artist_name || "", page: a.shareurl || "", source: "Jamendo", licence: String(a.license_ccurl || "CC").replace(/^https?:\/\/creativecommons\.org\/licenses\//, "CC ").replace(/\/.*$/, "").toUpperCase(), credit: true, tags: (a.name || "") + " " + (a.artist_name || "") + " " + q }));
 }
 
 // Freesound (clé gratuite FREESOUND_API_KEY) : effets sonores et boucles musicales CC0
@@ -87,7 +99,7 @@ async function freesound(fs: string, q: string, type: string){
 // Traduction des recherches en anglais (les banques de médias sont surtout indexées en anglais)
 const trads = new Map<string, string>();
 async function enAnglais(q: string): Promise<string> {
-  if (!/[àâäçéèêëîïôöùûüÿœæ]|\b(le|la|les|des|du|de|une|un|et|pour|avec|sur|dans|qui|musique|son|bruit|joyeu|calme|fête|mer|ville|nuit)\b/i.test(q)) return q;
+  if (q.length < 2) return q;
   if (trads.has(q)) return trads.get(q)!;
   const key = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim(); if (!key) return q;
   try {
@@ -134,8 +146,10 @@ Deno.serve(async (req) => {
     if (type === "music" || type === "sfx") {
       const fs = clean(Deno.env.get("FREESOUND_API_KEY"));
       items = [];
-      tent = 1 + (fs ? 1 : 0);
-      try { items = await openverse(q, type) } catch (e) { errs.push("openverse " + e) }
+      const jm = clean(Deno.env.get("JAMENDO_CLIENT_ID"));
+      tent = 1 + (fs ? 1 : 0) + (jm && type === "music" ? 1 : 0);
+      if (jm && type === "music") { try { items = items.concat(await jamendo(jm, q)) } catch (e) { errs.push("jamendo " + e) } }
+      try { items = items.concat(await openverse(q, type)) } catch (e) { errs.push("openverse " + e) }
       if (fs && items.length < 8) { try { items = items.concat(await freesound(fs, q, type)) } catch (e) { errs.push("freesound " + e) } }
       if (!items.length && qo !== q) { try { items = await openverse(qo, type) } catch (_) {} }
     } else {

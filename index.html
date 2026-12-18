@@ -2260,7 +2260,7 @@ async function micEnregistrer(field, b, t, base){
     const v = q.value.trim(); if (!v){ q.focus(); return } q.blur();
     bib.q = v; bib.src = "Tout"; r.innerHTML = `<p class="nt">Recherche sur le web…</p>`;
     let items = []; const ty = bib.type;
-    try { items = await findMedia(v, ty, 30) } catch(e){ r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour chercher." : "La recherche n'a pas marché, réessayez."}</p>`; return }
+    try { items = await findMedia(v, ty, 30) } catch(e){ r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour chercher." : (bib.type === "music" || bib.type === "sfx" ? "Les banques de sons sont très demandées en ce moment, réessayez dans une minute." : "La recherche n'a pas marché, réessayez.")}</p>`; return }
     if (tool !== "bib" || bib.type !== ty) return;
     bib.items = items; bib.items._type = ty; rendreBib();
   }
