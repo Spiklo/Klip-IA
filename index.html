@@ -294,7 +294,7 @@ footer a{color:inherit}
   <h3>2. Scènes et montage</h3>
   <p class="note">Texte, durée, couleur, vrai clip, image IA, filtre, effet sonore, ou votre photo ou vidéo pour chaque scène.</p>
   <label for="stSel">Style des sous-titres</label>
-  <select id="stSel"><option value="karaoke" selected>Karaoké (mot surligné)</option><option value="classique">Classique (mot par mot)</option><option value="neon">Néon lumineux</option><option value="encadre">Encadré blanc</option><option value="majuscules">Majuscules TikTok</option></select>
+  <select id="stSel"><option value="karaoke" selected>Karaoké (mot surligné)</option><option value="classique">Classique (mot par mot)</option><option value="neon">Néon lumineux</option><option value="encadre">Encadré blanc</option><option value="majuscules">Majuscules TikTok</option><option value="aucun">Sans sous-titres (vidéo seule)</option></select>
   <div id="scenes"></div>
   <p style="margin:12px 0 0"><button class="b3" id="add" style="width:100%">+ Ajouter une scène</button></p>
   <input type="file" id="med" accept="image/*,video/*" hidden>
@@ -694,6 +694,7 @@ function paintScene(i, lt, d, alpha){
     if (lt < .9){ const p = lt / .9, bx = -W * .5 + p * W * 2; const g3 = cx.createLinearGradient(bx - W * .25, 0, bx + W * .25, H * .3); g3.addColorStop(0, "#ffffff00"); g3.addColorStop(.5, "#ffffff40"); g3.addColorStop(1, "#ffffff00"); cx.globalAlpha = a0; cx.fillStyle = g3; cx.fillRect(0, 0, W, H) }
     cx.globalAlpha = a0; }
   const st = S.style || "classique", up = st === "majuscules";
+  if (st === "aucun"){ cx.font = `800 ${Math.round(fs * .3)}px Syne, sans-serif`; cx.textAlign = "right"; cx.fillStyle = "#ffffffcc"; cx.fillText("Klip-IA", W - fs * .5, H - fs * .5); cx.globalAlpha = 1; return }
   cx.font = `800 ${fs}px Syne, Inter, sans-serif`; cx.textBaseline = "middle";
   const words = String(s.texte || "").split(/\s+/).filter(Boolean).map(w => up ? w.toUpperCase() : w);
   const shown = Math.min(words.length, Math.ceil((lt / Math.max(.6, d * .55)) * words.length) || 1);
@@ -972,7 +973,7 @@ function setProject(p){
     svg: typeof s.svg === "string" ? cleanSvg(s.svg) : ""}));
   S.scenes.forEach(loadIllu);
   if (!S.scenes.length) S = localScript($("sujet").value, 30);
-  if (!["classique","karaoke","neon","encadre","majuscules"].includes(S.style)) S.style = $("stSel").value || "karaoke";
+  if (!["classique","karaoke","neon","encadre","majuscules","aucun"].includes(S.style)) S.style = $("stSel").value || "karaoke";
   $("stSel").value = S.style;
   applyBrand();
   sel = -1; renderScenes(); renderMeta(); save(); draw(.9);
@@ -1399,7 +1400,7 @@ $("askGo").onclick = async () => {
 Voici son projet actuel (JSON) : ${JSON.stringify(etat)}
 Exécute sa demande en modifiant le projet. Possibilités :
 - scenes : renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi aucun/nb/vintage/chaud/froid/cine, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi fondu/glisse/zoom/flash, anim parmi pop/rebond/monte, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
-- musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules. format parmi 916, 11, 169. titre, description, hashtags.
+- musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules, aucun (aucun = pas de texte sur la vidéo). format parmi 916, 11, 169. titre, description, hashtags.
 - clips : scènes (index dans la nouvelle liste) où mettre un VRAI clip vidéo filmé, avec 2 à 4 mots-clés en anglais pour le chercher dans une banque de vidéos gratuites.
 - dessiner : scènes où dessiner une illustration, avec une description visuelle courte en anglais.
 - medias : si le client veut des musiques ou sons précis, donne des mots-clés de recherche.
@@ -1415,7 +1416,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
     if (p.titre) S.titre = String(p.titre);
     if (p.description) S.description = String(p.description);
     if (Array.isArray(p.hashtags) && p.hashtags.length) S.hashtags = p.hashtags.map(String).slice(0, 12);
-    if (["karaoke","classique","neon","encadre","majuscules"].includes(p.sousTitres)){ S.style = p.sousTitres; $("stSel").value = p.sousTitres }
+    if (["karaoke","classique","neon","encadre","majuscules","aucun"].includes(p.sousTitres)){ S.style = p.sousTitres; $("stSel").value = p.sousTitres }
     if (["pop","lofi","electro","inspi","suspense","aucune"].includes(p.musique)) $("musSel").value = p.musique;
     if (["916","11","169"].includes(String(p.format))){ $("format").value = String(p.format); setFormat() }
     renderMeta(); save();
