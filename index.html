@@ -715,6 +715,14 @@ const tts = "speechSynthesis" in window ? {speak: async txt => { speechSynthesis
 // ===== Vrais médias (Pixabay, Pexels, musiques et sons libres via le serveur) =====
 const oriNow = () => $("format").value === "169" ? "landscape" : $("format").value === "11" ? "square" : "portrait";
 let lastMediaQ = "";
+// Lien Pixabay collé (page, recherche ou vidéo/photo précise) → ce que Klip-IA doit charger
+function lienPixabay(txt){
+  const m = String(txt || "").trim().match(/^https?:\/\/(?:www\.)?pixabay\.com\/(?:[a-z]{2}\/)?(videos|photos|images|illustrations)\/([^?#]*)(?:\?([^#]*))?/i); if (!m) return null;
+  const type = /video/i.test(m[1]) ? "videos" : "photos", path = decodeURIComponent(m[2] || "").replace(/\/+$/, ""), qs = new URLSearchParams(m[3] || "");
+  const id = (path.match(/-(\d{3,})$/) || [])[1]; if (id) return {type, id};
+  const se = path.match(/^search\/(.+)$/); if (se) return {type, q: se[1].replace(/[-+]/g, " "), page: +qs.get("pagi") || +qs.get("page") || 1};
+  return {type, page: Math.max(1, Math.min(20, +qs.get("page") || +qs.get("pagi") || 1))};
+}
 async function findMedia(q, type, n){
   const r = await fetch(API + "/klipia-media?q=" + encodeURIComponent(q) + "&type=" + type + "&orientation=" + oriNow() + "&n=" + (n || 20), {headers: await authH()});
   let d = {}; try { d = await r.json() } catch(e){}
@@ -1490,6 +1498,7 @@ function schemaKlip(sec){
 async function executerScript(txt, st){
   txt = String(txt || "").trim().slice(0, 8000);
   if (!txt){ st("Collez d'abord un prompt, un script ou un JSON."); return false }
+  if (lienPixabay(txt)){ st("Lien Pixabay reconnu : ouverture dans la Bibliothèque…"); ouvrirBiblioLien(txt); return false }
   stop(); const sec = +$("duree").value || 30;
   const appliquer = async (p, sujet) => {
     musBuf = null; musInfo = null; for (const k in sfxBuf) delete sfxBuf[k]; for (const k in sfxInfo) delete sfxInfo[k];
@@ -2015,6 +2024,7 @@ const MEDIA_OK = /^https:\/\/([\w-]+\.)*(pixabay\.com|pexels\.com|unsplash\.com|
 $("askX").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("askQ").value = b.textContent; $("askQ").focus() };
 function askLog(cls, html){ const d = document.createElement("div"); d.className = cls; d.innerHTML = html; $("askLog").appendChild(d); d.scrollIntoView({block: "nearest", behavior: "smooth"}) }
 $("askGo").onclick = async () => {
+  if (lienPixabay($("askQ").value)){ const v = $("askQ").value.trim(); $("askQ").value = ""; ouvrirBiblioLien(v); return }
   const q = $("askQ").value.trim(); if (!q){ $("askQ").focus(); return }
   stop(); askLog("u", esc(q)); $("askQ").value = ""; $("askGo").disabled = true; $("askStat").textContent = "L'IA s'occupe de votre demande…";
   const reg = S.scenes.filter(x => !x.kind);
@@ -2395,7 +2405,7 @@ async function micEnregistrer(field, b, t, base){
     const q = sh.querySelector("#bibQ"); attachMic(q);
     q.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); chercher() } });
     if (bib.items.length && bib.items._type === type) rendreBib();
-    else if (type === "videos" || type === "photos"){ bib.items = []; bib.page = 0; parcourir() }
+    else if ((type === "videos" || type === "photos") && !lienPixabay(bib.q)){ bib.items = []; bib.page = 0; parcourir() }
   }
   // Parcourir Pixabay comme sur pixabay.com/videos : les plus populaires, page après page
   async function parcourir(){
@@ -2412,9 +2422,17 @@ async function micEnregistrer(field, b, t, base){
       rendreBib();
     } catch(e){ if (r) r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour voir la bibliothèque." : "Chargement impossible, réessayez."}</p>` }
   }
+  window.ouvrirBiblioLien = v => { if (!open) ouvrir(); bib.q = v; biblio(lienPixabay(v)?.type || "videos"); setTimeout(() => { const q = sh.querySelector("#bibQ"); if (q){ q.value = v; chercher() } }, 50) };
   async function chercher(){
     const q = sh.querySelector("#bibQ"), r = sh.querySelector("#bibR"); if (!q || !r) return;
-    const v = q.value.trim(); if (!v){ q.focus(); return } q.blur();
+    let v = q.value.trim(); if (!v){ q.focus(); return } q.blur();
+    const lp = lienPixabay(v);
+    if (lp){
+      if (bib.type !== lp.type){ bib.type = lp.type; sh.querySelectorAll('[data-a="bibT"]').forEach(x => x.classList.toggle("on", x.dataset.v === lp.type)) }
+      if (lp.id){ r.innerHTML = `<p class="nt">Chargement de ce média Pixabay…</p>`; try { const res = await fetch(API + "/klipia-media?parcourir=1&type=" + lp.type + "&pid=" + lp.id, {headers: await authH()}); const d = await res.json(); if (!res.ok || !(d.items || []).length) throw 0; bib.parcourir = false; bib.items = d.items; bib.items._type = lp.type; bib.en = ""; bib.q = v; rendreBib(); msg("Touchez le média pour le mettre sur la scène", 3000) } catch(e){ r.innerHTML = `<p class="nt">Ce lien Pixabay n'a pas pu être chargé.</p>` } return }
+      if (lp.q) v = lp.q;
+      else { bib.items = []; bib.parcourir = true; bib.page = lp.page - 1; q.value = ""; parcourir(); return }
+    }
     bib.q = v; bib.src = "Tout"; bib.parcourir = false; r.innerHTML = `<p class="nt">Recherche sur le web…</p>`;
     let items = []; const ty = bib.type;
     try { items = await findMedia(v, ty, 30) } catch(e){ r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour chercher." : (bib.type === "music" || bib.type === "sfx" ? "Les banques de sons sont très demandées en ce moment, réessayez dans une minute." : "La recherche n'a pas marché, réessayez.")}</p>`; return }

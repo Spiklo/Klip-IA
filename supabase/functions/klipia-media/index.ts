@@ -30,8 +30,8 @@ async function cachePut(k: string, items: unknown){
   } catch (_) {}
 }
 
-async function pixabay(pix: string, q: string, type: string, ori: string, page = 1, popular = false){
-  const extra = (popular ? "&order=popular" : "") + (page > 1 ? `&page=${page}` : "");
+async function pixabay(pix: string, q: string, type: string, ori: string, page = 1, popular = false, id = ""){
+  const extra = (popular ? "&order=popular" : "") + (page > 1 ? `&page=${page}` : "") + (id ? `&id=${encodeURIComponent(id)}` : "");
   const api = type === "videos"
     ? `https://pixabay.com/api/videos/?key=${pix}&q=${encodeURIComponent(q)}&video_type=film&safesearch=true&per_page=30${extra}`
     : `https://pixabay.com/api/?key=${pix}&q=${encodeURIComponent(q)}&image_type=photo&safesearch=true&per_page=30&orientation=${ori === "landscape" ? "horizontal" : ori === "portrait" ? "vertical" : "all"}${extra}`;
@@ -218,9 +218,10 @@ Deno.serve(async (req) => {
     const w0 = await member(req); if (!w0) return json(req, { error: "login_required" }, 401);
     if (!(await hit(w0, "media", 600, 20000))) return json(req, { error: "rate_limited" }, 429);
     const pix0 = clean(Deno.env.get("PIXABAY_API_KEY")); if (!pix0) return json(req, { error: "not_configured" }, 503);
-    const ck0 = `parcourir|${tp0}|${ori0}|${page}`;
+    const pid = (u.searchParams.get("pid") || "").replace(/\D/g, "").slice(0, 12);
+    const ck0 = pid ? `pixabay-id|${tp0}|${pid}` : `parcourir|${tp0}|${ori0}|${page}`;
     let it0: any[] | null = await cacheGet(ck0);
-    if (!it0) { try { it0 = await pixabay(pix0, "", tp0, ori0, page, true) } catch (e) { return json(req, { error: "media_error", status: [String(e)] }, 502) } if (it0.length) await cachePut(ck0, it0) }
+    if (!it0) { try { it0 = await pixabay(pix0, "", tp0, pid ? "all" : ori0, pid ? 1 : page, !pid, pid) } catch (e) { return json(req, { error: "media_error", status: [String(e)] }, 502) } if (it0.length) await cachePut(ck0, it0) }
     return json(req, { items: it0, page });
   }
   if (!q) return json(req, { error: "bad_request" }, 400);
