@@ -1393,7 +1393,7 @@ $("pSave").onclick = () => askChoice(() => {
   save(); renderProjets();
 }, "Avant d'enregistrer votre projet");
 $("undo").onclick = () => undo();
-$("newP").onclick = () => { $("pNew").click(); $("phone").scrollIntoView({behavior: "smooth", block: "center"}) };
+$("newP").onclick = () => { $("pNew").click(); window.scrollTo({top: 0, behavior: "smooth"}) };
 $("pNew").onclick = () => { stop(); for (const k in media) delete media[k]; setProject(localScript($("sujet").value.trim() || "Ma nouvelle vidéo", +$("duree").value)); $("genStat").textContent = "Nouveau projet créé." };
 $("pList").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const l = projets();
