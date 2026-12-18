@@ -139,16 +139,16 @@ async function enAnglais(q: string, type = "videos"): Promise<string> {
   const tk = type + "|" + q; if (trads.has(tk)) return trads.get(tk)!;
   const key = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim(); if (!key) return q;
   try {
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctl.signal, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 40, messages: [{ role: "user", content: (type === "music"
+      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 300, messages: [{ role: "user", content: (type === "music"
         ? "A user wants royalty-free music for a short video and typed this search (any language). If it names a famous song, film soundtrack or artist, describe its musical style instead (genre, mood, instruments). Reply with 2 to 4 simple English words for a music library search engine, no commas, no punctuation, nothing else.\n\n"
         : type === "sfx"
         ? "A user wants a free sound effect for a short video and typed this search (any language). Reply with 1 to 3 simple English words naming the concrete sound for a sound-effects search engine (for a theme, pick its most typical sound), no commas, no punctuation, nothing else.\n\n"
         : "Translate this stock video or photo search (any language) into 1 to 3 simple English words describing what should be visible, for a search engine. No commas, no punctuation, nothing else.\n\n") + q }] }) });
     clearTimeout(t);
     if (!r.ok) return q;
-    const d = await r.json(); const en = String(d?.content?.[0]?.text || "").split(/[,;\n]/)[0].replace(/["'.]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    const d = await r.json(); const en = String((d?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join(" ")).split(/[,;\n]/)[0].replace(/["'.]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
     if (en) { trads.set(tk, en); if (trads.size > 500) trads.clear(); return en }
   } catch (_) {}
   return q;

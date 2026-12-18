@@ -771,7 +771,9 @@ const clipPour = (sc, q, loose) => mediaPour(sc, q, "videos", loose);
 const photoPour = (sc, q, loose) => mediaPour(sc, q, "photos", loose);
 
 // Musique réelle et effets sonores réels, téléchargés et prêts avant la lecture
-let musBuf = null, musNode = null, musInfo = null; const sfxBuf = {}, sfxInfo = {};
+let musBuf = null, musNode = null, musInfo = null;
+// Extrait de musique : on ne garde qu'un passage de la longueur de la vidéo (après l'intro du morceau)
+function autoExtrait(){ if (!musBuf) return; const D = musBuf.duration, len = total(); S.musOff = D > len + 8 ? Math.round(Math.min(D * .25, D - len) * 10) / 10 : 0; try { save() } catch(e){} } const sfxBuf = {}, sfxInfo = {};
 async function decodeBlob(blob){ ensureAC(); const buf = await blob.arrayBuffer(); return await new Promise((ok, ko) => { const pr = ac.decodeAudioData(buf, ok, ko); if (pr && pr.then) pr.then(ok, ko) }) }
 const MUS_Q = {pop: "upbeat happy pop", lofi: "lofi chill calm", electro: "electronic dance energetic", inspi: "inspiring cinematic uplifting", suspense: "suspense tension dark"};
 async function musiqueWeb(mots, mood){
@@ -783,7 +785,7 @@ async function musiqueWeb(mots, mood){
     for (let k = 0; k < 3; k++){
       const it = choisir(items, k ? 0 : .3, used); if (!it) break; used.add(it.url);
       try {
-        musBuf = await decodeBlob(await dl(it.url, 120000)); musInfo = it; marquerVu(it.id);
+        musBuf = await decodeBlob(await dl(it.url, 120000)); musInfo = it; autoExtrait(); marquerVu(it.id);
         const sel = $("musSel"); if (sel.value !== "fichier" && sel.value !== "aucune") sel.value = "web";
         $("musName").textContent = "🎵 Musique téléchargée : « " + (it.titre || "sans titre") + " »" + (it.auteur ? " de " + it.auteur : "") + " (" + it.source + ", " + (it.licence || "libre") + ").";
         renderMeta(); if (playing) startMusic();
@@ -1159,7 +1161,11 @@ function startMusic(){
   musGain.gain.value = voiceEl ? .35 : .8;
   if (v === "fichier" && musEl){ musEl.currentTime = 0; musEl.play().catch(()=>{}); return }
   if (v === "web"){
-    if (musBuf){ musGain.gain.value = voiceEl ? .22 : .55; try { musNode = ac.createBufferSource(); musNode.buffer = musBuf; musNode.loop = true; musNode.connect(musGain); musNode.start(ac.currentTime + .02) } catch(e){} }
+    if (musBuf){ musGain.gain.value = voiceEl ? .22 : .55; try {
+      const D = musBuf.duration, len = Math.min(D, Math.max(5, total() + .5)), o = Math.max(0, Math.min(+S.musOff || 0, D - len));
+      musNode = ac.createBufferSource(); musNode.buffer = musBuf; musNode.loop = true; musNode.loopStart = o; musNode.loopEnd = o + len; musNode.connect(musGain);
+      const t = ac.currentTime + .02; musGain.gain.setValueAtTime(0, t); musGain.gain.linearRampToValueAtTime(voiceEl ? .22 : .55, t + .6);
+      musNode.start(t, o) } catch(e){} }
     return;
   }
   const s = STY[v]; if (!s) return;
@@ -2216,10 +2222,14 @@ async function micEnregistrer(field, b, t, base){
     } else if (t === "son"){
       const opts = [...$("musSel").options].map(o => [o.value, o.text.replace(/\s*\(générée\)/, "")]);
       const vt = [...$("voixType").options].map(o => [o.value, o.text]);
-      let h = `<button class="big" data-a="bibM">🔎 Chercher une musique ou un son</button><div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW">🔄 Une autre vraie musique au hasard</button>`
+      const ext = $("musSel").value === "web" && musBuf && musBuf.duration > total() + 1;
+      let h = `<button class="big" data-a="bibM">🔎 Chercher une musique ou un son</button>`
+        + (ext ? `<div class="lb">Extrait utilisé : <span id="fseExtV">${mmss(+S.musOff || 0)} → ${mmss((+S.musOff || 0) + total())}</span> (sur ${mmss(musBuf.duration)})</div><input type="range" class="fseRg" id="fseExt" min="0" max="${Math.max(0, musBuf.duration - total()).toFixed(1)}" step=".5" value="${+S.musOff || 0}" aria-label="Début de l'extrait"><button class="sec" data-a="extOk">🎧 Écouter la vidéo avec cet extrait</button>` : "")
+        + `<div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW">🔄 Une autre vraie musique au hasard</button>`
         + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA">🎙️ ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button>` : ""}<button class="sec" data-a="vMoi">📁 Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
       if (s && !k) h += `<div class="lb">Effet sonore · ${esc(scT)}</div>` + chips(s.sonInfo ? [...SONS, [s.son, "🔊 " + (s.sonInfo.titre || "Son choisi").slice(0, 24)]] : SONS, s.son, "son") + `<button class="sec" data-a="bibX">🔎 Chercher un effet sonore</button>`;
       feuille("Son", h);
+      const rx = sh.querySelector("#fseExt"); if (rx) rx.oninput = () => { S.musOff = +rx.value; sh.querySelector("#fseExtV").textContent = mmss(S.musOff) + " → " + mmss(S.musOff + total()); save() };
     } else if (t === "txt"){
       feuille("Texte · " + scT, `<textarea id="fseTxt" aria-label="Texte de la scène">${esc(s.texte || "")}</textarea><div class="lb">Couleurs de la scène</div><div class="ch">${PAL.map((c, j) => `<button data-a="col" data-v="${j}" aria-label="Couleurs ${j + 1}" style="width:40px;height:40px;padding:0;background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join("")}</div>`);
       const ta = sh.querySelector("#fseTxt"); attachMic(ta); ta.oninput = () => { s.texte = ta.value; save(); draw(cur) };
@@ -2243,7 +2253,7 @@ async function micEnregistrer(field, b, t, base){
   $("fseTools").onclick = e => { const b = e.target.closest("button"); if (!b) return; tool === b.dataset.t && !sh.hidden ? fermerSh() : outil(b.dataset.t) };
 
   // ===== Bibliothèque : recherche sur le web de musiques, sons, clips et photos =====
-  const bib = {type: "music", q: "", items: [], src: "Tout"}; const pre = new Audio(); let preK = -1;
+  const bib = {type: "music", q: "", items: [], src: "Tout"}; const pre = new Audio(); let preK = -1, preT = 0;
   const BIB_T = [["music", "🎵 Musiques"], ["sfx", "🔊 Sons"], ["videos", "🎬 Clips"], ["photos", "📷 Photos"]];
   const BIB_S = {music: ["joyeuse", "lofi calme", "épique cinéma", "pop dansante", "piano émotion", "orientale", "hip hop", "jazz café", "suspense", "été tropical"], sfx: ["whoosh", "applaudissements", "rire", "clic", "ding", "explosion", "caisse enregistreuse", "notification", "foule", "pluie"], videos: ["ville la nuit", "nature", "plage", "cuisine", "sport", "bureau", "famille", "mariage", "voiture", "drone paysage"], photos: ["portrait souriant", "nourriture", "coucher de soleil", "fleurs", "montagne", "boutique", "café", "fête", "animaux", "technologie"]};
   const dureeT = x => x ? mmss(x) : "";
@@ -2274,7 +2284,7 @@ async function micEnregistrer(field, b, t, base){
     const list = bib.items.map((x, k) => [x, k]).filter(([x]) => bib.src === "Tout" || (x.source || "Web") === bib.src);
     if (!list.length){ r.innerHTML = `<p class="nt">Aucun résultat. Essayez d'autres mots (en anglais, il y a souvent plus de choix).</p>`; return }
     if (bib.type === "music" || bib.type === "sfx"){
-      r.innerHTML = list.map(([x, k]) => `<div class="fseBibA"><button data-a="bibP" data-k="${k}" aria-label="Écouter">${k === preK && !pre.paused ? "❚❚" : "▶"}</button><div><b>${esc(x.titre || "Sans titre")}</b><small>${esc([x.auteur, x.source, dureeT(x.dur), x.credit ? "crédit à citer" : "libre"].filter(Boolean).join(" · "))}</small></div><button data-a="bibU" data-k="${k}">Utiliser</button></div>`).join("");
+      r.innerHTML = list.map(([x, k]) => `<div class="fseBibA"><button data-a="bibP" data-k="${k}" aria-label="Écouter">${k === preK && !pre.paused ? "❚❚" : "▶"}</button><div><b>${esc(x.titre || "Sans titre")}</b><small>${esc([x.auteur, x.source, bib.type === "music" && x.dur > total() + 5 ? "extrait " + Math.round(total()) + " s" : dureeT(x.dur), x.credit ? "crédit à citer" : "libre"].filter(Boolean).join(" · "))}</small></div><button data-a="bibU" data-k="${k}">Utiliser</button></div>`).join("");
     } else {
       r.innerHTML = `<div class="fseBibG">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média"><img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}"><span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>`;
     }
@@ -2283,7 +2293,9 @@ async function micEnregistrer(field, b, t, base){
     const x = bib.items[k]; if (!x) return;
     if (preK === k && !pre.paused){ pre.pause(); b.textContent = "▶"; return }
     sh.querySelectorAll('[data-a="bibP"]').forEach(y => y.textContent = "▶");
-    preK = k; pre.src = proxied(x.url); pre.play().then(() => b.textContent = "❚❚").catch(() => msg("Écoute impossible pour ce son"));
+    preK = k; pre.src = proxied(x.url); clearTimeout(preT);
+    pre.onloadedmetadata = () => { const D = pre.duration || 0; if (bib.type === "music" && D > 40) pre.currentTime = D * .25 };
+    pre.play().then(() => { b.textContent = "❚❚"; preT = setTimeout(() => { pre.pause(); b.textContent = "▶" }, bib.type === "music" ? 15000 : 8000) }).catch(() => msg("Écoute impossible pour ce son"));
     pre.onended = () => { b.textContent = "▶" };
   }
   async function utiliser(k, b){
@@ -2293,9 +2305,9 @@ async function micEnregistrer(field, b, t, base){
     b.disabled = true; msg("Téléchargement…", 0);
     try {
       if (bib.type === "music"){
-        musBuf = await decodeBlob(await dl(x.url, 120000)); musInfo = x; marquerVu(x.id);
+        musBuf = await decodeBlob(await dl(x.url, 120000)); musInfo = x; marquerVu(x.id); autoExtrait();
         $("musSel").value = "web"; $("musName").textContent = "🎵 Musique : « " + (x.titre || "sans titre") + " »" + (x.auteur ? " de " + x.auteur : "") + " (" + x.source + ", " + (x.licence || "libre") + ").";
-        renderMeta(); cle = ""; msg("Musique ajoutée ✓");
+        renderMeta(); cle = ""; msg("Extrait de " + Math.round(Math.min(musBuf.duration, total())) + " s ajouté ✓ (réglable dans Son)", 3500);
       } else if (bib.type === "sfx"){
         const key = "w:" + x.id; sfxBuf[key] = await decodeBlob(await dl(x.url, 45000)); sfxInfo[key] = x;
         s.son = key; s.sonInfo = {url: x.url, id: String(x.id), titre: String(x.titre || ""), auteur: String(x.auteur || ""), source: String(x.source || ""), licence: String(x.licence || ""), credit: !!x.credit};
@@ -2315,6 +2327,7 @@ async function micEnregistrer(field, b, t, base){
     const re = () => { if (open && tool) outil(tool) };
     if (a === "ok"){ fermerSh(); renderScenes(); return }
     if (a === "bibM"){ biblio("music"); return }
+    if (a === "extOk"){ fermerSh(); play(0); return }
     if (a === "bibX"){ biblio("sfx"); return }
     if (a === "bibV"){ biblio("videos"); return }
     if (a === "bibT"){ bib.items = []; bib.src = "Tout"; biblio(v); return }
