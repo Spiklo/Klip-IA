@@ -132,6 +132,18 @@ select.mini{width:auto}
 .opt b{font-size:17px}.opt span{font-size:14px;color:var(--mute)}
 .opt.don{background:var(--grad);border:0;color:#fff;box-shadow:var(--glow)}.opt.don span{color:#ffffffd9}
 @media(min-width:700px){.modal{place-items:center}}
+.pv{display:block;position:fixed;inset:0;z-index:25;background:var(--bg,#f6f8ff);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 40px}
+.pv[hidden]{display:none}
+.pvh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:#ffffffe6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.pvh h2{flex:1;margin:0;font-size:21px;line-height:1.2}
+.pvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;padding:12px 16px 16px;align-items:start;max-width:1100px;margin:0 auto}
+.pvc{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px;box-shadow:0 14px 34px -22px #5b5bf680}
+.pvt{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;display:grid;place-items:center;font-size:44px;color:#fff;border:0;padding:0;min-height:0;cursor:pointer}
+.pvt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pvc b{display:block;margin-top:4px;font:700 15px "Space Grotesk",sans-serif;line-height:1.2;padding:0 4px;overflow-wrap:anywhere}
+.pvc small{display:block;margin:0;color:var(--mute);font-size:12.5px;line-height:1.35;padding:0 4px}
+.pvc .row{display:flex;gap:6px;flex-wrap:nowrap;margin:6px 0 0}.pvc .row button{min-height:38px;padding:6px 10px;font-size:14px;border-radius:12px}.pvc .row .b1{flex:1}.pvc .row .b3{flex:none}
+.pve{text-align:center;padding:50px 20px;color:var(--mute)}
 .pj{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-top:8px;background:#fbfcff}
 .pj span{flex:1;font-size:14px;line-height:1.3}.pj small{display:block;color:var(--mute);font-size:12px}
 .stat{font-size:14px;font-weight:600;min-height:22px;margin:0;text-align:center}
@@ -224,7 +236,7 @@ footer a{color:inherit}
 <section class="hero"><div class="w">
 <div><span class="ai"><i></i>Propulsé par l'IA · 100 % gratuit</span><h1>Votre vidéo, écrite et montée par <em>l'IA</em></h1></div>
 <p><strong>Tous vos projets sont gratuits. Vos dons font grandir Klip-IA.</strong>Choisissez votre métier ou décrivez votre idée : scénario, vrais clips filmés, sous-titres, musique et hashtags en quelques secondes.</p>
-<div class="hgo"><button class="b1" id="wizBtn">✨ Créer ma première vidéo</button><a class="b3" href="#studio" style="display:inline-flex;align-items:center;padding:12px 18px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600">Aller au Studio</a><a class="b3" href="#mesprojets" style="display:inline-flex;align-items:center;padding:12px 18px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600">📁 Mes projets</a></div>
+<div class="hgo"><button class="b1" id="wizBtn">✨ Créer ma première vidéo</button><a class="b3" href="#studio" style="display:inline-flex;align-items:center;padding:12px 18px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600">Aller au Studio</a><button class="b3" id="pvBtn" type="button" style="padding:12px 18px;color:var(--ink)">📁 Mes projets</button></div>
 </div></section>
 <section id="exemples" class="w">
 <div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between"><h2>KLIP-IA CATÉGORIES</h2><span class="note">Touchez une catégorie : l'IA crée votre vidéo avec de vrais clips filmés.</span></div>
@@ -478,6 +490,11 @@ footer a{color:inherit}
   <p class="stat" id="wErr" role="status"></p>
   <div class="wnav"><button class="b3" id="wBack">Retour</button><button class="b1" id="wNext">Suivant</button></div>
  </div>
+</div>
+<div class="pv" id="pvM" hidden role="dialog" aria-modal="true" aria-labelledby="pvT">
+ <div class="pvh"><h2 id="pvT">📁 Mes projets</h2><button class="b1" id="pvNew" type="button" style="min-height:40px;padding:8px 14px;font-size:14px">＋ Nouveau</button><button class="b3" id="pvX" type="button" aria-label="Fermer" style="min-height:40px;padding:8px 14px">✕</button></div>
+ <p class="note" style="max-width:1100px;margin:10px auto 0;padding:0 16px;line-height:1.4">Vos projets enregistrés sur cet appareil, du plus récent au plus ancien. Touchez un projet pour l'ouvrir.</p>
+ <div class="pvg" id="pvG"></div>
 </div>
 <div class="modal" id="cguM" hidden role="dialog" aria-modal="true" aria-labelledby="cguT">
  <div class="sheet">
@@ -1523,13 +1540,16 @@ function projets(){ try { const v = JSON.parse(localStorage.getItem("klipia.proj
 function putProjets(l){ try { localStorage.setItem("klipia.projets", JSON.stringify(l.slice(0, 30))); return true } catch(e){ return false } }
 function renderProjets(){
   const l = projets();
-  $("pList").innerHTML = l.length ? l.map((p, i) => `<div class="pj"><span>${esc(p.nom)}<small>${esc(new Date(p.date).toLocaleDateString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}))}</small></span><button class="mini" data-o="${i}">Ouvrir</button><button class="mini" data-x="${i}" aria-label="Supprimer ${esc(p.nom)}">✕</button></div>`).join("") : '<p class="note" style="margin:0">Aucun projet enregistré pour le moment.</p>';
+  $("pList").innerHTML = l.length ? l.map((p, i) => `<div class="pj"><span>${esc(p.nom)}<small>Créé le ${esc(new Date(p.cree || p.date).toLocaleDateString("fr-FR", {day: "numeric", month: "short", year: "numeric"}))}</small></span><button class="mini" data-o="${i}">Ouvrir</button><button class="mini" data-x="${i}" aria-label="Supprimer ${esc(p.nom)}">✕</button></div>`).join("") : '<p class="note" style="margin:0">Aucun projet enregistré pour le moment.</p>';
 }
 $("pSave").onclick = () => askChoice(() => {
   const l = projets(), data = JSON.parse(JSON.stringify(S)); data.scenes = data.scenes.filter(x => !x.kind);
   if (!S.pid) S.pid = data.pid = rid();
   const i = l.findIndex(p => p.id === S.pid);
-  const item = {id: S.pid, nom: (S.titre || "Projet sans titre").slice(0, 60), date: Date.now(), data};
+  const prev = i >= 0 ? l[i] : null;
+  let thumb = prev && prev.thumb || "";
+  try { const t = document.createElement("canvas"); t.width = 180; t.height = Math.round(180 * cv.height / cv.width); t.getContext("2d").drawImage(cv, 0, 0, t.width, t.height); thumb = t.toDataURL("image/jpeg", .6) } catch(e){}
+  const item = {id: S.pid, nom: (S.titre || "Projet sans titre").slice(0, 60), cree: prev ? (prev.cree || prev.date) : Date.now(), date: Date.now(), thumb, data};
   if (i >= 0) l.splice(i, 1); l.unshift(item);
   $("genStat").textContent = putProjets(l) ? "Projet enregistré dans Mes projets." : "Enregistrement impossible sur cet appareil.";
   save(); renderProjets();
@@ -1543,6 +1563,29 @@ $("pList").onclick = e => {
   if (b.dataset.x != null){ l.splice(+b.dataset.x, 1); putProjets(l); renderProjets() }
 };
 renderProjets();
+
+// ===== Vitrine « Mes projets » =====
+const dateFr = t => new Date(t).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
+function renderVitrine(){
+  const l = projets();
+  $("pvG").innerHTML = l.length ? l.map((p, i) => {
+    const c = (p.data && p.data.scenes && p.data.scenes[0] && p.data.scenes[0].couleurs) || ["#2f6bff","#7c5cff"];
+    const emo = (p.data && p.data.scenes && p.data.scenes[0] && p.data.scenes[0].emoji) || "🎬";
+    const modif = p.date && p.cree && p.date - p.cree > 6e4 ? `<small>Modifié le ${esc(dateFr(p.date))}</small>` : "";
+    return `<div class="pvc"><button class="pvt" data-o="${i}" aria-label="Ouvrir ${esc(p.nom)}" style="background:linear-gradient(160deg,${esc(c[0])},${esc(c[1])})">${p.thumb && /^data:image\/jpeg;base64,/.test(p.thumb) ? `<img src="${p.thumb}" alt="">` : esc(emo)}</button><b>${esc(p.nom)}</b><small>Créé le ${esc(dateFr(p.cree || p.date))}</small>${modif}<div class="row"><button class="b1" data-o="${i}">Ouvrir</button><button class="b3" data-x="${i}" aria-label="Supprimer ${esc(p.nom)}">🗑</button></div></div>`;
+  }).join("") : `<div class="pve" style="grid-column:1/-1"><p style="font-size:42px;margin:0">📁</p><p><b>Aucun projet pour le moment.</b></p><p>Créez une vidéo, puis touchez « Enregistrer ce projet » : elle apparaîtra ici.</p></div>`;
+}
+function openVitrine(){ renderVitrine(); $("pvM").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("pvX").focus(), 50) }
+function closeVitrine(){ $("pvM").hidden = true; document.body.style.overflow = "" }
+$("pvBtn").onclick = openVitrine;
+$("pvX").onclick = closeVitrine;
+$("pvNew").onclick = () => { closeVitrine(); $("newP").click() };
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("pvM").hidden) closeVitrine() });
+$("pvG").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const l = projets();
+  if (b.dataset.o != null){ const p = l[+b.dataset.o]; if (!p) return; closeVitrine(); stop(); for (const k in media) delete media[k]; setProject(JSON.parse(JSON.stringify(p.data))); S.pid = p.id; save(); $("genStat").textContent = "Projet « " + p.nom + " » ouvert."; location.hash = ""; location.hash = "studio" }
+  if (b.dataset.x != null){ const p = l[+b.dataset.x]; if (p && confirm("Supprimer le projet « " + p.nom + " » ? Cette action est définitive.")){ l.splice(+b.dataset.x, 1); putProjets(l); renderVitrine(); renderProjets() } }
+};
 
 // ===== KLIP-IA CATÉGORIES (vraies photos, gardées sur le serveur de Klip-IA) =====
 const VIT = SB_URL + "/storage/v1/object/public/vitrine/";
