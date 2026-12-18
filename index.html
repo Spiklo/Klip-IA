@@ -469,7 +469,8 @@ footer a{color:inherit}
   <label for="aMail">Adresse e-mail</label>
   <input type="email" id="aMail" autocomplete="email" inputmode="email" style="width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px">
   <label for="aPass">Mot de passe (8 caractères minimum)</label>
-  <input type="password" id="aPass" autocomplete="new-password" style="width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px">
+  <div style="display:flex;gap:8px;align-items:center"><input type="password" id="aPass" autocomplete="new-password" style="flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px"><button type="button" class="mini" id="aEye" aria-pressed="false" style="flex:none">Afficher</button></div>
+  <label class="chk" style="margin:8px 0 0;font-weight:500;font-size:15px"><input type="checkbox" id="aKeep" checked> Rester connecté(e) sur cet appareil</label>
   <div id="aRules">
   <ul style="font-size:14px;padding-left:18px;margin:12px 0 0">
    <li>Réservé aux 18 ans et plus.</li>
@@ -500,7 +501,13 @@ footer a{color:inherit}
 const API = "https://uikdyqgfobcewvcuuzle.supabase.co/functions/v1";
 const SITE = "https://spiklo.github.io/Klip-IA/";
 const SB_URL = "https://uikdyqgfobcewvcuuzle.supabase.co", SB_KEY = "sb_publishable_8c6klV8685VWvvusGI5Xcw_yqP4V8hM";
-const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true}}) : null;
+const keepOn = () => { try { return localStorage.getItem("klipia.keep") !== "0" } catch(e){ return true } };
+const sbStore = {
+  getItem: k => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k) } catch(e){ return null } },
+  setItem: (k, v) => { try { if (keepOn()){ localStorage.setItem(k, v); sessionStorage.removeItem(k) } else { sessionStorage.setItem(k, v); localStorage.removeItem(k) } } catch(e){} },
+  removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k) } catch(e){} }
+};
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true, storage: sbStore}}) : null;
 async function authH(){ try { const {data} = await sb.auth.getSession(); const t = data?.session?.access_token; return t ? {Authorization: "Bearer " + t} : {} } catch(e){ return {} } }
 const DON_BASE = "https://buy.stripe.com/5kQ3coc9yavZ82NbOz1Jm03";
 const DON_URL = DON_BASE + "?client_reference_id=klipia&utm_source=klipia";
@@ -1410,6 +1417,9 @@ function setAuthMode(m){
   $("aRules").hidden = m === "in" && !$("aRules").dataset.need;
 }
 function needCgu(go){ if (memberOk){ go && go(); return true } cguNext = go || null; $("cguM").hidden = false; return false }
+$("aEye").onclick = () => { const show = $("aPass").type === "password"; $("aPass").type = show ? "text" : "password"; $("aEye").textContent = show ? "Cacher" : "Afficher"; $("aEye").setAttribute("aria-pressed", show) };
+try { $("aKeep").checked = localStorage.getItem("klipia.keep") !== "0" } catch(e){}
+$("aKeep").onchange = () => { try { localStorage.setItem("klipia.keep", $("aKeep").checked ? "1" : "0") } catch(e){} };
 $("authTabs").onclick = e => { const b = e.target.closest("button"); if (b) setAuthMode(b.dataset.m) };
 async function hasMember(uid){ const {data, error} = await sb.from("klipia_members").select("id").eq("id", uid).maybeSingle(); return !error && !!data }
 async function addMember(user){ const {error} = await sb.from("klipia_members").upsert({id: user.id, email: user.email, cgu_version: CGU_V, accepted_at: new Date().toISOString()}); return !error }
@@ -1431,6 +1441,8 @@ $("cguGo").onclick = async () => {
   if (pass.length < 8){ $("aStat").textContent = "Le mot de passe doit faire au moins 8 caractères."; $("aPass").focus(); return }
   const needOk = authMode === "up" || !$("aRules").hidden;
   if (needOk && !$("cguOk").checked){ $("aStat").textContent = "Cochez l'acceptation des conditions pour continuer."; return }
+  try { localStorage.setItem("klipia.keep", $("aKeep").checked ? "1" : "0") } catch(e){}
+  $("aPass").type = "password"; $("aEye").textContent = "Afficher";
   $("cguGo").disabled = true; $("aStat").textContent = authMode === "up" ? "Création du compte…" : "Connexion…";
   try {
     if (authMode === "up"){
