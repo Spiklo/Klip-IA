@@ -40,7 +40,7 @@ async function pixabay(pix: string, q: string, type: string, ori: string){
     const f = v.videos?.medium?.url ? v.videos.medium : v.videos?.small?.url ? v.videos.small : v.videos?.large;
     return f?.url && { id: "pb" + v.id, url: f.url, w: f.width, h: f.height, dur: v.duration, poster: f.thumbnail, auteur: v.user || "", page: v.pageURL, source: "Pixabay", tags: v.tags || "" };
   }).filter(Boolean);
-  return (d.hits || []).map((p: any) => ({ id: "pb" + p.id, url: p.largeImageURL || p.webformatURL, w: p.imageWidth, h: p.imageHeight, auteur: p.user || "", page: p.pageURL, source: "Pixabay", tags: p.tags || "" })).filter((x: any) => x.url);
+  return (d.hits || []).map((p: any) => ({ id: "pb" + p.id, url: p.largeImageURL || p.webformatURL, thumb: p.webformatURL || p.previewURL || "", w: p.imageWidth, h: p.imageHeight, auteur: p.user || "", page: p.pageURL, source: "Pixabay", tags: p.tags || "" })).filter((x: any) => x.url);
 }
 async function pexels(pex: string, q: string, type: string, ori: string){
   const api = type === "videos"
@@ -55,7 +55,7 @@ async function pexels(pex: string, q: string, type: string, ori: string){
     const f = files[0];
     return f && { id: "px" + v.id, url: f.link, w: f.width, h: f.height, dur: v.duration, poster: v.image, auteur: v.user?.name || "", page: v.url, source: "Pexels", tags: slug(v.url) };
   }).filter(Boolean);
-  return (d.photos || []).map((p: any) => ({ id: "px" + p.id, url: ori === "landscape" ? p.src?.large : p.src?.portrait || p.src?.large, w: p.width, h: p.height, auteur: p.photographer || "", page: p.url, source: "Pexels", tags: (p.alt || "") + " " + slug(p.url) })).filter((x: any) => x.url);
+  return (d.photos || []).map((p: any) => ({ id: "px" + p.id, url: ori === "landscape" ? p.src?.large : p.src?.portrait || p.src?.large, thumb: p.src?.medium || p.src?.tiny || "", w: p.width, h: p.height, auteur: p.photographer || "", page: p.url, source: "Pexels", tags: (p.alt || "") + " " + slug(p.url) })).filter((x: any) => x.url);
 }
 // Musiques et effets sonores libres (CC0 / domaine public d'abord, puis CC BY avec crédit)
 async function openverse(q: string, type: string){

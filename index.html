@@ -287,6 +287,28 @@ footer a{color:inherit}
 .fseSh .nt{font-size:13px;color:#ffffffb3;margin:8px 0 0}
 .fseMsg{position:absolute;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);z-index:6;background:#000c;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;max-width:86vw;text-align:center;pointer-events:none;transition:opacity .3s}
 body.fsOn{overflow:hidden}
+.fseOut{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:2px 0 4px}
+.fseOut button{border:0;background:#ffffff12;border-radius:14px;padding:9px 2px;display:grid;justify-items:center;gap:3px;font-size:11.5px;font-weight:600}
+.fseOut button b{font-size:20px;line-height:1.1}
+.fseRg{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:none}
+.fseRg::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:#ffffff33}
+.fseRg::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-8.5px;box-shadow:0 1px 4px #0008}
+.fseBibS{display:flex;gap:8px;margin-bottom:8px}
+.fseBibS .micw{flex:1}
+.fseBibS input{width:100%;background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:999px;padding:11px 16px;font:inherit;font-size:16px;-webkit-appearance:none;user-select:text;-webkit-user-select:text}
+.fseBibS>button{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--grad);font-size:18px}
+#bibR{margin-top:10px}
+.fseBibA{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff14}
+.fseBibA>button:first-child{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#ffffff1f;font-size:14px}
+.fseBibA div{flex:1;min-width:0}
+.fseBibA b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fseBibA small{display:block;font-size:12px;color:#ffffff99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fseBibA>button:last-child{flex:none;border:0;border-radius:999px;background:var(--grad);font-weight:700;font-size:13px;padding:8px 13px;min-height:36px}
+.fseBibG{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fseBibG button{position:relative;border:0;padding:0;border-radius:10px;overflow:hidden;aspect-ratio:9/14;background:#ffffff12}
+.fseBibG img{width:100%;height:100%;object-fit:cover;display:block}
+.fseBibG span{position:absolute;left:4px;bottom:4px;background:#000a;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:600}
+.fseBibG button:disabled{opacity:.5}
 /* ===== Micro ===== */
 .micw{position:relative}
 .micw>textarea,.micw>input{padding-right:58px!important}
@@ -617,6 +639,7 @@ body.fsOn{overflow:hidden}
  <div class="fseTime"><b id="fseT0">00:00</b><span>/</span><span id="fseT1">00:00</span></div>
  <div class="fseTl" id="fseTl"><div class="tsc" id="fseSc"><div class="in" id="fseIn"></div></div><div class="head"></div></div>
  <div class="fseTools" id="fseTools">
+  <button data-t="bib"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Bibliothèque</button>
   <button data-t="edit"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16L18 3M16 16L6 3"/></svg>Modifier</button>
   <button data-t="son"><svg viewBox="0 0 24 24"><circle cx="8" cy="18" r="3"/><path d="M11 18V4l8 3"/></svg>Son</button>
   <button data-t="txt"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v15M9 20h6"/></svg>Texte</button>
@@ -787,8 +810,9 @@ const PAL = [["#2f6bff","#7c5cff"],["#7c5cff","#00c2ff"],["#0b1020","#5b5bf6"],[
 const EMO_K = [[/coiff|cheveu|balayage|coupe/,"✂️"],[/restau|plat|cuisine|chef|recette|manger/,"🍽️"],[/boulang|pain|croissant|viennois/,"🥐"],[/gâteau|anniv|fête|10 ans|ans\b/,"🎉"],[/immo|appart|maison|visite/,"🏠"],[/chantier|rénov|artisan|travaux/,"🛠️"],[/sport|coach|muscu|fitness/,"💪"],[/mode|robe|vêtement|boutique/,"👗"],[/beauté|esthé|soin|ongle|maquill/,"💅"],[/argent|économ|prix|€|promo|offert|gratuit/,"💰"],[/astuce|idée|conseil/,"💡"],[/abonne|suivez|follow/,"🔔"],[/commentaire|dites/,"💬"],[/enregistre|garde/,"📌"],[/résultat|surpren|wow/,"🤩"],[/temps|heure|vite|rapide/,"⏱️"],[/ia\b|intelligence|robot/,"🤖"],[/vidéo|film|montage/,"🎬"],[/voix|musique|son/,"🎵"]];
 const EMO_DEF = ["✨","🔥","🚀","👉","🎯","⭐","💥","🙌"];
 function emoFor(t, i){ t = String(t || "").toLowerCase(); for (const [r, e] of EMO_K) if (r.test(t)) return e; return EMO_DEF[i % EMO_DEF.length] }
-const TRANS = [["fondu","Fondu"],["glisse","Glissé"],["zoom","Zoom"],["flash","Flash"]];
-const ANIMS = ["pop","rebond","monte"];
+const TRANS = [["fondu","Fondu"],["glisse","Glissé"],["zoom","Zoom"],["flash","Flash"],["noir","Fondu au noir"],["monte","Glisse vers le haut"],["rideau","Rideau"],["cercle","Cercle"],["tourne","Rotation"],["pousse","Poussée"],["dezoom","Dézoom"],["volet","Volet vertical"]];
+const ANIMS = ["pop","rebond","monte"], ANIMS_PLUS = ["fondu","gauche","tourne","geant","chute"];
+const ANIM_NOMS = {pop: "Pop", rebond: "Rebond", monte: "Monte", fondu: "Fondu", gauche: "Glisse", tourne: "Tourne", geant: "Géant", chute: "Chute"};
 const illu = {};
 function cleanSvg(t){
   t = String(t || ""); const a = t.indexOf("<svg"), b = t.lastIndexOf("</svg>"); if (a < 0 || b < a) return "";
@@ -803,7 +827,7 @@ function loadIllu(sc){
   illu[sc.id] = {el: im, src0: sc.svg};
 }
 const FONDS = [["bulles","Bulles"],["vagues","Vagues"],["confettis","Confettis"],["etoiles","Étoiles"],["cercles","Cercles"],["uni","Uni"]];
-const FILTRES = [["aucun","Sans filtre"],["nb","Noir et blanc"],["vintage","Vintage"],["chaud","Chaud"],["froid","Froid"],["cine","Ciné"]];
+const FILTRES = [["aucun","Sans filtre"],["nb","Noir et blanc"],["vintage","Vintage"],["chaud","Chaud"],["froid","Froid"],["cine","Ciné"],["sepia","Sépia"],["dore","Doré"],["rose","Rose"],["menthe","Menthe"],["nuit","Nuit"],["fade","Pastel"],["contraste","Contrasté"],["sombre","Sombre"],["tealo","Ciné bleu-orange"],["vhs","Rétro VHS"],["vignette","Vignette"],["soleil","Coucher de soleil"],["glace","Glacé"],["lilas","Lilas"]];
 const SONS = [["aucun","Sans son"],["whoosh","Whoosh"],["pop","Pop"],["ding","Ding"],["clic","Clic"],["boum","Boum"]];
 const isHex = c => /^#[0-9a-f]{6}$/i.test(c);
 const rid = () => Math.random().toString(36).slice(2, 9);
@@ -882,6 +906,20 @@ function filtre(f, W, H){
   if (f === "chaud") fx("soft-light", "#ff8a2a", .55);
   if (f === "froid") fx("soft-light", "#2a7bff", .55);
   if (f === "cine"){ fx("multiply", "#c9c2b5", .6); cx.globalCompositeOperation = "source-over"; cx.globalAlpha = a; cx.fillStyle = "#000"; const b = H * .09; cx.fillRect(0, 0, W, b); cx.fillRect(0, H - b, W, b) }
+  if (f === "sepia"){ fx("saturation", "#808080", 1); fx("multiply", "#e0b884", .85) }
+  if (f === "dore") fx("soft-light", "#ffb12e", .7);
+  if (f === "rose") fx("soft-light", "#ff4f9a", .6);
+  if (f === "menthe") fx("soft-light", "#19d3a0", .6);
+  if (f === "nuit"){ fx("multiply", "#3a4aa8", .55); fx("saturation", "#808080", .3) }
+  if (f === "fade"){ fx("screen", "#ffffff", .2); fx("saturation", "#808080", .25) }
+  if (f === "contraste"){ fx("overlay", "#000000", .18); fx("soft-light", "#000000", .35) }
+  if (f === "sombre") fx("multiply", "#5a5a66", .55);
+  if (f === "tealo"){ const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0aa6b8"); g.addColorStop(1, "#ff8a2a"); cx.globalCompositeOperation = "soft-light"; cx.globalAlpha = a * .6; cx.fillStyle = g; cx.fillRect(0, 0, W, H) }
+  if (f === "vhs"){ fx("saturation", "#808080", .35); fx("screen", "#ff3a6a", .08); cx.globalCompositeOperation = "source-over"; cx.globalAlpha = a * .18; cx.fillStyle = "#000"; for (let y = 0; y < H; y += 6) cx.fillRect(0, y, W, 2) }
+  if (f === "soleil"){ const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#ff7a3a"); g.addColorStop(1, "#7a2aff"); cx.globalCompositeOperation = "soft-light"; cx.globalAlpha = a * .65; cx.fillStyle = g; cx.fillRect(0, 0, W, H) }
+  if (f === "glace"){ fx("saturation", "#808080", .3); fx("soft-light", "#7fd6ff", .6) }
+  if (f === "lilas") fx("soft-light", "#9a6bff", .6);
+  if (f === "vignette" || f === "cine" || f === "tealo" || f === "vhs"){ const g = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); g.addColorStop(0, "#0000"); g.addColorStop(1, "#000b"); cx.globalCompositeOperation = "source-over"; cx.globalAlpha = a * (f === "vignette" ? 1 : .6); cx.fillStyle = g; cx.fillRect(0, 0, W, H) }
   cx.globalCompositeOperation = "source-over"; cx.globalAlpha = a;
 }
 function rr(x, y, w, h, r){ cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h) }
@@ -987,6 +1025,11 @@ function paintScene(i, lt, d, alpha){
       if (on && q < 1){
         cx.save();
         if (an === "monte"){ cx.globalAlpha *= q; cx.translate(0, (1 - ease(q)) * fs * .6) }
+        else if (an === "chute"){ cx.globalAlpha *= q; cx.translate(0, -(1 - ease(q)) * fs * .9) }
+        else if (an === "fondu"){ cx.globalAlpha *= q }
+        else if (an === "gauche"){ cx.globalAlpha *= q; cx.translate(-(1 - ease(q)) * fs * 1.2, 0) }
+        else if (an === "tourne"){ cx.translate(x + ww / 2, y); cx.rotate(-(1 - ease(q)) * .7); const z = .5 + .5 * ease(q); cx.scale(z, z); cx.translate(-(x + ww / 2), -y) }
+        else if (an === "geant"){ const z = 2.2 - 1.2 * ease(q); cx.globalAlpha *= q; cx.translate(x + ww / 2, y); cx.scale(z, z); cx.translate(-(x + ww / 2), -y) }
         else { const z = an === "rebond" ? 1 + Math.sin(q * Math.PI) * .22 : 1.25 - .25 * ease(q); cx.translate(x + ww / 2, y); cx.scale(z, z); cx.translate(-(x + ww / 2), -y) }
         if (st === "majuscules") cx.strokeText(w, x, y);
         cx.fillText(w, x, y); cx.restore();
@@ -1006,8 +1049,37 @@ function paintScene(i, lt, d, alpha){
   cx.fillText("Klip-IA", W - fs * .5, H - fs * .5);
   cx.globalAlpha = 1;
 }
+const FXS = [["aucun","Aucun"],["zoomlent","Zoom lent"],["dezoomlent","Dézoom lent"],["secousse","Secousse"],["pulse","Pulsation"],["balayage","Travelling"],["vhs","Rétro VHS"],["lumiere","Lumière dorée"],["paillettes","Paillettes"],["neige","Neige"],["coeurs","Cœurs"],["flashs","Flashs"],["cadre","Cadre blanc"],["bandes","Bandes ciné"]];
+function fxScene(s, lt, d, W, H, avant){
+  const f = s.fx || "aucun"; if (f === "aucun") return;
+  if (avant){
+    let z = 1, tx = 0, ty = 0;
+    if (f === "zoomlent") z = 1 + .14 * (lt / d);
+    if (f === "dezoomlent") z = 1.14 - .14 * (lt / d);
+    if (f === "pulse") z = 1 + .035 * Math.max(0, Math.sin(lt * Math.PI * 4));
+    if (f === "secousse" && lt < .5){ const k = (1 - lt / .5) * W * .025; tx = (rnd(Math.floor(lt * 60)) - .5) * 2 * k; ty = (rnd(Math.floor(lt * 60) + 7) - .5) * 2 * k }
+    if (f === "balayage"){ z = 1.12; tx = (lt / d - .5) * W * .1 }
+    if (z !== 1 || tx || ty){ cx.translate(W / 2 + tx, H / 2 + ty); cx.scale(z, z); cx.translate(-W / 2, -H / 2) }
+    return;
+  }
+  cx.save(); cx.globalAlpha = 1;
+  if (f === "vhs"){ cx.fillStyle = "#0000002e"; for (let y = (lt * 40) % 6; y < H; y += 6) cx.fillRect(0, y, W, 2); cx.fillStyle = "#ff2a6a14"; cx.fillRect(0, 0, W, H) }
+  if (f === "lumiere"){ const x = (lt / d) * W * 1.4 - W * .2, g = cx.createRadialGradient(x, H * .2, 0, x, H * .2, W * .8); g.addColorStop(0, "#ffd27a88"); g.addColorStop(1, "#ffd27a00"); cx.globalCompositeOperation = "screen"; cx.fillStyle = g; cx.fillRect(0, 0, W, H) }
+  if (f === "paillettes" || f === "neige" || f === "coeurs"){
+    const n = f === "neige" ? 70 : 40; cx.textAlign = "center"; cx.textBaseline = "middle";
+    for (let k = 0; k < n; k++){
+      const x = rnd(k) * W + Math.sin(lt * 1.5 + k) * W * .02, sp = f === "neige" ? 60 + rnd(k + 3) * 80 : 40 + rnd(k + 3) * 60, y = (rnd(k + 9) * H + lt * sp * (f === "paillettes" ? -1 : 1) + H * 2) % H;
+      if (f === "coeurs"){ cx.font = `${Math.round(W * (.03 + rnd(k + 5) * .03))}px sans-serif`; cx.globalAlpha = .85; cx.fillText("❤️", x, y) }
+      else { cx.globalAlpha = f === "neige" ? .9 : .5 + .5 * Math.abs(Math.sin(lt * 5 + k)); cx.fillStyle = f === "neige" ? "#fff" : "#ffe58a"; cx.beginPath(); cx.arc(x, y, W * (f === "neige" ? .004 + rnd(k + 2) * .005 : .003 + rnd(k + 2) * .004), 0, 7); cx.fill() }
+    }
+  }
+  if (f === "flashs"){ const b = (lt * 2) % 1; if (b < .12){ cx.globalAlpha = (1 - b / .12) * .55; cx.fillStyle = "#fff"; cx.fillRect(0, 0, W, H) } }
+  if (f === "cadre"){ cx.strokeStyle = "#fff"; cx.lineWidth = W * .03; cx.strokeRect(W * .04, H * .04 * (W / H > 1 ? 1 : W / H) * 1.8, W * .92, H - H * .08 * (W / H > 1 ? 1 : W / H) * 1.8) }
+  if (f === "bandes"){ cx.fillStyle = "#000"; const b = H * .1; cx.fillRect(0, 0, W, b); cx.fillRect(0, H - b, W, b) }
+  cx.restore();
+}
 function paintAll(i, lt, d){
-  paintScene(i, lt, d, 1);
+  { const s0 = S.scenes[i], W0 = cv.width, H0 = cv.height; cx.save(); if (s0 && !s0.kind) fxScene(s0, lt, d, W0, H0, true); paintScene(i, lt, d, 1); cx.restore(); if (s0 && !s0.kind) fxScene(s0, lt, d, W0, H0, false) }
   const tr = .45, n = S.scenes[i + 1];
   if (!(d - lt < tr && n)) return;
   const p = 1 - (d - lt) / tr, e = ease(p), W = cv.width, H = cv.height, ty = n.kind ? "fondu" : (n.trans || "fondu"), nd = +n.duree || 1;
@@ -1015,6 +1087,14 @@ function paintAll(i, lt, d){
   if (ty === "glisse"){ cx.translate((1 - e) * W, 0); paintScene(i + 1, 0, nd, 1) }
   else if (ty === "zoom"){ const z = 1.35 - .35 * e; cx.translate(W / 2, H / 2); cx.scale(z, z); cx.translate(-W / 2, -H / 2); paintScene(i + 1, 0, nd, e) }
   else if (ty === "flash"){ if (p > .5) paintScene(i + 1, 0, nd, 1); cx.restore(); cx.save(); cx.globalAlpha = 1 - Math.abs(p - .5) * 2; cx.fillStyle = "#fff"; cx.fillRect(0, 0, W, H) }
+  else if (ty === "noir"){ if (p > .5) paintScene(i + 1, 0, nd, 1); cx.restore(); cx.save(); cx.globalAlpha = 1 - Math.abs(p - .5) * 2; cx.fillStyle = "#000"; cx.fillRect(0, 0, W, H) }
+  else if (ty === "monte"){ cx.translate(0, (1 - e) * H); paintScene(i + 1, 0, nd, 1) }
+  else if (ty === "pousse"){ cx.translate(-e * W, 0); paintScene(i, lt, d, 1); cx.translate(W, 0); paintScene(i + 1, 0, nd, 1) }
+  else if (ty === "rideau"){ cx.beginPath(); cx.rect(0, 0, W * e, H); cx.clip(); paintScene(i + 1, 0, nd, 1) }
+  else if (ty === "volet"){ cx.beginPath(); cx.rect(0, H * (1 - e) / 2, W, H * e); cx.clip(); paintScene(i + 1, 0, nd, 1) }
+  else if (ty === "cercle"){ cx.beginPath(); cx.arc(W / 2, H / 2, Math.hypot(W, H) / 2 * e, 0, 7); cx.clip(); paintScene(i + 1, 0, nd, 1) }
+  else if (ty === "tourne"){ cx.translate(W / 2, H / 2); cx.rotate((1 - e) * .6); const z = .6 + .4 * e; cx.scale(z, z); cx.translate(-W / 2, -H / 2); paintScene(i + 1, 0, nd, e) }
+  else if (ty === "dezoom"){ const z = .7 + .3 * e; cx.translate(W / 2, H / 2); cx.scale(z, z); cx.translate(-W / 2, -H / 2); paintScene(i + 1, 0, nd, e) }
   else paintScene(i + 1, 0, nd, p);
   cx.restore(); cx.globalAlpha = 1;
 }
@@ -1028,7 +1108,7 @@ function draw(t){
   if (i !== sel){ sel = i; document.querySelectorAll(".sc").forEach((e, j) => e.classList.toggle("on", j === i)); syncVideos(i); if (playing) sfx(S.scenes[i].son) }
 }
 function syncVideos(i){
-  S.scenes.forEach((s, j) => { const m = media[s.id]; if (m && m.kind === "video"){ if (playing && (j === i || j === i + 1)){ if (j === i) m.el.currentTime = 0; m.el.play().catch(()=>{}) } else m.el.pause() } });
+  S.scenes.forEach((s, j) => { const m = media[s.id]; if (m && m.kind === "video"){ if (playing && (j === i || j === i + 1)){ if (j === i){ const o = +s.off || 0, du = m.el.duration || 0; m.el.currentTime = du ? Math.min(o, Math.max(0, du - .2)) : o } m.el.play().catch(()=>{}) } else m.el.pause() } });
 }
 
 // ===== Moteur audio =====
@@ -1273,18 +1353,19 @@ function load(){ try { const v = JSON.parse(localStorage.getItem("klipia.projet"
 function guessMusic(txt){ const t = String(txt).toLowerCase(); return /lo-?fi|calme|doux|chill|zen/.test(t) ? "lofi" : /électro|electro|techno|house/.test(t) ? "electro" : /inspir|épique|emotion|émouv|cinéma/.test(t) ? "inspi" : /suspense|myst|tension|sombre/.test(t) ? "suspense" : "pop" }
 
 function setProject(p){
-  S = p; S.scenes = (S.scenes || []).filter(s => !s.kind).map((s, i) => ({id: s.id || rid(), texte: String(s.texte || ""), duree: Math.max(1, Math.min(10, +s.duree || 3)),
+  S = p; S.scenes = (S.scenes || []).filter(s => !s.kind).map((s, i) => ({id: s.id || rid(), texte: String(s.texte || ""), duree: Math.max(.5, Math.min(15, Math.round((+s.duree || 3) * 10) / 10)), off: Math.max(0, +s.off || 0), fx: FXS.some(f => f[0] === s.fx) ? s.fx : "aucun", sonInfo: s.sonInfo && /^https:\/\//.test(s.sonInfo.url || "") ? s.sonInfo : null,
     couleurs: Array.isArray(s.couleurs) && s.couleurs.length === 2 && s.couleurs.every(isHex) ? s.couleurs : PAL[i % PAL.length],
     fond: FONDS.some(f => f[0] === s.fond) ? s.fond : FONDS[i % 5][0],
     filtre: FILTRES.some(f => f[0] === s.filtre) ? s.filtre : "aucun",
-    son: SONS.some(f => f[0] === s.son) ? s.son : (i === 0 ? "pop" : "whoosh"),
+    son: SONS.some(f => f[0] === s.son) || (s.sonInfo && s.son === "w:" + s.sonInfo.id) ? s.son : (i === 0 ? "pop" : "whoosh"),
     emoji: typeof s.emoji === "string" && s.emoji.trim() ? [...s.emoji.trim()].slice(0, 4).join("") : emoFor(s.texte, i),
     trans: TRANS.some(f => f[0] === s.trans) ? s.trans : TRANS[i % 4][0],
-    anim: ANIMS.includes(s.anim) ? s.anim : ANIMS[i % 3],
+    anim: ANIMS.includes(s.anim) || ANIMS_PLUS.includes(s.anim) ? s.anim : ANIMS[i % 3],
     visuel: typeof s.visuel === "string" ? s.visuel.slice(0, 80) : "",
     clip: s.clip && /^https:\/\//.test(s.clip.url || "") ? s.clip : null,
     svg: typeof s.svg === "string" ? cleanSvg(s.svg) : ""}));
   S.scenes.forEach(loadIllu);
+  S.scenes.forEach(x => { if (x.sonInfo && !sfxBuf[x.son]) dl(x.sonInfo.url, 45000).then(decodeBlob).then(b => { sfxBuf[x.son] = b; sfxInfo[x.son] = x.sonInfo }).catch(() => {}) });
   if (!S.scenes.length) S = localScript($("sujet").value, 30);
   if (!["classique","karaoke","neon","encadre","majuscules","aucun"].includes(S.style)) S.style = subsOn() ? (lastSub || "karaoke") : "aucun";
   if (!subsOn()){ if (S.style !== "aucun") lastSub = S.style; S.style = "aucun" }
@@ -2111,7 +2192,7 @@ async function micEnregistrer(field, b, t, base){
   }
 
   // Panneaux d'outils
-  function fermerSh(){ sh.hidden = true; sh.innerHTML = ""; tool = ""; F.classList.remove("shOn"); [...$("fseTools").children].forEach(b => b.classList.remove("on")); cle = "" }
+  function fermerSh(){ try { pre.pause() } catch(e){} sh.hidden = true; sh.innerHTML = ""; tool = ""; F.classList.remove("shOn"); [...$("fseTools").children].forEach(b => b.classList.remove("on")); cle = "" }
   const chips = (list, val, a, cls) => `<div class="ch${cls ? " " + cls : ""}">${list.map(([v, l]) => `<button data-a="${a}" data-v="${esc(v)}" class="${String(val) === String(v) ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`;
   function feuille(titre, html){ sh.innerHTML = `<div class="hd"><b>${esc(titre)}</b><button data-a="ok">OK</button></div>` + html; sh.hidden = false; F.classList.add("shOn") }
   function outil(t){
@@ -2119,24 +2200,29 @@ async function micEnregistrer(field, b, t, base){
     [...$("fseTools").children].forEach(b => b.classList.toggle("on", b.dataset.t === t));
     const i = curI(), s = S.scenes[i], k = s && s.kind;
     const scT = s ? (k ? (k === "intro" ? "Ouverture" : "Fin") : "Scène " + numDe(i)) : "";
-    if (["edit","txt","fx","sup","flt"].includes(t) && k){ feuille(scT, `<p class="nt">L'ouverture et la fin se modifient dans « Ma marque ». Choisissez une autre scène dans la frise.</p>`); return }
+    if (["edit","txt","fx","sup","flt"].includes(t) && k){ const j = S.scenes.findIndex(x => !x.kind); if (j >= 0){ voir(j); return outil(t) } feuille(scT, `<p class="nt">L'ouverture et la fin se modifient dans « Ma marque ». Choisissez une autre scène dans la frise.</p>`); return }
+    if (t === "bib"){ biblio(bib.type); return }
     if (t === "edit"){
       const m = media[s.id];
-      feuille("Modifier · " + scT, `<div class="lb">Image de la scène</div><div class="ch"><button data-a="clip">🎬 ${s.clip ? "Autre clip filmé" : "Vrai clip filmé"}</button><button data-a="photo">📷 Vraie photo</button><button data-a="mien">📁 Ma photo ou vidéo</button>${m ? `<button data-a="rm">Retirer l'image</button>` : ""}</div>`
-        + `<div class="lb">Durée</div>` + chips(DUR.map(v => [v, v + " s"]), +s.duree, "dur")
-        + `<div class="lb">Scène</div><div class="ch"><button data-a="mvG">◀ Avancer</button><button data-a="mvD">Reculer ▶</button><button data-a="dup">⧉ Dupliquer</button><button data-a="del">🗑️ Supprimer</button><button data-a="add">＋ Nouvelle scène</button></div>`);
+      const vd = m && m.kind === "video" && m.el.duration ? m.el.duration : 0;
+      feuille("Modifier · " + scT, `<div class="fseOut"><button data-a="cut"><b>✂️</b>Couper</button><button data-a="dup"><b>⧉</b>Dupliquer</button><button data-a="mvG"><b>◀</b>Avancer</button><button data-a="mvD"><b>▶</b>Reculer</button><button data-a="del"><b>🗑️</b>Supprimer</button><button data-a="add"><b>＋</b>Ajouter</button></div>`
+        + `<div class="lb">Durée : <span id="fseDurV">${(+s.duree).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseDur" min=".5" max="15" step=".1" value="${+s.duree}" aria-label="Durée de la scène">`
+        + (vd ? `<div class="lb">Début du clip : <span id="fseOffV">${(+s.off || 0).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseOff" min="0" max="${Math.max(0, vd - .3).toFixed(1)}" step=".1" value="${+s.off || 0}" aria-label="Début du clip">` : "")
+        + `<div class="lb">Image de la scène</div><button class="big" data-a="bibV">🔎 Chercher un clip ou une photo</button><div class="ch" style="margin-top:8px"><button data-a="clip">🎬 ${s.clip ? "Autre clip au hasard" : "Clip au hasard"}</button><button data-a="photo">📷 Photo au hasard</button><button data-a="mien">📁 Ma photo ou vidéo</button>${m ? `<button data-a="rm">Retirer l'image</button>` : ""}</div>`);
+      const rd = sh.querySelector("#fseDur"); rd.oninput = () => { s.duree = Math.round(+rd.value * 10) / 10; sh.querySelector("#fseDurV").textContent = s.duree.toFixed(1) + " s"; save(); draw(Math.min(cur, startOf(i) + s.duree - .05)) }; rd.onchange = () => { renderScenes(); cle = "" };
+      const ro = sh.querySelector("#fseOff"); if (ro) ro.oninput = () => { s.off = Math.round(+ro.value * 10) / 10; sh.querySelector("#fseOffV").textContent = s.off.toFixed(1) + " s"; m.el.currentTime = s.off; m.el.onseeked = () => { m.el.onseeked = null; draw(startOf(i) + .05) }; save() };
     } else if (t === "son"){
       const opts = [...$("musSel").options].map(o => [o.value, o.text.replace(/\s*\(générée\)/, "")]);
       const vt = [...$("voixType").options].map(o => [o.value, o.text]);
-      let h = `<div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW">🔄 Une autre vraie musique</button>`
+      let h = `<button class="big" data-a="bibM">🔎 Chercher une musique ou un son</button><div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW">🔄 Une autre vraie musique au hasard</button>`
         + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA">🎙️ ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button>` : ""}<button class="sec" data-a="vMoi">📁 Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
-      if (s && !k) h += `<div class="lb">Effet sonore · ${esc(scT)}</div>` + chips(SONS, s.son, "son");
+      if (s && !k) h += `<div class="lb">Effet sonore · ${esc(scT)}</div>` + chips(s.sonInfo ? [...SONS, [s.son, "🔊 " + (s.sonInfo.titre || "Son choisi").slice(0, 24)]] : SONS, s.son, "son") + `<button class="sec" data-a="bibX">🔎 Chercher un effet sonore</button>`;
       feuille("Son", h);
     } else if (t === "txt"){
       feuille("Texte · " + scT, `<textarea id="fseTxt" aria-label="Texte de la scène">${esc(s.texte || "")}</textarea><div class="lb">Couleurs de la scène</div><div class="ch">${PAL.map((c, j) => `<button data-a="col" data-v="${j}" aria-label="Couleurs ${j + 1}" style="width:40px;height:40px;padding:0;background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join("")}</div>`);
       const ta = sh.querySelector("#fseTxt"); attachMic(ta); ta.oninput = () => { s.texte = ta.value; save(); draw(cur) };
     } else if (t === "fx"){
-      let h = `<div class="lb">Transition</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Animation du texte</div>` + chips(ANIMS.map(a => [a, a[0].toUpperCase() + a.slice(1)]), s.anim, "anim");
+      let h = `<div class="lb">Effet vidéo</div>` + chips(FXS, s.fx || "aucun", "vfx") + `<div class="lb">Transition vers la scène suivante</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Animation du texte</div>` + chips([...ANIMS, ...ANIMS_PLUS].map(a => [a, ANIM_NOMS[a] || a]), s.anim, "anim");
       if (!media[s.id]) h += `<div class="lb">Fond animé</div>` + chips(FONDS, s.fond, "fond");
       feuille("Effets · " + scT, h);
     } else if (t === "sup"){
@@ -2154,11 +2240,86 @@ async function micEnregistrer(field, b, t, base){
   }
   $("fseTools").onclick = e => { const b = e.target.closest("button"); if (!b) return; tool === b.dataset.t && !sh.hidden ? fermerSh() : outil(b.dataset.t) };
 
+  // ===== Bibliothèque : recherche sur le web de musiques, sons, clips et photos =====
+  const bib = {type: "music", q: "", items: [], src: "Tout"}; const pre = new Audio(); let preK = -1;
+  const BIB_T = [["music", "🎵 Musiques"], ["sfx", "🔊 Sons"], ["videos", "🎬 Clips"], ["photos", "📷 Photos"]];
+  const BIB_S = {music: ["joyeuse", "lofi calme", "épique cinéma", "pop dansante", "piano émotion", "orientale", "hip hop", "jazz café", "suspense", "été tropical"], sfx: ["whoosh", "applaudissements", "rire", "clic", "ding", "explosion", "caisse enregistreuse", "notification", "foule", "pluie"], videos: ["ville la nuit", "nature", "plage", "cuisine", "sport", "bureau", "famille", "mariage", "voiture", "drone paysage"], photos: ["portrait souriant", "nourriture", "coucher de soleil", "fleurs", "montagne", "boutique", "café", "fête", "animaux", "technologie"]};
+  const dureeT = x => x ? mmss(x) : "";
+  function biblio(type){
+    stop(); tool = "bib"; bib.type = type; [...$("fseTools").children].forEach(b => b.classList.toggle("on", b.dataset.t === "bib"));
+    const ph = {music: "Ex. musique joyeuse pour boulangerie", sfx: "Ex. applaudissements, whoosh", videos: "Ex. pâtissier qui sort le pain du four", photos: "Ex. croissants dorés"}[type];
+    feuille("Bibliothèque", `<div class="fseBibS"><input type="search" id="bibQ" enterkeyhint="search" placeholder="${esc(ph)}" value="${esc(bib.q)}" aria-label="Rechercher"><button data-a="bibGo" aria-label="Chercher">🔎</button></div>`
+      + chips(BIB_T, type, "bibT") + `<div id="bibSrcs"></div><div id="bibR"></div><div class="lb">Idées</div><div class="ch">${BIB_S[type].map(x => `<button data-a="bibS">${esc(x)}</button>`).join("")}</div>`
+      + `<p class="nt">Sources web libres : Pixabay, Freesound, Openverse (Jamendo, ccMixter, Wikimedia…). Vos abonnements et sites partenaires pourront être ajoutés ici.</p>`);
+    const q = sh.querySelector("#bibQ"); attachMic(q);
+    q.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); chercher() } });
+    if (bib.items.length && bib.items._type === type) rendreBib();
+  }
+  async function chercher(){
+    const q = sh.querySelector("#bibQ"), r = sh.querySelector("#bibR"); if (!q || !r) return;
+    const v = q.value.trim(); if (!v){ q.focus(); return } q.blur();
+    bib.q = v; bib.src = "Tout"; r.innerHTML = `<p class="nt">Recherche sur le web…</p>`;
+    let items = []; const ty = bib.type;
+    try { items = await findMedia(v, ty, 30) } catch(e){ r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour chercher." : "La recherche n'a pas marché, réessayez."}</p>`; return }
+    if (tool !== "bib" || bib.type !== ty) return;
+    bib.items = items; bib.items._type = ty; rendreBib();
+  }
+  function rendreBib(){
+    const r = sh.querySelector("#bibR"), sr = sh.querySelector("#bibSrcs"); if (!r) return;
+    const srcs = [...new Set(bib.items.map(x => x.source || "Web"))];
+    sr.innerHTML = srcs.length > 1 ? `<div class="lb">Sources</div>` + chips([["Tout", "Tout (" + bib.items.length + ")"], ...srcs.map(x => [x, x])], bib.src, "bibSrc") : "";
+    const list = bib.items.map((x, k) => [x, k]).filter(([x]) => bib.src === "Tout" || (x.source || "Web") === bib.src);
+    if (!list.length){ r.innerHTML = `<p class="nt">Aucun résultat. Essayez d'autres mots (en anglais, il y a souvent plus de choix).</p>`; return }
+    if (bib.type === "music" || bib.type === "sfx"){
+      r.innerHTML = list.map(([x, k]) => `<div class="fseBibA"><button data-a="bibP" data-k="${k}" aria-label="Écouter">${k === preK && !pre.paused ? "❚❚" : "▶"}</button><div><b>${esc(x.titre || "Sans titre")}</b><small>${esc([x.auteur, x.source, dureeT(x.dur), x.credit ? "crédit à citer" : "libre"].filter(Boolean).join(" · "))}</small></div><button data-a="bibU" data-k="${k}">Utiliser</button></div>`).join("");
+    } else {
+      r.innerHTML = `<div class="fseBibG">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média"><img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}"><span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>`;
+    }
+  }
+  function ecouter(k, b){
+    const x = bib.items[k]; if (!x) return;
+    if (preK === k && !pre.paused){ pre.pause(); b.textContent = "▶"; return }
+    sh.querySelectorAll('[data-a="bibP"]').forEach(y => y.textContent = "▶");
+    preK = k; pre.src = proxied(x.url); pre.play().then(() => b.textContent = "❚❚").catch(() => msg("Écoute impossible pour ce son"));
+    pre.onended = () => { b.textContent = "▶" };
+  }
+  async function utiliser(k, b){
+    const x = bib.items[k]; if (!x) return; pre.pause();
+    const i = curI(), s = S.scenes[i];
+    if ((bib.type === "sfx" || bib.type === "videos" || bib.type === "photos") && (!s || s.kind)){ const j = S.scenes.findIndex(y => !y.kind); if (j >= 0) voir(j); return utiliser(k, b) }
+    b.disabled = true; msg("Téléchargement…", 0);
+    try {
+      if (bib.type === "music"){
+        musBuf = await decodeBlob(await dl(x.url, 120000)); musInfo = x; marquerVu(x.id);
+        $("musSel").value = "web"; $("musName").textContent = "🎵 Musique : « " + (x.titre || "sans titre") + " »" + (x.auteur ? " de " + x.auteur : "") + " (" + x.source + ", " + (x.licence || "libre") + ").";
+        renderMeta(); cle = ""; msg("Musique ajoutée ✓");
+      } else if (bib.type === "sfx"){
+        const key = "w:" + x.id; sfxBuf[key] = await decodeBlob(await dl(x.url, 45000)); sfxInfo[key] = x;
+        s.son = key; s.sonInfo = {url: x.url, id: String(x.id), titre: String(x.titre || ""), auteur: String(x.auteur || ""), source: String(x.source || ""), licence: String(x.licence || ""), credit: !!x.credit};
+        sfx(key); maj(); msg("Son ajouté à la scène " + numDe(i) + " ✓");
+      } else {
+        s.clip = {url: x.url, id: String(x.id || ""), kind: bib.type === "photos" ? "photo" : "video", auteur: String(x.auteur || ""), source: String(x.source || ""), page: String(x.page || ""), q: bib.q};
+        s.off = 0; s.svg = ""; delete illu[s.id]; delete media[s.id]; marquerVu(x.id);
+        await loadClip(s); maj(i); msg((bib.type === "photos" ? "Photo" : "Clip") + " mis sur la scène " + numDe(i) + " ✓");
+      }
+    } catch(e){ msg("Téléchargement impossible, choisissez-en un autre.") }
+    b.disabled = false;
+  }
+
   sh.addEventListener("click", async e => {
     const b = e.target.closest("button[data-a]"); if (!b) return;
     const a = b.dataset.a, v = b.dataset.v, i = curI(), s = S.scenes[i];
     const re = () => { if (open && tool) outil(tool) };
     if (a === "ok"){ fermerSh(); renderScenes(); return }
+    if (a === "bibM"){ biblio("music"); return }
+    if (a === "bibX"){ biblio("sfx"); return }
+    if (a === "bibV"){ biblio("videos"); return }
+    if (a === "bibT"){ bib.items = []; bib.src = "Tout"; biblio(v); return }
+    if (a === "bibS"){ sh.querySelector("#bibQ").value = b.textContent; chercher(); return }
+    if (a === "bibGo"){ chercher(); return }
+    if (a === "bibSrc"){ bib.src = v; rendreBib(); sh.querySelectorAll('[data-a="bibSrc"]').forEach(x => x.classList.toggle("on", x.dataset.v === v)); return }
+    if (a === "bibP"){ ecouter(+b.dataset.k, b); return }
+    if (a === "bibU"){ utiliser(+b.dataset.k, b); return }
     if (a === "mus"){ $("musSel").value = v; await $("musSel").onchange(); re(); return }
     if (a === "musW"){ msg("Recherche d'une autre musique…", 0); b.disabled = true; musBuf = null; $("musSel").value = "web"; const ok = await musiqueWeb(S.musiqueMots, guessMusic(S.musique || "")); if (!ok){ $("musSel").value = guessMusic(S.musique || ""); msg("Pas d'autre musique trouvée, musique Klip-IA gardée.") } else msg("Nouvelle musique ✓"); re(); return }
     if (a === "fmt"){ $("format").value = v; setFormat(); save(); re(); return }
@@ -2173,7 +2334,15 @@ async function micEnregistrer(field, b, t, base){
     if (!s || s.kind) return;
     if (a === "emo"){ s.emoji = v; maj(); re() }
     else if (a === "col"){ s.couleurs = PAL[+v]; maj() }
-    else if (a === "tr"){ s.trans = v; maj(); re() }
+    else if (a === "tr"){ s.trans = v; maj(); re(); if (S.scenes[i + 1]) draw(startOf(i + 1) - .3) }
+    else if (a === "vfx"){ s.fx = v; maj(i); re() }
+    else if (a === "cut"){
+      const lt = cur - startOf(i), d = +s.duree || 1;
+      if (lt < .3 || d - lt < .3){ msg("Placez la ligne blanche à l'endroit où couper (dans la scène)", 3500); return }
+      const c = JSON.parse(JSON.stringify(s)); c.id = rid(); c.duree = Math.round((d - lt) * 10) / 10; c.off = Math.round(((+s.off || 0) + lt) * 10) / 10; c.trans = "fondu";
+      s.duree = Math.round(lt * 10) / 10; if (media[s.id]) media[c.id] = media[s.id];
+      S.scenes.splice(i + 1, 0, c); maj(); draw(startOf(i + 1) + .05); re(); msg("Scène coupée en deux ✂️");
+    }
     else if (a === "anim"){ s.anim = v; maj(); re() }
     else if (a === "son"){ s.son = v; sfx(v); maj(); re() }
     else if (a === "fond"){ s.fond = v; maj(); re() }
