@@ -486,7 +486,12 @@ async function callAI(prompt, o = {}){
   return {text, sources: []};
 }
 const sample = Object.assign((p, o) => callAI(p, o), {
-  json: async (p, o = {}) => { const r = await callAI(p, {...o, max: 3800}); const m = r.text.match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : r.text) },
+  json: async (p, o = {}) => {
+    for (let k = 0; k < 2; k++){
+      const r = await callAI(p, {...o, max: 3800}); const m = r.text.match(/\{[\s\S]*\}/);
+      try { return JSON.parse(m ? m[0] : r.text) } catch(e){ if (k) throw {code: "bad_json"} }
+    }
+  },
   limits: async () => ({webSearch: true})
 });
 // Voix de lecture : synthèse vocale du navigateur
