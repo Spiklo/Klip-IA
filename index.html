@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klip-IA, studio vidéo IA gratuit</title>
+<meta name="description" content="Klip-IA : studio gratuit de création de vidéos courtes par IA. Scénario, vrais clips filmés, sous-titres, musique et hashtags en quelques secondes. Financé par les dons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Syne:wght@800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f9ff;--ink:#0b1020;--red:#5b5bf6;--blue:#2f6bff;--card:#ffffff;--line:#e4e8f5;--mute:#5d6680;--grad:linear-gradient(120deg,#2f6bff 0%,#7c5cff 55%,#00c2ff 100%);--glow:0 10px 40px -12px #5b5bf666}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;padding:11px 18px;min-height:44px;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.b1{background:var(--grad);color:#fff;box-shadow:var(--glow)}.b2{background:var(--ink);color:var(--bg)}.b3{background:#fff;border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}
+textarea,select,input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;transition:border-color .15s,box-shadow .15s}
+textarea:focus,select:focus,input[type=text]:focus{outline:0;border-color:#7c5cff;box-shadow:0 0 0 4px #7c5cff22}
+label{font-size:14px;font-weight:600;display:block;margin:12px 0 6px}
+.note{font-size:13px;color:var(--mute)}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+header{position:sticky;top:0;z-index:5;background:#ffffffcc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:16px;min-height:64px}
+.logo{font:700 24px "Space Grotesk",sans-serif;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
+.logo i{width:28px;height:28px;border-radius:9px;background:var(--grad);box-shadow:var(--glow);display:inline-grid;place-items:center}
+.lia{font-weight:inherit;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo i::after{content:"";border-left:10px solid #fff;border-block:7px solid transparent;margin-left:3px}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:10px;white-space:nowrap}
+nav a.don{background:var(--grad);color:#fff;border-radius:999px;padding-inline:16px}
+.ss{display:none}
+@media(max-width:600px){.logo{font-size:20px}nav a{padding:10px 8px;font-size:14px}.hs{display:none}.ss{display:inline}}
+.hero{background:radial-gradient(60% 120% at 12% 0%,#dfe8ff 0%,transparent 60%),radial-gradient(50% 120% at 88% 10%,#eadfff 0%,transparent 60%),radial-gradient(40% 100% at 60% 100%,#d6f6ff 0%,transparent 70%),#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+.hero .ai{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:var(--glow);margin-bottom:12px}
+.hero .ai i{width:8px;height:8px;border-radius:50%;background:var(--grad);box-shadow:0 0 0 4px #5b5bf622}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .w{padding-block:28px 22px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between}
+.hero h1{font-size:clamp(32px,5.4vw,52px);max-width:15ch}
+.hero p{margin:0;max-width:44ch;font-size:17px;color:var(--mute)}
+.hero strong{display:block;font-size:19px;color:var(--ink)}
+.bandeau{background:var(--grad);color:#fff;font-size:14px;font-weight:600;text-align:center;padding:9px 16px}
+.bandeau a{color:#fff;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.hgo{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hgo .b1{font-size:17px;padding:14px 22px}
+.etapes{display:block!important;margin-left:0!important;overflow:visible!important;position:sticky;top:72px;z-index:4;background:#ffffffee;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:20px;padding:10px 12px;margin-bottom:16px;box-shadow:0 10px 30px -18px #2f3a7a55}
+.etapes ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.etapes button{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:4px 2px;min-height:48px;font-size:12px;font-weight:600;color:var(--mute);line-height:1.15;text-align:center}
+.etapes .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);font-size:14px;color:var(--mute);transition:.3s}
+.etapes li.on .n{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 0 0 4px #7c5cff33,0 0 16px #00c2ff99}
+.etapes li.on button{color:var(--ink)}
+.etapes li.ok .n{background:#16b364;border-color:#16b364;color:#fff}
+.etapes li.ok button{color:#16794a}
+.etapes .hint{margin:8px 2px 0;font-size:14px;font-weight:600;text-align:center;color:var(--ink)}
+.etapes .hint b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glow{position:relative;z-index:3;outline:3px solid #7c5cff;outline-offset:4px;animation:glw 1.5s ease-in-out infinite}
+@keyframes glw{0%,100%{box-shadow:0 0 0 0 #7c5cff99,0 0 16px 4px #00c2ff55}50%{box-shadow:0 0 0 10px #7c5cff00,0 0 36px 14px #00c2ffaa}}
+#wiz .sheet{max-width:480px}
+.wdots{display:flex;gap:6px;justify-content:center;margin:0 0 12px}
+.wdots i{width:28px;height:6px;border-radius:9px;background:var(--line)}.wdots i.on{background:var(--grad)}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.wgrid button{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px;padding:8px}
+.wgrid button.sel{border-color:#7c5cff;background:#f2efff;box-shadow:0 0 0 3px #7c5cff33}
+.wnav{display:flex;gap:8px;margin-top:16px}.wnav>*{flex:1}
+.askc{background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:2px solid transparent;border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:var(--glow)}
+.askc h3{font-size:19px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+.askc h3 i{width:26px;height:26px;border-radius:8px;background:var(--grad);display:inline-grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.askc textarea{min-height:64px}
+.askx{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:2px}
+.askx button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font-size:13px;min-height:36px}
+.askLog{display:grid;gap:8px;margin-top:10px;max-height:340px;overflow:auto}
+.askLog .u{justify-self:end;background:var(--ink);color:#fff;border-radius:16px 16px 4px 16px;padding:8px 12px;max-width:88%;font-size:14px}
+.askLog .c{justify-self:start;background:#f2efff;border-radius:16px 16px 16px 4px;padding:10px 12px;max-width:94%;font-size:14px}
+.askLog .c a{display:inline-block;margin:6px 6px 0 0;padding:7px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#3b3fd8;font-weight:600;text-decoration:none;font-size:13px}
+#studio{padding-block:24px 40px}
+.st{display:grid;gap:22px;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,340px);align-items:start}
+@media(max-width:1050px){.st{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pv{grid-row:1/3;grid-column:2}}
+@media(max-width:700px){.st{grid-template-columns:minmax(0,1fr)}.pv{grid-row:auto;grid-column:auto;position:static}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 1px 2px #0b10200a,0 12px 32px -18px #2f3a7a33}
+.panel h3{font-size:19px;margin-bottom:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.chips button{flex:none;scroll-snap-align:start;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+.pv{display:grid;justify-items:center;gap:12px;position:sticky;top:80px}
+@media(max-width:700px){.pv{position:static}}
+.phone{background:#0b1020;border-radius:30px;padding:10px;box-shadow:0 30px 70px -20px #5b5bf680,0 0 0 1px #ffffff;width:100%;max-width:330px}
+.phone.f169{max-width:560px}.phone.f11{max-width:420px}
+canvas{display:block;width:100%;height:auto;border-radius:20px;background:#000}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bar{height:6px;width:100%;max-width:330px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--grad)}
+.sc{border:1px solid var(--line);border-radius:16px;background:#fbfcff;padding:10px;margin-top:10px;display:grid;gap:8px}
+.sc.on{border-color:#7c5cff;box-shadow:0 0 0 3px #7c5cff22}
+.sc .hd{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.sc .hd span{flex:1}
+.sc textarea{min-height:58px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0;background:none}
+.mini{padding:6px 12px;min-height:38px;font-size:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+select.mini{width:auto}
+.tag{display:inline-block;background:#eef2ff;border:1px solid #dfe5ff;color:#3b3fd8;border-radius:999px;padding:3px 10px;margin:3px 3px 0 0;font-size:14px}
+.box{width:100%;max-width:330px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 32px -18px #2f3a7a33;padding:14px}
+.box video{width:100%;border-radius:12px}
+.score{font:700 48px "Space Grotesk",sans-serif;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.box ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.modal{position:fixed;inset:0;z-index:20;background:#0b102055;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:end center;padding:16px}
+.modal[hidden]{display:none}
+.sheet{width:100%;max-width:440px;background:#fff;border-radius:24px;padding:20px;box-shadow:0 30px 80px -20px #0b102088}
+.sheet h3{font-size:22px;margin-bottom:6px}
+.opt{display:grid;gap:4px;width:100%;text-align:left;border-radius:18px;padding:16px;margin-top:10px;border:1px solid var(--line);background:#f7f9ff;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}
+.opt b{font-size:17px}.opt span{font-size:14px;color:var(--mute)}
+.opt.don{background:var(--grad);border:0;color:#fff;box-shadow:var(--glow)}.opt.don span{color:#ffffffd9}
+@media(min-width:700px){.modal{place-items:center}}
+.pj{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-top:8px;background:#fbfcff}
+.pj span{flex:1;font-size:14px;line-height:1.3}.pj small{display:block;color:var(--mute);font-size:12px}
+.stat{font-size:14px;font-weight:600;min-height:22px;margin:0;text-align:center}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;margin-top:12px;min-height:44px}
+.chk input{width:22px;height:22px;flex:none;accent-color:#5b5bf6}
+#exemples{padding-block:26px 6px}
+#exemples h2{font-size:clamp(24px,3.4vw,32px)}
+.exs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 10px}
+.ex{flex:none;width:168px;scroll-snap-align:start;display:grid;gap:8px}
+.ex canvas{width:168px;height:299px;border-radius:20px;background:#0b1020;box-shadow:0 18px 40px -18px #5b5bf680}
+.ex b{font:600 15px "Space Grotesk",sans-serif;line-height:1.2}
+.ex button{min-height:38px;padding:6px 12px;font-size:14px}
+#outils{background:radial-gradient(50% 80% at 90% 0%,#e7e0ff 0%,transparent 70%),#eef2ff;color:var(--ink);padding-block:48px;border-block:1px solid var(--line)}
+#outils h2{font-size:clamp(30px,4.4vw,44px);margin-bottom:8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tools button{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.tools button[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff;box-shadow:var(--glow)}
+.tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:800px){.tg{grid-template-columns:minmax(0,1fr)}}
+#outils textarea{background:#fff;min-height:170px}
+.res{background:#fff;border:1px solid var(--line);box-shadow:0 12px 32px -18px #2f3a7a33;border-radius:12px;padding:14px;min-height:170px;white-space:pre-wrap;max-height:560px;overflow:auto}
+.cal{display:grid;gap:6px;white-space:normal}
+.cal div{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.cal b{font:700 18px "Space Grotesk",sans-serif;color:var(--red);width:2.2em;flex:none}
+.cal span{flex:1}.cal small{display:block;opacity:.7}
+.cal button{flex:none;min-height:36px;padding:6px 12px;font-size:14px;background:var(--grad);color:#fff;border-radius:999px}
+#tendances{padding-block:44px}
+#tendances h2{font-size:clamp(30px,4.4vw,44px)}
+.th{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.tr{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 32px -20px #2f3a7a33;padding:16px;display:grid;gap:6px;align-content:start}
+.tr b{font-family:"Space Grotesk",sans-serif;font-size:19px;line-height:1.15}
+.tr small{color:var(--red);font-weight:700;font-size:13px}
+.tr .mini{justify-self:start}
+#biblio{background:#fff;border-block:1px solid var(--line);padding-block:44px}
+#biblio h2{font-size:clamp(30px,4.4vw,44px)}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.cats button{background:var(--bg);border:1px solid var(--line);border-radius:999px}
+.cats button[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff;box-shadow:var(--glow)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.aisearch{background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--grad) border-box;border:2px solid transparent;border-radius:22px;padding:16px;margin:16px 0}
+#libLinks a{display:inline-block;margin:4px 6px 0 0;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.li em{font-style:normal;font-size:12px;font-weight:700;color:#3b3fd8;background:#eef2ff;border-radius:999px;padding:2px 8px;justify-self:start}
+.li{border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:6px;align-content:start;background:var(--bg)}
+.li b{font:700 20px "Space Grotesk",sans-serif}
+.li small{font-size:13px;color:var(--mute)}
+.li a{justify-self:start;background:var(--grad);color:#fff;text-decoration:none;font-weight:600;border-radius:10px;padding:10px 14px;margin-top:4px}
+.steps{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 6px;padding:0;list-style:none;font-weight:600;counter-reset:s}
+.steps li::before{content:counter(s);counter-increment:s;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--grad);color:#fff;margin-right:8px;font-size:14px}
+#dons{background:radial-gradient(60% 90% at 0% 0%,#dfe8ff 0%,transparent 60%),radial-gradient(50% 90% at 100% 100%,#eadfff 0%,transparent 60%),#fff;padding-block:56px}
+#dons p{color:var(--mute)}
+#dons .w{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:800px){#dons .w{grid-template-columns:minmax(0,1fr)}}
+#dons h2{font-size:clamp(32px,5vw,52px)}
+.amt{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.amt a,.amt span{background:var(--grad);color:#fff;box-shadow:var(--glow);font:700 22px "Space Grotesk",sans-serif;padding:14px 22px;border-radius:14px;text-decoration:none}
+.goal{background:#fff;border:1px solid var(--line);box-shadow:0 20px 50px -24px #5b5bf666;border-radius:22px;padding:20px;margin-top:6px}
+.goal .big{font:700 clamp(36px,5vw,52px) "Space Grotesk",sans-serif;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.uses div{display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:600}
+.uses i{flex:none;height:10px;border-radius:5px;background:var(--grad)}
+.mot{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin:18px 0;box-shadow:0 12px 32px -20px #2f3a7a33}
+.mot b{font:600 17px "Space Grotesk",sans-serif}.mot p{margin:6px 0 0;color:var(--ink)!important}
+#legal{padding-block:40px}
+#legal h2{font-size:clamp(28px,4vw,40px);margin-bottom:14px}
+#legal details{border-bottom:1px solid var(--line);padding:12px 0}
+#legal summary{font:600 19px "Space Grotesk",sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}
+#legal p,#legal li{max-width:70ch}
+footer{padding-block:26px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer a{color:inherit}
+#cguM .sheet{max-height:90vh;overflow:auto}
+#cguM label{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:15px;margin:14px 0}
+#cguM input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:#5b5bf6}
+#cguM a{color:#3b3fd8;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="w">
+<a class="logo" href="#studio"><i></i><span>Klip-<b class="lia">IA</b></span></a>
+<nav><a href="#studio" class="hs">Studio</a><a href="#outils">Outils IA</a><a href="#tendances">Tendances</a><a href="#biblio" class="hs">Bibliothèque</a><a class="don" href="#dons"><span class="hs">Faire un don</span><span class="ss">Don</span></a></nav>
+</div></header>
+<div class="bandeau">Klip-IA est 100 % gratuit, sans inscription : nous comptons sur vos dons pour améliorer le site. <a href="#dons">Faire un don</a></div>
+<section class="hero"><div class="w">
+<div><span class="ai"><i></i>Propulsé par l'IA · 100 % gratuit</span><h1>Votre vidéo, écrite et montée par <em>l'IA</em></h1></div>
+<p><strong>Tous vos projets sont gratuits. Vos dons font grandir Klip-IA.</strong>Choisissez votre métier ou décrivez votre idée : scénario, vrais clips filmés, sous-titres, musique et hashtags en quelques secondes.</p>
+<div class="hgo"><button class="b1" id="wizBtn">✨ Créer ma première vidéo</button><a class="b3" href="#studio" style="display:inline-flex;align-items:center;padding:12px 18px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600">Aller au Studio</a></div>
+</div></section>
+<section id="exemples" class="w">
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between"><h2>Exemples réalisés avec Klip-IA</h2><span class="note">Exemples de démonstration, faits avec le Studio ci-dessous.</span></div>
+<div class="exs" id="exs"></div>
+</section>
+<section id="studio" class="w">
+<nav class="etapes" id="etapes" aria-label="Étapes de création">
+ <ol>
+  <li><button data-k="0"><span class="n">1</span>Idée</button></li>
+  <li><button data-k="1"><span class="n">2</span>Vidéo IA</button></li>
+  <li><button data-k="2"><span class="n">3</span>Regarder</button></li>
+  <li><button data-k="3"><span class="n">4</span>Enregistrer</button></li>
+ </ol>
+ <p class="hint" id="eHint" role="status"></p>
+</nav>
+<div class="askc" id="askBox">
+ <h3><i>✦</i> Demandez à l'IA</h3>
+ <p class="note" style="margin:0 0 8px">Écrivez ce que vous voulez, avec vos mots. L'IA le fait dans votre vidéo : textes, scènes, images, vrais clips, effets, musique, couleurs.</p>
+ <textarea id="askQ" placeholder="Ex. Ajoute une scène avec nos horaires, mets une musique calme et un clip de boulanger"></textarea>
+ <div class="askx" id="askX"><button>Mets un vrai clip de boulanger qui sort le pain du four</button><button>Mets une musique plus dynamique et des transitions flash</button><button>Dessine un croissant doré</button><button>Ajoute une scène « Ouvert 7j/7 »</button><button>Passe tout en couleurs dorées</button></div>
+ <p style="margin:10px 0 0"><button class="b1" id="askGo" style="width:100%">Envoyer à l'IA</button></p>
+ <p class="stat" id="askStat" role="status"></p>
+ <div class="askLog" id="askLog" aria-live="polite"></div>
+</div>
+<div class="st">
+ <div class="panel">
+  <h3>1. Votre idée</h3>
+  <p class="note" id="aiState">IA prête.</p>
+  <label>Modèles par métier</label>
+  <div class="chips" id="tpl" role="group" aria-label="Modèles par métier"></div>
+  <label for="sujet">Sujet de la vidéo</label>
+  <textarea id="sujet" rows="3">3 astuces pour économiser sur ses courses</textarea>
+  <div class="row">
+   <div><label for="ton">Ton</label><select id="ton"><option>Dynamique</option><option>Drôle</option><option>Inspirant</option><option>Pédagogique</option><option>Luxe</option><option>Émouvant</option></select></div>
+   <div><label for="duree">Durée</label><select id="duree"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></div>
+  </div>
+  <div class="row">
+   <div><label for="format">Format</label><select id="format"><option value="916">Vertical 9:16 (TikTok, Reels)</option><option value="11">Carré 1:1</option><option value="169">Paysage 16:9 (YouTube)</option></select></div>
+   <div><label for="langue">Langue</label><select id="langue"><option>Français</option><option>English</option><option>Español</option><option>العربية</option><option>Deutsch</option><option>Italiano</option><option>Português</option></select></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="clipsOn" checked> Vraies vidéos filmées (clips gratuits Pixabay et Pexels)</label>
+  <p style="margin:10px 0 0"><button class="b1" id="gen" style="width:100%">Générer avec l'IA</button></p>
+  <p class="stat" id="genStat" role="status"></p>
+  <button class="b3" id="addPh" hidden style="width:100%;margin-top:8px">📷 Ajouter mes photos (elles se placent toutes seules)</button>
+  <input type="file" id="medMulti" accept="image/*,video/*" multiple hidden>
+  <label for="lcible">Décliner la vidéo dans une autre langue</label>
+  <div class="row" style="flex-wrap:nowrap">
+   <select id="lcible"><option>English</option><option>Español</option><option>العربية</option><option>Deutsch</option><option>Italiano</option><option>Português</option><option>Français</option></select>
+   <button class="b2" id="trad" style="flex:none">Traduire</button>
+  </div>
+  <h3 style="margin-top:20px">Ma marque</h3>
+  <p class="note" style="margin:2px 0 0">Ouverture et fin animées avec votre nom, sur toutes vos vidéos.</p>
+  <label for="bNom">Nom de votre entreprise</label>
+  <input type="text" id="bNom" placeholder="Ex. Salon Lina">
+  <label for="bCompte">Compte à suivre (facultatif)</label>
+  <input type="text" id="bCompte" placeholder="Ex. @salonlina">
+  <label class="chk"><input type="checkbox" id="bOn"> Ajouter l'ouverture et la fin</label>
+  <h3 style="margin-top:18px">Mes projets</h3>
+  <p class="note" style="margin:2px 0 8px">Gardés sur cet appareil. Les clips se rechargent tout seuls ; vos propres photos et voix sont à rajouter.</p>
+  <div class="row">
+   <button class="b1" id="pSave">Enregistrer ce projet</button>
+   <button class="b3" id="pNew" style="flex:none">Nouveau</button>
+  </div>
+  <div id="pList" style="margin-top:10px"></div>
+ </div>
+ <div class="pv">
+  <div class="phone" id="phone"><canvas id="cv" width="720" height="1280" aria-label="Aperçu de la vidéo"></canvas></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="ctl">
+   <button class="b2" id="play">Lecture</button>
+   <button class="b3" id="vir">Note virale</button>
+   <button class="b1" id="exp">Exporter la vidéo</button>
+  </div>
+  <p class="stat" id="expStat" role="status"></p>
+  <div class="box" id="viral" hidden></div>
+  <div class="box" id="out" hidden></div>
+  <div class="modal" id="choix" hidden role="dialog" aria-modal="true" aria-labelledby="choixT">
+   <div class="sheet">
+    <h3 id="choixT">Avant d'enregistrer votre vidéo</h3>
+    <p class="note" id="choixTxt">Klip-IA est gratuit pour tous. Choisissez :</p>
+    <div id="choixA">
+     <button class="opt" id="optVal"><b>1. Valider l'enregistrement</b><span>Gratuit, votre vidéo est créée tout de suite.</span></button>
+     <a class="opt don" id="optDon" target="_blank" rel="noopener"><b>2. Faire un don, puis enregistrer</b><span>Montant libre, sans maximum. Paiement sécurisé Stripe.</span></a>
+    </div>
+    <div id="choixB" hidden>
+     <p style="margin:0 0 12px">Merci pour votre soutien ! Une fois le don terminé, revenez ici :</p>
+     <button class="b1" id="optGo" style="width:100%">Lancer l'enregistrement</button>
+    </div>
+    <button class="mini" id="optNo" style="margin-top:12px;width:100%">Annuler</button>
+   </div>
+  </div>
+ </div>
+ <div class="panel">
+  <h3>2. Scènes et montage</h3>
+  <p class="note">Texte, durée, couleur, vrai clip, image IA, filtre, effet sonore, ou votre photo ou vidéo pour chaque scène.</p>
+  <label for="stSel">Style des sous-titres</label>
+  <select id="stSel"><option value="karaoke" selected>Karaoké (mot surligné)</option><option value="classique">Classique (mot par mot)</option><option value="neon">Néon lumineux</option><option value="encadre">Encadré blanc</option><option value="majuscules">Majuscules TikTok</option></select>
+  <div id="scenes"></div>
+  <p style="margin:12px 0 0"><button class="b3" id="add" style="width:100%">+ Ajouter une scène</button></p>
+  <input type="file" id="med" accept="image/*,video/*" hidden>
+  <h3 style="margin-top:18px">Son</h3>
+  <label for="musSel">Musique</label>
+  <select id="musSel">
+   <option value="pop">Pop énergique (générée)</option><option value="lofi">Lo-fi calme (générée)</option><option value="electro">Électro (générée)</option><option value="inspi">Inspirant (générée)</option><option value="suspense">Suspense (générée)</option><option value="fichier">Ma musique (fichier)</option><option value="aucune">Aucune musique</option>
+  </select>
+  <input type="file" id="mus" accept="audio/*" hidden>
+  <p class="note" id="musName">Musiques créées par Klip-IA, libres de droits, incluses dans l'export.</p>
+  <label>Voix off</label>
+  <div class="row">
+   <button class="mini" id="voiceBtn">Ajouter ma voix (fichier audio)</button>
+   <button class="mini" id="voix">Écouter le texte</button>
+  </div>
+  <input type="file" id="voiceIn" accept="audio/*" hidden>
+  <p class="note" id="voiceName">Enregistrez-vous avec l'app Dictaphone de votre téléphone en lisant le texte ci-dessous, puis ajoutez le fichier : votre voix sera dans la vidéo.</p>
+  <p id="voText" style="margin:0;font-size:15px"></p>
+  <h3 style="margin-top:18px">3. Publication</h3>
+  <label>Description</label>
+  <p id="desc" style="margin:0"></p>
+  <label>Hashtags</label>
+  <div id="tags"></div>
+  <p class="note" id="musique"></p>
+  <p class="note" id="credits"></p>
+  <button class="mini" id="cpy" style="margin-top:10px">Copier description et hashtags</button>
+ </div>
+</div>
+</section>
+<section id="outils"><div class="w">
+<h2>Outils IA pour tous vos projets</h2>
+<p style="max-width:60ch;margin:0">Vidéo, boutique, association, cours, CV : l'assistant écrit, traduit, planifie et trouve des idées pour vous.</p>
+<div class="tools" id="tools" role="group" aria-label="Choisir un outil"></div>
+<div class="tg">
+ <div><label for="tin" id="tlab">Votre texte</label><textarea id="tin"></textarea>
+ <p style="margin:12px 0 0"><button class="b1" id="tgo">Lancer</button></p></div>
+ <div><label>Résultat</label><div class="res" id="tout" aria-live="polite">Le résultat apparaîtra ici.</div>
+ <p style="margin:10px 0 0"><button class="mini" id="tcp">Copier</button> <button class="mini" id="tvx">Écouter</button></p></div>
+</div>
+</div></section>
+<section id="tendances" class="w">
+<div class="th">
+ <div><h2>Tendances du moment</h2><p class="note" id="maj">Chargement…</p></div>
+ <button class="b2" id="refresh">Actualiser depuis le web</button>
+</div>
+<div class="tl" id="tl"></div>
+</section>
+<section id="biblio"><div class="w">
+<h2>Bibliothèque gratuite</h2>
+<p style="max-width:62ch;margin:6px 0 12px">Vidéos, clips, musiques, effets sonores et photos gratuits, choisis sur les meilleures plateformes.</p>
+<ol class="steps"><li>Ouvrez une plateforme</li><li>Téléchargez le fichier</li><li>Ajoutez-le dans le Studio</li></ol>
+<div class="aisearch">
+ <label for="libQ" style="margin-top:4px">✦ Décrivez ce que vous cherchez, l'IA trouve pour vous</label>
+ <div class="row" style="flex-wrap:nowrap">
+  <input type="text" id="libQ" placeholder="Ex. musique joyeuse pour ma boulangerie">
+  <button class="b1" id="libGo" style="flex:none">Chercher</button>
+ </div>
+ <p class="note" id="libStat" style="margin:8px 0 0"></p>
+ <div class="lib" id="libRes" style="margin-top:12px"></div>
+ <div id="libLinks" style="margin-top:12px"></div>
+</div>
+<div class="cats" id="cats" role="group" aria-label="Catégories"></div>
+<div class="lib" id="lib"></div>
+<p class="note" id="libMaj" style="margin-top:14px"></p>
+</div></section>
+<section id="dons"><div class="w">
+ <div>
+  <h2>Gratuit pour tous, grâce à vous</h2>
+  <p style="max-width:52ch">Klip-IA ne vend rien et n'a pas de publicité. Chaque don, même 1 €, paie les serveurs et l'IA.</p>
+  <div class="mot"><b>Un mot de la créatrice</b><p>Bonjour, je fais vivre Klip-IA seule. Mon souhait : que chacun puisse créer de belles vidéos pour son projet, gratuitement. Vos dons m'aident à payer les serveurs et à ajouter de nouvelles fonctions. Merci du fond du cœur !</p></div>
+  <div class="amt" id="amt"></div>
+  <p id="donNote" style="font-size:14px;margin:0"></p>
+ </div>
+ <div>
+  <div class="goal"><div class="big">Merci</div><div style="font-weight:600;margin-top:8px">Pas d'objectif, pas de limite : chaque euro compte.</div></div>
+  <div class="uses" style="margin-top:18px">
+   <h3 style="font-size:20px;margin-bottom:8px">À quoi servent vos dons</h3>
+   <div><i style="width:46%"></i>Serveurs et IA</div>
+   <div><i style="width:30%"></i>Nouvelles fonctions</div>
+   <div><i style="width:16%"></i>Musiques et visuels</div>
+   <div><i style="width:8%"></i>Frais de paiement</div>
+   <p style="font-size:13px;margin:6px 0 0">Répartition prévue, indicative.</p>
+  </div>
+ </div>
+</div></section>
+<section id="legal" class="w">
+<h2>Informations légales</h2>
+<p class="note" style="margin:0 0 8px">Version du 18 décembre 2026.</p>
+<details id="mentions"><summary>Mentions légales</summary>
+<p><b>Éditrice :</b> particulière, à titre non professionnel. Conformément à la loi pour la confiance dans l'économie numérique (LCEN), ses coordonnées ont été communiquées à l'hébergeur.<br><b>Contact :</b> troc-france@outlook.fr</p>
+<p><b>Hébergement du site :</b> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.<br><b>Serveur :</b> Supabase, Inc., 970 Toa Payoh North #07-04, Singapour 318992 (serveurs situés dans l'Union européenne).</p>
+<p>Klip-IA est un service gratuit, sans publicité, financé uniquement par des dons volontaires.</p>
+</details>
+<details id="cgu"><summary>Conditions générales d'utilisation</summary>
+<ol>
+<li><b>Objet.</b> Klip-IA est un outil gratuit de création de vidéos et de textes assisté par intelligence artificielle, utilisable sans inscription. Utiliser le site vaut acceptation des présentes conditions.</li>
+<li><b>Âge.</b> Le site est réservé aux personnes de 18 ans et plus.</li>
+<li><b>Gratuité.</b> Toutes les fonctions sont gratuites, dans la limite d'un nombre raisonnable de demandes à l'IA par jour. Le service est fourni tel quel, sans garantie de disponibilité, et peut évoluer ou s'interrompre à tout moment.</li>
+<li><b>Vos contenus.</b> Vous restez propriétaire de ce que vous créez et êtes seul responsable des contenus que vous créez, publiez ou importez : utilisez uniquement des fichiers dont vous avez les droits.</li>
+<li><b>Clips et photos gratuits.</b> Les clips proposés viennent de Pixabay et Pexels, sous leurs licences gratuites (usage commercial autorisé, sans obligation d'attribution). Il est interdit de les revendre tels quels ou de laisser croire qu'une personne filmée soutient votre produit.</li>
+<li><b>Contenus interdits.</b> Il est interdit de créer ou diffuser avec Klip-IA des contenus illégaux, haineux, violents, discriminatoires, à caractère sexuel, trompeurs, diffamatoires, ou portant atteinte aux droits d'autrui, ainsi que d'utiliser l'image ou la voix d'une personne sans son accord.</li>
+<li><b>Intelligence artificielle.</b> Les textes proposés par l'IA peuvent contenir des erreurs : relisez-les avant de publier. Si vous créez un contenu réaliste pouvant être pris pour vrai (hypertrucage ou « deepfake »), vous devez indiquer qu'il a été généré ou modifié par l'IA.</li>
+<li><b>Musiques et effets de Klip-IA.</b> Les musiques, fonds animés et effets sonores créés par Klip-IA sont libres d'utilisation dans vos vidéos, y compris commerciales.</li>
+<li><b>Dons.</b> Les dons sont volontaires, sans contrepartie, et versés à l'éditrice à titre personnel. Ils ne donnent droit à aucun reçu fiscal ni réduction d'impôt. Le paiement est traité par Stripe.</li>
+<li><b>Responsabilité.</b> L'éditrice ne peut être tenue responsable de l'usage fait des contenus créés par les utilisateurs, ni des sites tiers vers lesquels pointent les liens.</li>
+<li><b>Signalement.</b> Pour signaler un contenu ou un abus : troc-france@outlook.fr.</li>
+<li><b>Modifications et droit applicable.</b> Ces conditions peuvent évoluer ; la date de version figure en haut de cette section. Elles sont soumises au droit français.</li>
+</ol>
+</details>
+<details id="confidentialite"><summary>Politique de confidentialité</summary>
+<ul>
+<li><b>Aucun compte.</b> Vos projets, votre marque et votre acceptation des conditions sont gardés uniquement dans votre navigateur (stockage local). Vous pouvez les effacer en vidant les données du site.</li>
+<li><b>Vos fichiers restent chez vous.</b> Vos photos, vidéos et fichiers audio ne quittent pas votre appareil : la vidéo est fabriquée sur votre téléphone ou votre ordinateur.</li>
+<li><b>Fonctions d'IA.</b> Le texte que vous saisissez est envoyé par le serveur de Klip-IA à l'IA Claude (Anthropic, États-Unis) pour produire la réponse, puis n'est pas conservé par Klip-IA. N'y saisissez pas d'informations personnelles sensibles.</li>
+<li><b>Limite d'usage.</b> Pour éviter les abus, le serveur compte les demandes par jour à partir d'une empreinte chiffrée et irréversible de votre adresse IP, effacée régulièrement.</li>
+<li><b>Dons.</b> Le paiement se fait sur la page sécurisée de Stripe. Klip-IA ne voit jamais vos coordonnées bancaires.</li>
+<li>Pas de publicité, pas de revente de données, pas de cookies publicitaires ni de mesure d'audience.</li>
+<li><b>Vos droits</b> (accès, effacement, opposition) : troc-france@outlook.fr. Vous pouvez aussi saisir la CNIL (cnil.fr).</li>
+</ul>
+</details>
+</section>
+<div class="modal" id="wiz" hidden role="dialog" aria-modal="true" aria-labelledby="wizT">
+ <div class="sheet">
+  <div class="wdots"><i></i><i></i><i></i></div>
+  <div data-w="0">
+   <h3 id="wizT">Étape 1 sur 3 : votre projet</h3>
+   <p class="note">Touchez votre métier, ou écrivez votre idée.</p>
+   <div class="wgrid" id="wMet"></div>
+   <label for="wIdee">Ou décrivez votre idée</label>
+   <input type="text" id="wIdee" placeholder="Ex. Ma boulangerie fête ses 10 ans">
+  </div>
+  <div data-w="1" hidden>
+   <h3>Étape 2 sur 3 : le style</h3>
+   <p class="note">Quelle ambiance ?</p>
+   <div class="wgrid" id="wTon"><button data-v="Dynamique">⚡ Dynamique</button><button data-v="Drôle">😄 Drôle</button><button data-v="Inspirant">🌟 Inspirant</button><button data-v="Émouvant">💛 Émouvant</button><button data-v="Luxe">💎 Luxe</button><button data-v="Pédagogique">📚 Pédagogique</button></div>
+   <p class="note" style="margin-top:14px">Où allez-vous la publier ?</p>
+   <div class="wgrid" id="wFmt"><button data-v="916">📱 TikTok, Reels</button><button data-v="169">▶️ YouTube</button></div>
+  </div>
+  <div data-w="2" hidden>
+   <h3>Étape 3 sur 3 : c'est parti</h3>
+   <p class="note" id="wRecap"></p>
+   <p class="note">L'IA écrit le scénario, choisit de vrais clips filmés, les sous-titres et la musique. Ensuite, suivez le cadre lumineux : il vous montre toujours où toucher.</p>
+  </div>
+  <p class="stat" id="wErr" role="status"></p>
+  <div class="wnav"><button class="b3" id="wBack">Retour</button><button class="b1" id="wNext">Suivant</button></div>
+ </div>
+</div>
+<div class="modal" id="cguM" hidden role="dialog" aria-modal="true" aria-labelledby="cguT">
+ <div class="sheet">
+  <h3 id="cguT">Bienvenue sur Klip-IA</h3>
+  <p class="note" style="margin:0">Klip-IA est gratuit et sans inscription. Avant de commencer, merci d'accepter nos règles.</p>
+  <ul style="font-size:15px;padding-left:18px;margin:12px 0 0">
+   <li>Réservé aux 18 ans et plus.</li>
+   <li>Vous êtes responsable de vos vidéos et des fichiers que vous importez.</li>
+   <li>Pas de contenu illégal, haineux ou trompeur, ni l'image d'une personne sans son accord.</li>
+   <li>Un contenu réaliste créé par l'IA doit être signalé comme tel.</li>
+  </ul>
+  <label><input type="checkbox" id="cguOk"><span>J'ai 18 ans ou plus et j'accepte les <a href="#cgu" data-l="cgu">conditions générales d'utilisation</a> et la <a href="#confidentialite" data-l="confidentialite">politique de confidentialité</a>.</span></label>
+  <button class="b1" id="cguGo" style="width:100%" disabled>Accepter et commencer</button>
+ </div>
+</div>
+<div class="modal" id="merciM" hidden role="dialog" aria-modal="true" aria-labelledby="merciT">
+ <div class="sheet" style="text-align:center">
+  <div style="width:64px;height:64px;border-radius:50%;background:var(--grad);margin:4px auto 12px;display:grid;place-items:center;box-shadow:var(--glow)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h3 id="merciT">Merci pour votre don !</h3>
+  <p class="note" style="margin:6px 0 16px">Grâce à vous, Klip-IA reste gratuit pour tout le monde. Vous pouvez continuer à créer vos vidéos.</p>
+  <button class="b1" id="merciGo" style="width:100%">Continuer sur Klip-IA</button>
+ </div>
+</div>
+<footer class="w">Klip-IA, plateforme gratuite de création par IA · <a href="#mentions">Mentions légales</a> · <a href="#confidentialite">Confidentialité</a> · <a href="#cgu">Conditions</a><br>Clips gratuits fournis par Pixabay et Pexels.</footer>
+<script>
+{
+// ===== Réglages =====
+const API = "https://uikdyqgfobcewvcuuzle.supabase.co/functions/v1";
+const SITE = "https://spiklo.github.io/klip-ia/";
+const DON_BASE = "https://buy.stripe.com/5kQ3coc9yavZ82NbOz1Jm03";
+const DON_URL = DON_BASE + "?client_reference_id=klipia&utm_source=klipia";
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ===== IA via le serveur Klip-IA =====
+async function callAI(prompt, o = {}){
+  let r;
+  try { r = await fetch(API + "/klipia-ai", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({prompt, web: !!o.webSearch, max: o.max || 2500}), signal: o.signal}) }
+  catch(e){ if (e && e.name === "AbortError") throw e; throw {code: "network"} }
+  let d = {}; try { d = await r.json() } catch(e){}
+  if (!r.ok) throw {code: d.error || "ai_error"};
+  const text = String(d.text || ""); if (o.onText) o.onText({text});
+  return {text, sources: []};
+}
+const sample = Object.assign((p, o) => callAI(p, o), {
+  json: async (p, o = {}) => { const r = await callAI(p, {...o, max: 3800}); const m = r.text.match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : r.text) },
+  limits: async () => ({webSearch: true})
+});
+// Voix de lecture : synthèse vocale du navigateur
+const tts = "speechSynthesis" in window ? {speak: async txt => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); const lg = {"English":"en-US","Español":"es-ES","العربية":"ar-SA","Deutsch":"de-DE","Italiano":"it-IT","Português":"pt-PT"}[$("langue").value] || "fr-FR"; u.lang = lg; speechSynthesis.speak(u) }} : null;
+
+// ===== Vrais clips filmés (Pixabay / Pexels via le serveur) =====
+async function findClips(q, type, n){
+  const ori = $("format").value === "169" ? "landscape" : $("format").value === "11" ? "square" : "portrait";
+  const r = await fetch(API + "/klipia-media?q=" + encodeURIComponent(q) + "&type=" + type + "&orientation=" + ori + "&n=" + (n || 3));
+  let d = {}; try { d = await r.json() } catch(e){}
+  if (!r.ok) throw {code: d.error || "media_error"};
+  return Array.isArray(d.items) ? d.items : [];
+}
+const proxied = u => API + "/klipia-media?proxy=" + encodeURIComponent(u);
+function loadClip(sc){
+  return new Promise((ok, ko) => {
+    if (!sc.clip || !/^https:\/\//.test(sc.clip.url || "")) return ko();
+    const v = document.createElement("video"); v.crossOrigin = "anonymous"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+    v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
+    let done = false; const t = setTimeout(() => { if (!done){ done = true; ko() } }, 25000);
+    v.onloadeddata = () => { if (done) return; done = true; clearTimeout(t); media[sc.id] = {el: v, kind: "video", stock: true}; ok() };
+    v.onerror = () => { if (done) return; done = true; clearTimeout(t); ko() };
+    v.src = proxied(sc.clip.url); v.load();
+  });
+}
+async function clipPour(sc, q){
+  const items = await findClips(q, "videos", 3);
+  const used = new Set(S.scenes.filter(x => x !== sc && x.clip).map(x => x.clip.url));
+  const it = items.find(x => !used.has(x.url)) || items[0];
+  if (!it) throw {code: "empty"};
+  sc.clip = {url: it.url, auteur: String(it.auteur || ""), source: String(it.source || ""), page: String(it.page || ""), q};
+  await loadClip(sc); save(); renderMeta();
+}
+
+const PAL = [["#2f6bff","#7c5cff"],["#7c5cff","#00c2ff"],["#0b1020","#5b5bf6"],["#ff4fd8","#7c5cff"],["#00c2ff","#2f6bff"],["#0ea5a4","#2f6bff"],["#ffb02e","#ff4fd8"],["#111827","#00c2ff"]];
+const EMO_K = [[/coiff|cheveu|balayage|coupe/,"✂️"],[/restau|plat|cuisine|chef|recette|manger/,"🍽️"],[/boulang|pain|croissant|viennois/,"🥐"],[/gâteau|anniv|fête|10 ans|ans\b/,"🎉"],[/immo|appart|maison|visite/,"🏠"],[/chantier|rénov|artisan|travaux/,"🛠️"],[/sport|coach|muscu|fitness/,"💪"],[/mode|robe|vêtement|boutique/,"👗"],[/beauté|esthé|soin|ongle|maquill/,"💅"],[/argent|économ|prix|€|promo|offert|gratuit/,"💰"],[/astuce|idée|conseil/,"💡"],[/abonne|suivez|follow/,"🔔"],[/commentaire|dites/,"💬"],[/enregistre|garde/,"📌"],[/résultat|surpren|wow/,"🤩"],[/temps|heure|vite|rapide/,"⏱️"],[/ia\b|intelligence|robot/,"🤖"],[/vidéo|film|montage/,"🎬"],[/voix|musique|son/,"🎵"]];
+const EMO_DEF = ["✨","🔥","🚀","👉","🎯","⭐","💥","🙌"];
+function emoFor(t, i){ t = String(t || "").toLowerCase(); for (const [r, e] of EMO_K) if (r.test(t)) return e; return EMO_DEF[i % EMO_DEF.length] }
+const TRANS = [["fondu","Fondu"],["glisse","Glissé"],["zoom","Zoom"],["flash","Flash"]];
+const ANIMS = ["pop","rebond","monte"];
+const illu = {};
+function cleanSvg(t){
+  t = String(t || ""); const a = t.indexOf("<svg"), b = t.lastIndexOf("</svg>"); if (a < 0 || b < a) return "";
+  t = t.slice(a, b + 6).replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, "").replace(/\son\w+="[^"]*"/gi, "").replace(/(href)="(?!#)[^"]*"/gi, "");
+  if (!/xmlns=/.test(t)) t = t.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+  return t.length < 20000 ? t : "";
+}
+function loadIllu(sc){
+  if (!sc.svg){ delete illu[sc.id]; return }
+  if (illu[sc.id] && illu[sc.id].src0 === sc.svg) return;
+  const im = new Image(); im.onload = () => { if (!playing) draw(cur) }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(sc.svg);
+  illu[sc.id] = {el: im, src0: sc.svg};
+}
+const FONDS = [["bulles","Bulles"],["vagues","Vagues"],["confettis","Confettis"],["etoiles","Étoiles"],["cercles","Cercles"],["uni","Uni"]];
+const FILTRES = [["aucun","Sans filtre"],["nb","Noir et blanc"],["vintage","Vintage"],["chaud","Chaud"],["froid","Froid"],["cine","Ciné"]];
+const SONS = [["aucun","Sans son"],["whoosh","Whoosh"],["pop","Pop"],["ding","Ding"],["clic","Clic"],["boum","Boum"]];
+const isHex = c => /^#[0-9a-f]{6}$/i.test(c);
+const rid = () => Math.random().toString(36).slice(2, 9);
+
+const TEMPLATES = [
+ ["Coiffeuse", "Transformation avant/après d'une coupe et couleur dans mon salon de coiffure", "Dynamique"],
+ ["Restaurant", "Le plat signature de mon restaurant, de la cuisine à l'assiette", "Dynamique"],
+ ["Immobilier", "Visite express d'un appartement lumineux à vendre", "Luxe"],
+ ["Artisan", "Les coulisses d'un chantier de rénovation, étape par étape", "Pédagogique"],
+ ["Coach sportif", "3 exercices à faire chez soi en 10 minutes sans matériel", "Inspirant"],
+ ["Boutique mode", "3 tenues tendance à moins de 50 € de ma boutique", "Dynamique"],
+ ["Boulangerie", "Une journée à la boulangerie, du pétrin à la vitrine", "Émouvant"],
+ ["Esthéticienne", "Ma routine soin du visage en 4 étapes", "Pédagogique"],
+ ["Auto-entrepreneur", "Pourquoi j'ai lancé mon entreprise et ce que je propose", "Inspirant"],
+ ["Association", "Appel aux bénévoles : ce que notre association change au quotidien", "Émouvant"]
+];
+
+// ===== État =====
+let S = {};
+const media = {};
+let pickFor = null, sel = -1;
+
+function localScript(sujet, sec){
+  const n = sec <= 15 ? 4 : sec <= 30 ? 6 : 9, d = Math.round(sec / n * 10) / 10;
+  const base = [`Vous ne connaissez pas encore ça ?`, sujet, `Astuce n°1 : commencez simplement`, `Astuce n°2 : soyez régulier`, `Astuce n°3 : partagez autour de vous`, `Le résultat va vous surprendre`, `Enregistrez cette vidéo`, `Abonnez-vous pour la suite`, `Dites-moi en commentaire !`];
+  return {titre: sujet, scenes: base.slice(0, n).map((t, i) => ({id: rid(), texte: t, duree: d, couleurs: PAL[i % PAL.length], fond: FONDS[i % 5][0], emoji: emoFor(t, i), trans: TRANS[i % 4][0], anim: ANIMS[i % 3]})),
+    voixoff: base.slice(0, n).join(". "), description: sujet + " : à tester dès aujourd'hui !", hashtags: ["#astuce","#tuto","#conseil","#bonplan","#creation"], musique: "Pop énergique", style: "karaoke"};
+}
+
+// ===== Canvas =====
+let cv = $("cv"), cx = cv.getContext("2d");
+function setFormat(){
+  const f = $("format").value, sz = f === "169" ? [1280,720] : f === "11" ? [1080,1080] : [720,1280];
+  cv.width = sz[0]; cv.height = sz[1];
+  $("phone").className = "phone" + (f === "169" ? " f169" : f === "11" ? " f11" : "");
+  draw(cur);
+}
+const total = () => (S.scenes || []).reduce((a, s) => a + (+s.duree || 0), 0) || 1;
+const startOf = i => S.scenes.slice(0, i).reduce((a, s) => a + (+s.duree || 0), 0);
+function at(t){
+  let acc = 0;
+  for (let i = 0; i < S.scenes.length; i++){ const d = +S.scenes[i].duree || 1; if (t < acc + d || i === S.scenes.length - 1) return {i, lt: t - acc, d}; acc += d; }
+  return {i:0, lt:0, d:1};
+}
+function wrap(words, maxW){
+  const lines = []; let l = "";
+  for (const w of words){ const t = l ? l + " " + w : w; if (cx.measureText(t).width > maxW && l){ lines.push(l); l = w } else l = t }
+  if (l) lines.push(l); return lines;
+}
+function rnd(i){ const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x) }
+function fond(type, W, H, lt){
+  cx.fillStyle = "#ffffff26"; cx.strokeStyle = "#ffffff40"; cx.lineWidth = Math.max(3, W / 150);
+  if (type === "bulles"){
+    cx.beginPath(); cx.arc(W * .85, H * .15 + lt * 12, W * .28, 0, 7); cx.fill();
+    cx.beginPath(); cx.arc(W * .1, H * .9 - lt * 10, W * .22, 0, 7); cx.fill();
+  } else if (type === "vagues"){
+    for (let k = 0; k < 4; k++){ cx.beginPath(); for (let x = 0; x <= W; x += 12){ const y = H * (.62 + k * .09) + Math.sin(x / W * 6 + lt * 2 + k) * H * .025; x ? cx.lineTo(x, y) : cx.moveTo(x, y) } cx.lineTo(W, H); cx.lineTo(0, H); cx.closePath(); cx.fill() }
+  } else if (type === "confettis"){
+    const cols = ["#ffffff66","#ffd84a99","#2b4bff88","#ff2e7e88"];
+    for (let k = 0; k < 46; k++){ const x = rnd(k) * W, y = ((rnd(k + 99) * H + lt * (90 + rnd(k + 7) * 160)) % (H + 40)) - 20, s = W * (.012 + rnd(k + 3) * .014);
+      cx.save(); cx.translate(x, y); cx.rotate(lt * 2 + k); cx.fillStyle = cols[k % 4]; cx.fillRect(-s, -s / 2, s * 2, s); cx.restore() }
+  } else if (type === "etoiles"){
+    for (let k = 0; k < 70; k++){ const a = .25 + .75 * Math.abs(Math.sin(lt * 2.4 + k)); cx.fillStyle = `rgba(255,255,255,${(a * .8).toFixed(2)})`; cx.beginPath(); cx.arc(rnd(k) * W, rnd(k + 50) * H, W * (.003 + rnd(k + 9) * .005), 0, 7); cx.fill() }
+  } else if (type === "cercles"){
+    for (let k = 0; k < 5; k++){ const r = ((lt * .35 + k / 5) % 1) * Math.max(W, H) * .8; cx.beginPath(); cx.arc(W / 2, H / 2, r, 0, 7); cx.stroke() }
+  }
+}
+function filtre(f, W, H){
+  if (!f || f === "aucun") return;
+  const a = cx.globalAlpha;
+  const fx = (op, col, al) => { cx.globalCompositeOperation = op; cx.globalAlpha = a * al; cx.fillStyle = col; cx.fillRect(0, 0, W, H) };
+  if (f === "nb") fx("saturation", "#808080", 1);
+  if (f === "vintage"){ fx("saturation", "#808080", .55); fx("multiply", "#f1d39a", .7); fx("screen", "#3a2410", .25) }
+  if (f === "chaud") fx("soft-light", "#ff8a2a", .55);
+  if (f === "froid") fx("soft-light", "#2a7bff", .55);
+  if (f === "cine"){ fx("multiply", "#c9c2b5", .6); cx.globalCompositeOperation = "source-over"; cx.globalAlpha = a; cx.fillStyle = "#000"; const b = H * .09; cx.fillRect(0, 0, W, b); cx.fillRect(0, H - b, W, b) }
+  cx.globalCompositeOperation = "source-over"; cx.globalAlpha = a;
+}
+function rr(x, y, w, h, r){ cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h) }
+function ease(t){ t = Math.max(0, Math.min(1, t)); return 1 - (1 - t) ** 3 }
+function paintBrand(s, lt, d, W, H, fs){
+  const nom = String(s.nom || "Ma marque").slice(0, 28), p = ease(lt / .7), cxm = W / 2, cym = H / 2;
+  cx.strokeStyle = "#ffffff55"; cx.lineWidth = Math.max(3, W / 120);
+  for (let r = 0; r < 3; r++){ cx.beginPath(); cx.arc(cxm, cym, (Math.min(W, H) * (.18 + r * .12)) * (.6 + .4 * p) + Math.sin(lt * 3 + r) * 6, 0, 7); cx.stroke() }
+  cx.textAlign = "center"; cx.textBaseline = "middle";
+  const big = fs * 1.25 * (.85 + .15 * p);
+  cx.font = `800 ${big}px Syne, Inter, sans-serif`;
+  let size = big; while (cx.measureText(nom).width > W * .86 && size > fs * .6){ size *= .92; cx.font = `800 ${size}px Syne, Inter, sans-serif` }
+  cx.fillStyle = "#fff"; cx.shadowColor = "#0006"; cx.shadowBlur = fs * .4;
+  const a0 = cx.globalAlpha; cx.globalAlpha = a0 * p;
+  cx.fillText(nom, cxm, cym); cx.shadowBlur = 0;
+  cx.font = `600 ${Math.round(fs * .42)}px Inter, sans-serif`;
+  if (s.kind === "intro") cx.fillText("présente", cxm, cym + size * .85);
+  else {
+    const cpt = String(s.compte || "").trim().slice(0, 30);
+    const sub = !cpt ? "Merci d'avoir regardé !" : /^@|^[\w.]+$/.test(cpt) ? "Suivez " + (cpt[0] === "@" ? cpt : "@" + cpt) : cpt;
+    const tw = cx.measureText(sub).width + fs * .9, y = cym + size * .95;
+    cx.fillStyle = "#ffffff"; cx.beginPath(); rr(cxm - tw / 2, y - fs * .42, tw, fs * .84, fs * .42); cx.fill();
+    cx.fillStyle = "#3b3fd8"; cx.fillText(sub, cxm, y);
+  }
+  cx.globalAlpha = a0;
+}
+function paintScene(i, lt, d, alpha){
+  const s = S.scenes[i]; if (!s) return;
+  const W = cv.width, H = cv.height, c = (s.couleurs || PAL[0]);
+  cx.globalAlpha = alpha;
+  const g = cx.createLinearGradient(0, 0, W, H); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  const m = media[s.id];
+  if (m){
+    const el = m.el, iw = el.videoWidth || el.naturalWidth, ih = el.videoHeight || el.naturalHeight;
+    if (iw && ih){
+      const zoom = 1 + 0.06 * (lt / d), r = Math.max(W / iw, H / ih) * zoom, w = iw * r, h = ih * r;
+      try { cx.drawImage(el, (W - w) / 2, (H - h) / 2, w, h) } catch(e){}
+      const sh = cx.createLinearGradient(0, H * .35, 0, H); sh.addColorStop(0, "#0000"); sh.addColorStop(1, "#000c");
+      cx.fillStyle = sh; cx.fillRect(0, 0, W, H);
+    }
+  } else fond(s.fond || "bulles", W, H, lt);
+  filtre(s.filtre, W, H);
+  const fs = Math.round(Math.min(W, H) * (W > H ? .075 : .085));
+  if (s.kind){ paintBrand(s, lt, d, W, H, fs); cx.globalAlpha = 1; return }
+  const il = !m && illu[s.id] && illu[s.id].el.complete && illu[s.id].el.naturalWidth ? illu[s.id].el : null;
+  const pin = ease(lt / .55), land = W > H;
+  if (il){
+    const box = Math.min(W * (land ? .42 : .78), H * (land ? .62 : .46)) * (.85 + .15 * pin) * (1 + .05 * lt / d);
+    const icx = land ? W * .3 : W / 2, icy = (land ? H * .5 : H * .36) + Math.sin(lt * 2) * box * .02;
+    const halo = cx.createRadialGradient(icx, icy, 0, icx, icy, box * .7); halo.addColorStop(0, "#ffffff55"); halo.addColorStop(1, "#ffffff00");
+    const a0 = cx.globalAlpha; cx.fillStyle = halo; cx.beginPath(); cx.arc(icx, icy, box * .7, 0, 7); cx.fill();
+    cx.globalAlpha = a0 * pin; cx.save(); cx.translate(icx, icy); cx.rotate(Math.sin(lt * 1.3) * .03);
+    cx.shadowColor = "#0005"; cx.shadowBlur = box * .06; cx.shadowOffsetY = box * .03;
+    try { cx.drawImage(il, -box / 2, -box / 2, box, box) } catch(e){}
+    cx.restore(); cx.globalAlpha = a0;
+  }
+  if (s.emoji && !m){
+    const big = !il, es = big ? fs * 2.4 : fs * 1.15;
+    const bounce = Math.abs(Math.sin(lt * 3.2)) * (big ? es * .12 : es * .2), pe = ease(lt / .4), sc2 = .3 + .7 * pe + (lt < .4 ? Math.sin(pe * Math.PI) * .25 : 0);
+    const ex = big ? W / 2 : (land ? W * .52 : W * .82), ey = big ? H * (land ? .28 : .3) - bounce : (land ? H * .2 : H * .14) - bounce;
+    cx.save(); cx.translate(ex, ey); cx.scale(sc2, sc2); cx.rotate(Math.sin(lt * 2.2) * .12);
+    cx.font = `${es}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.shadowColor = "#0004"; cx.shadowBlur = es * .15; cx.fillText(s.emoji, 0, 0); cx.restore();
+  }
+  if (!m){ const a0 = cx.globalAlpha;
+    for (let k = 0; k < 14; k++){ const tw = Math.max(0, Math.sin(lt * 3 + k * 1.7)); if (tw < .5) continue; const x = rnd(k + i * 13) * W, y = rnd(k * 3 + i * 7 + 1) * H, r = W * .012 * tw;
+      cx.globalAlpha = a0 * (tw - .5) * 1.6; cx.fillStyle = "#fff"; cx.beginPath(); cx.moveTo(x, y - r * 2); cx.quadraticCurveTo(x, y, x + r * 2, y); cx.quadraticCurveTo(x, y, x, y + r * 2); cx.quadraticCurveTo(x, y, x - r * 2, y); cx.quadraticCurveTo(x, y, x, y - r * 2); cx.fill() }
+    if (lt < .9){ const p = lt / .9, bx = -W * .5 + p * W * 2; const g3 = cx.createLinearGradient(bx - W * .25, 0, bx + W * .25, H * .3); g3.addColorStop(0, "#ffffff00"); g3.addColorStop(.5, "#ffffff40"); g3.addColorStop(1, "#ffffff00"); cx.globalAlpha = a0; cx.fillStyle = g3; cx.fillRect(0, 0, W, H) }
+    cx.globalAlpha = a0; }
+  const st = S.style || "classique", up = st === "majuscules";
+  cx.font = `800 ${fs}px Syne, Inter, sans-serif`; cx.textBaseline = "middle";
+  const words = String(s.texte || "").split(/\s+/).filter(Boolean).map(w => up ? w.toUpperCase() : w);
+  const shown = Math.min(words.length, Math.ceil((lt / Math.max(.6, d * .55)) * words.length) || 1);
+  const lines = wrap(words, (il && W > H ? W * .4 : W * .82));
+  let k = 0; const lh = fs * (st === "encadre" ? 1.35 : 1.18), y0 = (m ? H * .7 : il ? (land ? H / 2 : H * .72) : s.emoji ? H * (land ? .62 : .58) : H / 2) - (lines.length - 1) * lh / 2;
+  const span = Math.max(.6, d * .55), an = s.anim || "pop", nW = words.length || 1;
+  const X0 = il && land ? W * .55 : 0, WW = il && land ? W * .43 : W;
+  cx.textAlign = "left";
+  lines.forEach((ln, li) => {
+    const lw = cx.measureText(ln).width, y = y0 + li * lh;
+    let x = X0 + WW / 2 - lw / 2;
+    if (st === "encadre"){ cx.fillStyle = "#ffffff"; cx.beginPath(); rr(x - fs * .35, y - fs * .62, lw + fs * .7, fs * 1.24, fs * .3); cx.fill() }
+    ln.split(" ").forEach(w => {
+      const on = k < shown, last = k === shown - 1; k++;
+      const ww = cx.measureText(w).width;
+      cx.shadowBlur = 0; cx.lineWidth = 0;
+      if (st === "karaoke"){
+        if (last){ const g2 = cx.createLinearGradient(x, 0, x + ww, 0); g2.addColorStop(0, "#2f6bff"); g2.addColorStop(1, "#7c5cff"); cx.fillStyle = g2; cx.beginPath(); rr(x - fs * .16, y - fs * .6, ww + fs * .32, fs * 1.2, fs * .25); cx.fill() }
+        cx.fillStyle = on ? "#fff" : "#ffffff40"; cx.shadowColor = "#0007"; cx.shadowBlur = last ? 0 : fs * .2;
+      } else if (st === "neon"){
+        cx.fillStyle = last ? "#ffffff" : on ? "#7df9ff" : "#7df9ff30"; cx.shadowColor = last ? "#ff4fd8" : "#00e5ff"; cx.shadowBlur = on ? fs * .55 : 0;
+      } else if (st === "encadre"){
+        cx.fillStyle = last ? "#5b5bf6" : on ? "#0b1020" : "#0b102033";
+      } else if (st === "majuscules"){
+        cx.lineJoin = "round"; cx.lineWidth = fs * .16; cx.strokeStyle = "#000"; if (on) cx.strokeText(w, x, y);
+        cx.fillStyle = last ? "#ffe14a" : on ? "#fff" : "#ffffff00";
+      } else {
+        cx.fillStyle = last ? "#ffd84a" : on ? "#fff" : "#ffffff33"; cx.shadowColor = "#0008"; cx.shadowBlur = fs * .25;
+      }
+      const ta = (k - 1) / nW * span, q = Math.max(0, Math.min(1, (lt - ta) / .28));
+      if (on && q < 1){
+        cx.save();
+        if (an === "monte"){ cx.globalAlpha *= q; cx.translate(0, (1 - ease(q)) * fs * .6) }
+        else { const z = an === "rebond" ? 1 + Math.sin(q * Math.PI) * .22 : 1.25 - .25 * ease(q); cx.translate(x + ww / 2, y); cx.scale(z, z); cx.translate(-(x + ww / 2), -y) }
+        if (st === "majuscules") cx.strokeText(w, x, y);
+        cx.fillText(w, x, y); cx.restore();
+      } else cx.fillText(w, x, y);
+      x += ww + cx.measureText(" ").width;
+    });
+  });
+  cx.shadowBlur = 0;
+  const first = S.scenes.findIndex(x => !x.kind);
+  if (i === first && S.titre){
+    cx.font = `600 ${Math.round(fs * .38)}px Inter, sans-serif`; cx.textAlign = "center";
+    const t = S.titre.slice(0, 60), tw = Math.min(cx.measureText(t).width + fs * .8, W * .9);
+    cx.fillStyle = "#000a"; cx.beginPath(); rr(W / 2 - tw / 2, H * .08, tw, fs * .75, fs * .37); cx.fill();
+    cx.fillStyle = "#fff"; cx.fillText(t, W / 2, H * .08 + fs * .38);
+  }
+  cx.font = `800 ${Math.round(fs * .3)}px Syne, sans-serif`; cx.textAlign = "right"; cx.fillStyle = "#ffffffcc";
+  cx.fillText("Klip-IA", W - fs * .5, H - fs * .5);
+  cx.globalAlpha = 1;
+}
+function paintAll(i, lt, d){
+  paintScene(i, lt, d, 1);
+  const tr = .45, n = S.scenes[i + 1];
+  if (!(d - lt < tr && n)) return;
+  const p = 1 - (d - lt) / tr, e = ease(p), W = cv.width, H = cv.height, ty = n.kind ? "fondu" : (n.trans || "fondu"), nd = +n.duree || 1;
+  cx.save();
+  if (ty === "glisse"){ cx.translate((1 - e) * W, 0); paintScene(i + 1, 0, nd, 1) }
+  else if (ty === "zoom"){ const z = 1.35 - .35 * e; cx.translate(W / 2, H / 2); cx.scale(z, z); cx.translate(-W / 2, -H / 2); paintScene(i + 1, 0, nd, e) }
+  else if (ty === "flash"){ if (p > .5) paintScene(i + 1, 0, nd, 1); cx.restore(); cx.save(); cx.globalAlpha = 1 - Math.abs(p - .5) * 2; cx.fillStyle = "#fff"; cx.fillRect(0, 0, W, H) }
+  else paintScene(i + 1, 0, nd, p);
+  cx.restore(); cx.globalAlpha = 1;
+}
+let cur = 0;
+function draw(t){
+  if (!S.scenes || !S.scenes.length) return;
+  cur = t; const {i, lt, d} = at(t);
+  cx.clearRect(0, 0, cv.width, cv.height);
+  paintAll(i, lt, d);
+  $("prog").style.width = Math.min(100, t / total() * 100) + "%";
+  if (i !== sel){ sel = i; document.querySelectorAll(".sc").forEach((e, j) => e.classList.toggle("on", j === i)); syncVideos(i); if (playing) sfx(S.scenes[i].son) }
+}
+function syncVideos(i){
+  S.scenes.forEach((s, j) => { const m = media[s.id]; if (m && m.kind === "video"){ if (playing && (j === i || j === i + 1)){ if (j === i) m.el.currentTime = 0; m.el.play().catch(()=>{}) } else m.el.pause() } });
+}
+
+// ===== Moteur audio =====
+let ac = null, master = null, mdst = null, musGain = null;
+let musEl = null, voiceEl = null, musSrc = null, voiceSrc = null, noise = null, genTimer = 0;
+function ensureAC(){
+  if (ac) return true;
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.connect(ac.destination);
+    if (ac.createMediaStreamDestination){ mdst = ac.createMediaStreamDestination(); master.connect(mdst) }
+    musGain = ac.createGain(); musGain.connect(master);
+    noise = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const ch = noise.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    return true;
+  } catch(e){ ac = null; return false }
+}
+const STY = {
+  pop:      {bpm:118, root:57, prog:[0,7,9,5], kick:"1000100010001000", bass:"1001001010010010", snare:1, hat:.06, pad:"sawtooth", arp:0},
+  lofi:     {bpm:78,  root:55, prog:[0,9,5,7], kick:"1000000010100000", bass:"1000000010000000", snare:1, hat:.03, pad:"triangle", arp:0},
+  electro:  {bpm:126, root:52, prog:[0,0,8,10], kick:"1000100010001000", bass:"0010001000100010", snare:1, hat:.08, pad:"sawtooth", arp:1},
+  inspi:    {bpm:96,  root:60, prog:[0,7,9,5], kick:"1000000010000000", bass:"1000000010000000", snare:0, hat:.02, pad:"triangle", arp:1},
+  suspense: {bpm:84,  root:50, prog:[0,1,0,-2], kick:"1000000000001000", bass:"1000100010001000", snare:0, hat:.015, pad:"sawtooth", arp:0, minor:1}
+};
+const hz = n => 440 * 2 ** ((n - 69) / 12);
+function tone(t, f, dur, type, vol, cut){
+  const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+  o.type = type; o.frequency.value = f; lp.type = "lowpass"; lp.frequency.value = cut || 1800;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(lp); lp.connect(g); g.connect(musGain); o.start(t); o.stop(t + dur + .05);
+}
+function kick(t){ const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .15); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); g.connect(musGain); o.start(t); o.stop(t + .32) }
+function hit(t, vol, freq, dur){ const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = "highpass"; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(musGain); s.start(t); s.stop(t + dur + .02) }
+function schedule(s, i, t){
+  const st = i % 16, bar = Math.floor(i / 16) % s.prog.length, root = s.root + s.prog[bar], q = 60 / s.bpm;
+  if (s.kick[st] === "1") kick(t);
+  if (s.snare && (st === 4 || st === 12)) hit(t, .25, 1500, .18);
+  if (st % 2 === 1) hit(t, s.hat, 7000, .05);
+  if (s.bass[st] === "1") tone(t, hz(root - 12), q * .9, "triangle", .32, 600);
+  if (st === 0){ const third = s.minor || s.prog[bar] === 9 ? 3 : 4; [0, third, 7].forEach(n => tone(t, hz(root + n), q * 4, s.pad, .045, 1400)) }
+  if (s.arp && st % 2 === 0){ const third = s.minor || s.prog[bar] === 9 ? 3 : 4; tone(t, hz(root + 12 + [0, third, 7, 12][(st / 2) % 4]), q * .45, "square", .03, 2600) }
+}
+function startMusic(){
+  stopMusic(); if (!ensureAC()) return;
+  const v = $("musSel").value;
+  musGain.gain.value = voiceEl ? .35 : .8;
+  if (v === "fichier" && musEl){ musEl.currentTime = 0; musEl.play().catch(()=>{}); return }
+  const s = STY[v]; if (!s) return;
+  let step = 0, next = ac.currentTime + .06; const sx = 60 / s.bpm / 4;
+  genTimer = setInterval(() => { while (next < ac.currentTime + .25){ schedule(s, step, next); next += sx; step++ } }, 40);
+}
+function stopMusic(){ clearInterval(genTimer); genTimer = 0; if (musEl) musEl.pause() }
+function sfx(type){
+  if (!type || type === "aucun" || !ensureAC()) return;
+  const t = ac.currentTime + .01, g = ac.createGain(); g.connect(master);
+  if (type === "whoosh"){
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = noise; f.type = "bandpass"; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3500, t + .35);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .15); g.gain.exponentialRampToValueAtTime(.001, t + .45);
+    s.connect(f); f.connect(g); s.start(t); s.stop(t + .5);
+  } else if (type === "clic"){
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = noise; f.type = "highpass"; f.frequency.value = 3000;
+    g.gain.setValueAtTime(.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .04); s.connect(f); f.connect(g); s.start(t); s.stop(t + .06);
+  } else {
+    const spec = {pop: [[700, 160, .12, "sine", .6]], ding: [[1320, 1320, 1.1, "sine", .25], [1980, 1980, .8, "sine", .12]], boum: [[110, 32, .7, "sine", 1]]}[type] || [];
+    spec.forEach(([f0, f1, d, w, v]) => { const o = ac.createOscillator(), og = ac.createGain(); o.type = w; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d * .6); og.gain.setValueAtTime(v, t); og.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(og); og.connect(g); o.start(t); o.stop(t + d + .05) });
+  }
+}
+function attach(el){ ensureAC(); const src = ac.createMediaElementSource(el); src.connect(master); return src }
+
+// ===== Lecture =====
+let playing = false, t0 = 0, raf = 0, onEnd = null;
+function play(from = 0){
+  ensureAC(); ac && ac.resume();
+  playing = true; t0 = performance.now() - from * 1000; $("play").textContent = "Pause"; sel = -1;
+  startMusic();
+  if (voiceEl){ voiceEl.currentTime = from; voiceEl.play().catch(()=>{}) }
+  const loop = () => {
+    const t = (performance.now() - t0) / 1000;
+    if (t >= total()){ stop(); draw(total() - .01); if (onEnd){ const f = onEnd; onEnd = null; f() } return }
+    draw(t); raf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+function stop(){ playing = false; cancelAnimationFrame(raf); stopMusic(); if (voiceEl) voiceEl.pause(); $("play").textContent = "Lecture"; syncVideos(-1) }
+$("play").onclick = () => playing ? stop() : play(cur >= total() - .05 ? 0 : cur);
+
+// ===== Scènes =====
+const DUR = [1.5,2,2.5,3,3.5,4,5,6,8];
+function renderScenes(){
+  $("scenes").innerHTML = S.scenes.map((s, i) => s.kind ? `
+  <div class="sc${i === sel ? " on" : ""}" data-i="${i}"><div class="hd"><span>${s.kind === "intro" ? "Ouverture" : "Fin"} : ${esc(s.nom)}</span><button class="mini" data-k="v">Voir</button></div><p class="note" style="margin:0">Modifiable dans « Ma marque ».</p></div>` : `
+  <div class="sc${i === sel ? " on" : ""}" data-i="${i}">
+   <div class="hd"><span>Scène ${i + 1}${media[s.id] ? (media[s.id].stock ? " · clip filmé" : " · votre média") : ""}</span>
+    <input type="color" class="sw" data-k="c" value="${esc((s.couleurs || PAL[0])[0])}" aria-label="Couleur de la scène ${i + 1}">
+    <select data-k="d" class="mini" aria-label="Durée scène ${i + 1}">${DUR.map(v => `<option ${+s.duree === v ? "selected" : ""} value="${v}">${v} s</option>`).join("")}${DUR.includes(+s.duree) ? "" : `<option selected value="${esc(s.duree)}">${esc(s.duree)} s</option>`}</select>
+   </div>
+   <textarea data-k="t" aria-label="Texte scène ${i + 1}">${esc(s.texte)}</textarea>
+   <div class="row" style="flex-wrap:nowrap">
+    <button class="mini" data-k="clip">🎬 ${s.clip ? "Autre clip" : "Vrai clip"}</button>
+    <button class="mini" data-k="m">${media[s.id] && !media[s.id].stock ? "Changer" : "Ma photo"}</button>
+    <button class="mini" data-k="v" style="flex:0">Voir</button>
+    <button class="mini" data-k="x" style="flex:0" aria-label="Supprimer la scène ${i + 1}">✕</button>
+   </div>
+   <div class="row" style="flex-wrap:nowrap">
+    <select data-k="g" class="mini" aria-label="Filtre scène ${i + 1}">${FILTRES.map(([v, l]) => `<option value="${v}" ${s.filtre === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <select data-k="s" class="mini" aria-label="Effet sonore scène ${i + 1}">${SONS.map(([v, l]) => `<option value="${v}" ${s.son === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+   </div>
+   <div class="row" style="flex-wrap:nowrap">
+    <input type="text" data-k="e" class="mini" value="${esc(s.emoji || "")}" maxlength="4" aria-label="Icône scène ${i + 1}" style="flex:0 0 56px;text-align:center;font-size:18px">
+    <select data-k="tr" class="mini" aria-label="Transition scène ${i + 1}">${TRANS.map(([v, l]) => `<option value="${v}" ${s.trans === v ? "selected" : ""}>Transition : ${l}</option>`).join("")}</select>
+    ${media[s.id] ? `<button class="mini" data-k="rm">Retirer le média</button>` : `<button class="mini" data-k="ia">${s.svg ? "🎨 Redessiner" : "🎨 Image IA"}</button>`}
+   </div>
+   ${media[s.id] ? "" : `<select data-k="f" class="mini" aria-label="Fond animé scène ${i + 1}">${FONDS.map(([v, l]) => `<option value="${v}" ${s.fond === v ? "selected" : ""}>Fond : ${l}</option>`).join("")}</select>`}
+  </div>`).join("");
+}
+$("scenes").addEventListener("input", e => {
+  const card = e.target.closest(".sc"); if (!card) return; const i = +card.dataset.i, s = S.scenes[i], k = e.target.dataset.k;
+  if (k === "t") s.texte = e.target.value;
+  if (k === "c"){ const c = e.target.value; s.couleurs = [c, shade(c)] }
+  if (k === "d") s.duree = +e.target.value;
+  if (k === "f") s.fond = e.target.value;
+  if (k === "g") s.filtre = e.target.value;
+  if (k === "s"){ s.son = e.target.value; sfx(s.son) }
+  if (k === "e") s.emoji = e.target.value.trim();
+  if (k === "tr") s.trans = e.target.value;
+  save(); if (!playing) draw(startOf(i) + Math.min(1.2, (+s.duree || 1) * .8));
+});
+$("scenes").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const i = +b.closest(".sc").dataset.i, k = b.dataset.k, sc = S.scenes[i];
+  if (k === "x" && S.scenes.filter(x => !x.kind).length > 1){ delete media[sc.id]; S.scenes.splice(i, 1); renderScenes(); save(); draw(0) }
+  if (k === "v"){ stop(); draw(startOf(i) + Math.min(1.2, (+sc.duree || 1) * .8)) }
+  if (k === "m"){ pickFor = sc.id; $("med").click() }
+  if (k === "rm"){ delete media[sc.id]; delete sc.clip; renderScenes(); renderMeta(); save(); draw(startOf(i) + 1) }
+  if (k === "clip"){
+    b.disabled = true; b.textContent = "Recherche…";
+    const q = (sc.clip && sc.clip.q) || sc.visuel || sc.texte;
+    const prev = sc.clip; if (prev) sc.clip = null;
+    clipPour(sc, q).catch(() => { sc.clip = prev; $("genStat").textContent = "Aucun clip trouvé pour cette scène. Essayez « Image IA » ou votre photo." }).finally(() => { renderScenes(); stop(); draw(startOf(i) + 1) });
+  }
+  if (k === "ia"){
+    b.disabled = true; b.textContent = "L'IA dessine…";
+    dessinerUne(sc, sc.visuel || sc.texte, $("sujet").value.trim() || S.titre || sc.texte, illuJob).catch(() => { $("genStat").textContent = "Le dessin n'a pas abouti, réessayez." }).finally(() => { renderScenes(); stop(); draw(startOf(i) + 1) });
+  }
+});
+function shade(h){ const n = parseInt(h.slice(1), 16); const v = [n >> 16, n >> 8 & 255, n & 255].map(x => Math.max(0, Math.min(255, Math.round(x * .55 + 40)))); return "#" + v.map(x => x.toString(16).padStart(2, "0")).join("") }
+$("add").onclick = () => { const sc = {id: rid(), texte: "Nouvelle scène", duree: 3, couleurs: PAL[S.scenes.length % PAL.length], fond: "bulles", filtre: "aucun", son: "whoosh", emoji: "✨", trans: "glisse", anim: "pop"}; const end = S.scenes.at(-1)?.kind === "outro" ? S.scenes.length - 1 : S.scenes.length; S.scenes.splice(end, 0, sc); renderScenes(); save() };
+function putMedia(id, f){
+  const url = URL.createObjectURL(f), sc = S.scenes.find(s => s.id === id); if (sc) delete sc.clip;
+  const idx = () => S.scenes.findIndex(s => s.id === id);
+  if (f.type.startsWith("video")){
+    const v = document.createElement("video"); v.src = url; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+    v.onloadeddata = () => { media[id] = {el: v, kind: "video"}; renderScenes(); renderMeta(); draw(startOf(idx()) + 1) };
+  } else { const im = new Image(); im.onload = () => { media[id] = {el: im, kind: "img"}; renderScenes(); renderMeta(); draw(startOf(idx()) + 1) }; im.src = url }
+}
+$("med").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f || !pickFor) return; putMedia(pickFor, f) };
+$("musSel").onchange = () => { if ($("musSel").value === "fichier") $("mus").click(); if (playing) startMusic() };
+$("mus").onchange = e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f){ if (!musEl) $("musSel").value = "pop"; return }
+  if (!musEl){ musEl = new Audio(); musEl.loop = true; musEl.playsInline = true; musEl.src = URL.createObjectURL(f); try { musSrc = attach(musEl); musSrc.disconnect(); musSrc.connect(musGain) } catch(err){} }
+  else musEl.src = URL.createObjectURL(f);
+  $("musName").textContent = "Musique : " + f.name + " (utilisez uniquement une musique dont vous avez les droits)";
+};
+$("voiceBtn").onclick = () => $("voiceIn").click();
+$("voiceIn").onchange = e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (!voiceEl){ voiceEl = new Audio(); voiceEl.playsInline = true; voiceEl.src = URL.createObjectURL(f); try { voiceSrc = attach(voiceEl) } catch(err){} }
+  else voiceEl.src = URL.createObjectURL(f);
+  voiceEl.onloadedmetadata = () => {
+    const d = voiceEl.duration;
+    $("voiceName").textContent = "Votre voix : " + f.name + (isFinite(d) ? " (" + Math.round(d) + " s)" : "") + ". Elle sera dans la vidéo exportée, la musique baisse automatiquement.";
+    if (isFinite(d) && d > total() + .5){ const k = d / total(); S.scenes.forEach(s => s.duree = Math.round(s.duree * k * 10) / 10); renderScenes(); save(); $("voiceName").textContent += " Durées des scènes ajustées à votre voix." }
+  };
+  $("voiceBtn").textContent = "Changer ma voix";
+};
+
+function renderMeta(){
+  $("desc").textContent = S.description || "";
+  $("tags").innerHTML = (S.hashtags || []).map(h => `<span class="tag">${esc(h)}</span>`).join("");
+  $("musique").textContent = S.musique ? "Ambiance musicale conseillée : " + S.musique : "";
+  $("voText").textContent = S.voixoff ? "Texte à lire : « " + S.voixoff + " »" : "";
+  const cr = [...new Set((S.scenes || []).filter(s => s.clip && s.clip.auteur).map(s => s.clip.auteur + " (" + s.clip.source + ")"))];
+  $("credits").textContent = cr.length ? "Clips filmés par : " + cr.join(", ") + ". Mention facultative, mais appréciée." : "";
+}
+$("cpy").onclick = async () => { try { await navigator.clipboard.writeText(S.description + "\n\n" + (S.hashtags || []).join(" ")); $("cpy").textContent = "Copié" } catch(e){ $("cpy").textContent = "Copie impossible" } setTimeout(() => $("cpy").textContent = "Copier description et hashtags", 1800) };
+
+function save(){ try { localStorage.setItem("klipia.projet", JSON.stringify(S)) } catch(e){} }
+function load(){ try { const v = JSON.parse(localStorage.getItem("klipia.projet")); if (v && Array.isArray(v.scenes) && v.scenes.length) return v } catch(e){} return null }
+function guessMusic(txt){ const t = String(txt).toLowerCase(); return /lo-?fi|calme|doux|chill|zen/.test(t) ? "lofi" : /électro|electro|techno|house/.test(t) ? "electro" : /inspir|épique|emotion|émouv|cinéma/.test(t) ? "inspi" : /suspense|myst|tension|sombre/.test(t) ? "suspense" : "pop" }
+
+function setProject(p){
+  S = p; S.scenes = (S.scenes || []).filter(s => !s.kind).map((s, i) => ({id: s.id || rid(), texte: String(s.texte || ""), duree: Math.max(1, Math.min(10, +s.duree || 3)),
+    couleurs: Array.isArray(s.couleurs) && s.couleurs.length === 2 && s.couleurs.every(isHex) ? s.couleurs : PAL[i % PAL.length],
+    fond: FONDS.some(f => f[0] === s.fond) ? s.fond : FONDS[i % 5][0],
+    filtre: FILTRES.some(f => f[0] === s.filtre) ? s.filtre : "aucun",
+    son: SONS.some(f => f[0] === s.son) ? s.son : (i === 0 ? "pop" : "whoosh"),
+    emoji: typeof s.emoji === "string" && s.emoji.trim() ? [...s.emoji.trim()].slice(0, 4).join("") : emoFor(s.texte, i),
+    trans: TRANS.some(f => f[0] === s.trans) ? s.trans : TRANS[i % 4][0],
+    anim: ANIMS.includes(s.anim) ? s.anim : ANIMS[i % 3],
+    visuel: typeof s.visuel === "string" ? s.visuel.slice(0, 80) : "",
+    clip: s.clip && /^https:\/\//.test(s.clip.url || "") ? s.clip : null,
+    svg: typeof s.svg === "string" ? cleanSvg(s.svg) : ""}));
+  S.scenes.forEach(loadIllu);
+  if (!S.scenes.length) S = localScript($("sujet").value, 30);
+  if (!["classique","karaoke","neon","encadre","majuscules"].includes(S.style)) S.style = $("stSel").value || "karaoke";
+  $("stSel").value = S.style;
+  applyBrand();
+  sel = -1; renderScenes(); renderMeta(); save(); draw(.9);
+  $("viral").hidden = true;
+  S.scenes.filter(s => s.clip && !media[s.id]).forEach(s => loadClip(s).then(() => { renderScenes(); if (!playing) draw(cur) }).catch(() => {}));
+}
+
+// ===== Modèles par métier =====
+$("tpl").innerHTML = TEMPLATES.map((t, i) => `<button data-i="${i}">${esc(t[0])}</button>`).join("");
+$("tpl").onclick = e => { const b = e.target.closest("button"); if (!b) return; const t = TEMPLATES[+b.dataset.i]; $("sujet").value = t[1]; $("ton").value = t[2]; $("gen").click() };
+
+// ===== IA : génération =====
+const aiErr = e => e && e.code === "rate_limited" ? "L'IA est très sollicitée, réessayez dans un instant." : e && e.code === "not_configured" ? "L'IA est en cours d'activation sur Klip-IA." : e && e.code === "network" ? "Pas de connexion internet." : "L'IA n'a pas pu répondre.";
+$("gen").onclick = async () => {
+  const sujet = $("sujet").value.trim() || "Ma vidéo", sec = +$("duree").value;
+  stop();
+  $("gen").disabled = true; illuJob++; $("addPh").hidden = true; $("genStat").textContent = "L'IA écrit votre vidéo…";
+  try {
+    const p = await sample.json(
+`Tu es un scénariste expert de vidéos courtes virales (TikTok, Reels, Shorts).
+Sujet : ${sujet}
+Ton : ${$("ton").value}. Durée totale : ${sec} secondes. Langue de tous les textes : ${$("langue").value}.
+Écris la vidéo scène par scène. Première scène = accroche forte en moins de 2 s. Dernière = appel à l'action.
+Chaque texte de scène fait au maximum 10 mots (ce sont les sous-titres affichés). La somme des durées = ${sec}.
+Pour chaque scène choisis un fond parmi : bulles, vagues, confettis, etoiles, cercles, uni ; un filtre parmi : aucun, nb, vintage, chaud, froid, cine ; un effet sonore de transition parmi : aucun, whoosh, pop, ding, clic, boum ; une transition d'entrée parmi : fondu, glisse, zoom, flash ; une animation du texte parmi : pop, rebond, monte ; un emoji unique très parlant ; et "visuel" : 2 à 4 mots-clés EN ANGLAIS décrivant un plan vidéo réel filmé facile à trouver dans une banque de vidéos gratuites (ex. "baker bread oven", "woman hairdresser salon", "city street night").
+Réponds uniquement avec ce JSON :
+{"titre":"titre court","scenes":[{"texte":"...","duree":3,"couleurs":["#rrggbb","#rrggbb"],"fond":"bulles","filtre":"aucun","son":"whoosh","trans":"glisse","anim":"pop","emoji":"🥐","visuel":"baker bread oven"}],"voixoff":"texte complet lu en voix off, naturel, environ ${Math.round(sec * 2.3)} mots","description":"description de publication de 1 à 2 phrases","hashtags":["#..."],"musique":"style de musique conseillé"}
+Couleurs vives et assorties au sujet. 6 à 10 hashtags précis (évite #fyp ou #viral).`);
+    if (!p || !Array.isArray(p.scenes)) throw {message: "réponse incomplète"};
+    setProject({titre: String(p.titre || sujet), scenes: p.scenes, voixoff: String(p.voixoff || ""), description: String(p.description || ""), hashtags: (p.hashtags || []).map(String).slice(0, 12), musique: String(p.musique || "")});
+    if ($("musSel").value !== "fichier" && $("musSel").value !== "aucune") $("musSel").value = guessMusic(S.musique);
+    $("genStat").textContent = "Vidéo prête. Appuyez sur Lecture.";
+    habiller(sujet);
+  } catch(e){
+    $("genStat").textContent = aiErr(e) + " Scénario modèle utilisé.";
+    setProject(localScript(sujet, sec));
+  }
+  $("gen").disabled = false;
+};
+
+// Habillage : vrais clips d'abord, dessin IA si aucun clip
+async function habiller(sujet){
+  const job = ++illuJob, list = S.scenes.filter(x => !x.kind && !media[x.id]).slice(0, 10);
+  let n = 0, clips = 0, clipsKO = false;
+  const maj = () => { if (job === illuJob) $("genStat").textContent = n < list.length ? `Vidéo prête. Ajout des images : ${n}/${list.length}…` : clips ? `Vidéo prête avec ${clips} vrai(s) clip(s) filmé(s). Appuyez sur Lecture.` : "Vidéo prête avec les images de l'IA. Appuyez sur Lecture." };
+  maj();
+  const one = async sc => {
+    if ($("clipsOn").checked && !clipsKO){
+      try { await clipPour(sc, sc.visuel || sc.texte); clips++; return } catch(e){ if (e && e.code === "not_configured") clipsKO = true }
+    }
+    await dessinerUne(sc, sc.visuel || sc.texte, sujet, job);
+  };
+  const todo = list.map(sc => () => one(sc).catch(() => {}).finally(() => { n++; maj(); if (job === illuJob){ renderScenes(); if (!playing) draw(cur) } }));
+  const run = async () => { while (todo.length && job === illuJob){ await todo.shift()() } };
+  await Promise.all([run(), run(), run()]);
+  if (job === illuJob) $("addPh").hidden = false;
+}
+
+// ===== Images dessinées par l'IA =====
+let illuJob = 0;
+async function dessinerUne(sc, idee, sujet, job){
+  const r = await sample.json(`Tu es illustrateur. Dessine une illustration vectorielle moderne, style "flat design" coloré avec dégradés doux, pour une vidéo sur : ${sujet}.
+Sujet de l'illustration : ${idee}.
+Contraintes : un seul élément principal bien reconnaissable, centré, grand, avec quelques petits détails décoratifs autour. Fond transparent. viewBox="0 0 400 400". Pas de texte, pas d'image externe, pas de script. Moins de 3500 caractères.
+Réponds uniquement avec ce JSON : {"svg":"<svg ...>...</svg>"}`);
+  if (job !== illuJob) return;
+  const svg = cleanSvg(r && r.svg);
+  if (svg){ sc.svg = svg; loadIllu(sc); save() } else throw {code: "svg"};
+}
+// ===== Mes photos en un geste =====
+$("addPh").onclick = () => $("medMulti").click();
+$("medMulti").onchange = e => {
+  const files = [...e.target.files]; e.target.value = ""; if (!files.length) return;
+  let free = S.scenes.filter(x => !x.kind && !media[x.id]); if (free.length < files.length) free = S.scenes.filter(x => !x.kind);
+  files.slice(0, free.length).forEach((f, k) => putMedia(free[k].id, f));
+  $("genStat").textContent = Math.min(files.length, free.length) + " photo(s) placée(s) dans vos scènes, avec zoom animé.";
+};
+
+// ===== Traduction =====
+$("trad").onclick = async () => {
+  const lang = $("lcible").value; stop();
+  $("trad").disabled = true; $("genStat").textContent = "Traduction en " + lang + "…";
+  try {
+    const reg = S.scenes.filter(s => !s.kind);
+    const src = {titre: S.titre, scenes: reg.map(s => s.texte), voixoff: S.voixoff, description: S.description, hashtags: S.hashtags};
+    const p = await sample.json(`Traduis ce contenu de vidéo courte en ${lang}, de façon naturelle et adaptée aux réseaux sociaux de ce pays. Garde exactement ${reg.length} textes de scènes, chacun court (10 mots max). Adapte les hashtags à la langue cible.
+Contenu : ${JSON.stringify(src)}
+Réponds uniquement en JSON : {"titre":"","scenes":["..."],"voixoff":"","description":"","hashtags":["#..."]}`);
+    if (!p || !Array.isArray(p.scenes)) throw {};
+    reg.forEach((s, i) => { if (p.scenes[i] != null) s.texte = String(p.scenes[i]) });
+    S.titre = String(p.titre || S.titre); S.voixoff = String(p.voixoff || S.voixoff); S.description = String(p.description || S.description);
+    if (Array.isArray(p.hashtags)) S.hashtags = p.hashtags.map(String).slice(0, 12);
+    $("langue").value = lang; renderScenes(); renderMeta(); save(); draw(.9);
+    $("genStat").textContent = "Vidéo traduite en " + lang + ". Exportez-la, puis traduisez dans une autre langue.";
+  } catch(e){ $("genStat").textContent = aiErr(e) }
+  $("trad").disabled = false;
+};
+
+// ===== Note virale =====
+function localScore(){
+  let sc = 50; const f = [], a = [];
+  const first = (S.scenes.find(x => !x.kind)?.texte || "").split(/\s+/).length;
+  if (first <= 7){ sc += 12; f.push("Accroche courte et lisible") } else a.push("Raccourcissez la première scène à 7 mots maximum");
+  if (total() <= 35){ sc += 10; f.push("Durée idéale pour être vue jusqu'au bout") } else a.push("Visez 15 à 35 secondes");
+  if ((S.hashtags || []).length >= 4){ sc += 8; f.push("Hashtags présents") } else a.push("Ajoutez 5 à 8 hashtags précis");
+  if (/abonne|commente|enregistre|partage|follow|comment/i.test(S.scenes.filter(x => !x.kind).at(-1)?.texte || "")){ sc += 10; f.push("Appel à l'action à la fin") } else a.push("Terminez par un appel à l'action");
+  if (Object.keys(media).length){ sc += 6; f.push("De vraies images") } else a.push("Ajoutez au moins un vrai clip ou une photo");
+  return {score: Math.min(95, sc), forts: f, ameliorer: a};
+}
+$("vir").onclick = async () => {
+  const box = $("viral"); box.hidden = false; box.innerHTML = '<p style="margin:0">Analyse en cours…</p>';
+  let r = null;
+  try {
+    r = await sample.json(`Tu es expert TikTok, Reels et Shorts. Note le potentiel viral de cette vidéo de 0 à 100, de façon honnête et exigeante.
+Durée totale : ${Math.round(total())} s. Scènes (texte affiché, durée) : ${JSON.stringify(S.scenes.filter(s => !s.kind).map(s => [s.texte, s.duree]))}
+Description : ${S.description}. Hashtags : ${(S.hashtags || []).join(" ")}. Scènes avec vraie vidéo ou photo : ${Object.keys(media).length}. Voix off enregistrée : ${voiceEl ? "oui" : "non"}.
+Réponds uniquement en JSON : {"score":72,"forts":["3 points forts courts"],"ameliorer":["3 conseils concrets et courts"]}`);
+  } catch(e){}
+  if (!r || typeof r.score !== "number") r = localScore();
+  const li = a => (Array.isArray(a) ? a : []).slice(0, 4).map(x => `<li>${esc(x)}</li>`).join("");
+  box.innerHTML = `<div style="display:flex;align-items:baseline;gap:8px"><span class="score">${esc(Math.round(Math.max(0, Math.min(100, r.score))))}</span><b>/ 100 de potentiel viral</b></div>
+  <p style="margin:10px 0 0;font-weight:700">Points forts</p><ul>${li(r.forts)}</ul>
+  <p style="margin:10px 0 0;font-weight:700">À améliorer</p><ul>${li(r.ameliorer)}</ul>`;
+};
+
+// ===== Export =====
+let askChoice = function(go, titre){
+  $("choixT").textContent = titre || "Avant d'enregistrer votre vidéo"; $("choixTxt").textContent = "Klip-IA est gratuit pour tous. Choisissez :";
+  const m = $("choix"); $("choixA").hidden = false; $("choixB").hidden = true; m.hidden = false;
+  $("optDon").href = DON_URL;
+  $("optVal").focus();
+  const close = () => { m.hidden = true };
+  $("optVal").onclick = () => { close(); go() };
+  $("optDon").onclick = () => { $("choixA").hidden = true; $("choixB").hidden = false; $("choixTxt").textContent = "La page de don s'est ouverte."; setTimeout(() => $("optGo").focus(), 50) };
+  $("optGo").onclick = () => { close(); go() };
+  $("optNo").onclick = close;
+  m.onclick = e => { if (e.target === m) close() };
+};
+addEventListener("keydown", e => { if (e.key === "Escape") $("choix").hidden = true });
+$("exp").onclick = () => { stop(); askChoice(doExport) };
+async function doExport(){
+  if (!cv.captureStream || !window.MediaRecorder){ $("expStat").textContent = "Votre navigateur ne peut pas enregistrer de vidéo. Mettez à jour iOS ou utilisez Safari ou Chrome récent."; return }
+  const att = S.scenes.filter(s => s.clip && !media[s.id]);
+  if (att.length){ $("expStat").textContent = "Chargement des clips…"; await Promise.all(att.map(s => loadClip(s).catch(() => {}))) }
+  stop(); $("exp").disabled = true; $("expStat").textContent = "Enregistrement en cours… (" + Math.round(total()) + " s, ne quittez pas la page)";
+  ensureAC(); if (ac) await ac.resume();
+  let stream;
+  try { stream = cv.captureStream(30) } catch(e){ $("expStat").textContent = "Enregistrement impossible : une image bloque l'export. Retirez-la et réessayez."; $("exp").disabled = false; return }
+  if (mdst) mdst.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+  const types = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || "";
+  let rec;
+  try { rec = new MediaRecorder(stream, mime ? {mimeType: mime, videoBitsPerSecond: 5e6} : {}) } catch(e){ $("expStat").textContent = "Enregistrement impossible sur ce navigateur."; $("exp").disabled = false; return }
+  const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    const type = rec.mimeType || mime || "video/webm", ext = type.includes("mp4") ? "mp4" : "webm";
+    const blob = new Blob(chunks, {type}), url = URL.createObjectURL(blob), name = "klip-ia-" + Date.now() + "." + ext;
+    const out = $("out"); out.hidden = false;
+    out.innerHTML = `<video controls playsinline src="${url}"></video><p style="margin:8px 0 0"><button class="b1" id="dl" style="width:100%">Enregistrer la vidéo (${ext.toUpperCase()})</button></p><p class="note" style="margin:8px 0 0">Sur iPhone : touchez le bouton, puis « Enregistrer dans Fichiers » ou partagez vers Photos.</p>`;
+    $("dl").onclick = async () => {
+      try {
+        const file = new File([blob], name, {type});
+        if (navigator.canShare && navigator.canShare({files: [file]})){ await navigator.share({files: [file], title: "Ma vidéo Klip-IA"}); $("expStat").textContent = "Vidéo prête à partager."; return }
+      } catch(e){ if (e && e.name === "AbortError") return }
+      const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      $("expStat").textContent = "Vidéo enregistrée dans vos téléchargements.";
+    };
+    $("expStat").textContent = "Vidéo prête !"; $("exp").disabled = false;
+  };
+  rec.start(250); onEnd = () => setTimeout(() => rec.stop(), 300); play(0);
+}
+
+// ===== Voix (écoute) =====
+if (!tts){ $("voix").hidden = true; $("tvx").hidden = true }
+$("voix").onclick = () => { if (tts) tts.speak((S.voixoff || S.scenes.map(s => s.texte).join(". ")).slice(0, 2000)) };
+
+// ===== Outils IA =====
+const TOOLS = [
+  {n: "Calendrier 30 jours", l: "Votre activité", ph: "Ex. salon de coiffure à Marseille", cal: 1},
+  {n: "Idées de vidéos", l: "Votre domaine ou métier", ph: "Ex. boulangerie artisanale à Lyon", p: t => `Donne 10 idées de vidéos courtes originales et virales pour : ${t}. Pour chacune : un titre accrocheur et une phrase qui explique le concept. Numérote-les. Réponds en français, sans markdown.`},
+  {n: "Légende et hashtags", l: "Décrivez votre publication", ph: "Ex. ma nouvelle collection de bijoux faits main", p: t => `Écris 3 légendes différentes pour une publication Instagram/TikTok sur : ${t}. Puis 10 hashtags précis (mélange populaires et de niche, sans #fyp ni #viral). Français, sans markdown.`},
+  {n: "Traduire", l: "Texte à traduire (anglais, espagnol, arabe)", ph: "Collez vos sous-titres ou votre texte", p: t => `Traduis ce texte en anglais, en espagnol et en arabe, avec un titre pour chaque langue, en gardant le ton naturel des réseaux sociaux. Sans markdown.\n\n${t}`},
+  {n: "Améliorer un texte", l: "Votre texte", ph: "Collez un texte à rendre plus clair et percutant", p: t => `Réécris ce texte pour qu'il soit plus clair, percutant et sans faute, en gardant le sens. Puis liste en 3 points ce que tu as amélioré. Français, sans markdown.\n\n${t}`},
+  {n: "Plan de projet", l: "Votre projet", ph: "Ex. lancer une chaîne YouTube de cuisine", p: t => `Fais un plan d'action simple et concret en 7 étapes pour ce projet : ${t}. Pour chaque étape : quoi faire, et un outil gratuit utile. Français, sans markdown.`},
+  {n: "Nom et slogan", l: "Décrivez votre activité", ph: "Ex. service de garde d'animaux à domicile", p: t => `Propose 8 noms de marque courts et mémorables, chacun avec un slogan, pour : ${t}. Français, sans markdown.`}
+];
+let tool = 0;
+function renderTools(){
+  $("tools").innerHTML = TOOLS.map((t, i) => `<button aria-pressed="${i === tool}" data-i="${i}">${esc(t.n)}</button>`).join("");
+  $("tlab").textContent = TOOLS[tool].l; $("tin").placeholder = TOOLS[tool].ph;
+}
+$("tools").onclick = e => { const b = e.target.closest("button"); if (!b) return; tool = +b.dataset.i; renderTools() };
+let tAbort = null, calItems = [];
+$("tgo").onclick = async () => {
+  const t = $("tin").value.trim(); if (!t){ $("tin").focus(); return }
+  tAbort?.abort(); tAbort = new AbortController(); $("tgo").disabled = true; $("tout").textContent = "Réflexion…";
+  try {
+    if (TOOLS[tool].cal){
+      const p = await sample.json(`Crée un calendrier de publication de 30 jours de vidéos courtes (TikTok, Reels, Shorts) pour : ${t}. Varie les formats (tuto, coulisses, avant/après, question, témoignage, tendance, humour). Titres courts. Français.
+Réponds uniquement en JSON : {"jours":[{"jour":1,"titre":"idée de vidéo en une phrase","format":"type de format"}]} avec exactement 30 jours.`, {signal: tAbort.signal});
+      calItems = (p?.jours || []).slice(0, 31);
+      $("tout").innerHTML = `<div class="cal">${calItems.map((d, i) => `<div><b>J${esc(d.jour)}</b><span>${esc(d.titre)}<small>${esc(d.format)}</small></span><button data-i="${i}">Créer</button></div>`).join("")}</div>`;
+    } else {
+      const r = await sample(TOOLS[tool].p(t), {signal: tAbort.signal});
+      $("tout").textContent = r.text;
+    }
+  } catch(e){ if (e?.name !== "AbortError") $("tout").textContent = aiErr(e) + " Réessayez." }
+  $("tgo").disabled = false;
+};
+$("tout").onclick = e => { const b = e.target.closest("button[data-i]"); if (!b) return; const d = calItems[+b.dataset.i]; $("sujet").value = d.titre; location.hash = "studio"; $("gen").click() };
+$("tcp").onclick = async () => { try { await navigator.clipboard.writeText($("tout").innerText); $("tcp").textContent = "Copié" } catch(e){} setTimeout(() => $("tcp").textContent = "Copier", 1500) };
+$("tvx").onclick = () => { if (tts) tts.speak($("tout").innerText.slice(0, 2000)) };
+
+// ===== Tendances =====
+const SEED = [
+  {titre: "Avant / après en 10 secondes", plateforme: "TikTok", idee: "Montrez une transformation (pièce, plat, look) avec une coupe nette sur le rythme."},
+  {titre: "Une journée dans mon métier", plateforme: "Reels", idee: "Format « day in my life » : 6 scènes courtes, sous-titres mot à mot."},
+  {titre: "3 erreurs que tout le monde fait", plateforme: "Shorts", idee: "Liste numérotée, accroche négative, solution à la fin."}
+];
+let trendItems = SEED;
+function renderTrends(d){
+  trendItems = Array.isArray(d?.items) && d.items.length ? d.items : SEED;
+  $("tl").innerHTML = trendItems.slice(0, 12).map((t, i) => `<div class="tr"><small>${esc(t.plateforme || "Réseaux sociaux")}</small><b>${esc(t.titre)}</b><span>${esc(t.idee)}</span><button class="mini" data-i="${i}">Créer cette vidéo</button></div>`).join("");
+  $("maj").textContent = d?.majLe ? "Tendances trouvées sur le web le " + new Date(d.majLe).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"}) : "Exemples de tendances. Touchez « Actualiser » pour les dernières.";
+}
+$("tl").onclick = e => { const b = e.target.closest("button"); if (!b) return; const t = trendItems[+b.dataset.i]; $("sujet").value = t.titre + " : " + t.idee; location.hash = "studio"; $("gen").click() };
+$("refresh").onclick = async () => {
+  $("refresh").disabled = true; $("maj").textContent = "Recherche des tendances sur le web…";
+  try {
+    const p = await sample.json(`Cherche sur le web les tendances actuelles (cette semaine) des vidéos courtes sur TikTok, Instagram Reels et YouTube Shorts en France : formats, sons, défis, sujets. Donne 9 tendances, avec tes propres mots. Réponds uniquement en JSON : {"items":[{"titre":"nom court de la tendance","plateforme":"TikTok|Reels|Shorts","idee":"comment l'utiliser pour sa propre vidéo, en une phrase"}]}`, {webSearch: true});
+    const d = {majLe: new Date().toISOString(), items: (p.items || []).map(x => ({titre: String(x.titre || ""), plateforme: String(x.plateforme || ""), idee: String(x.idee || "")})).filter(x => x.titre)};
+    renderTrends(d);
+    try { localStorage.setItem("klipia.tendances", JSON.stringify(d)) } catch(e){}
+  } catch(e){ $("maj").textContent = aiErr(e) }
+  $("refresh").disabled = false;
+};
+
+// ===== Bibliothèque gratuite =====
+const CATS = [["video","Vidéos et clips"],["musique","Musiques"],["son","Effets sonores"],["photo","Photos et images"]];
+const LIB = [
+  {cat:"video", nom:"Pixabay Vidéos", desc:"Des milliers de clips HD et 4K : nature, villes, personnes, métiers.", licence:"Gratuit, usage commercial, sans attribution", url:"https://pixabay.com/videos/"},
+  {cat:"video", nom:"Pexels Vidéos", desc:"Clips de qualité pro, très bons en format vertical.", licence:"Gratuit, sans attribution", url:"https://www.pexels.com/videos/"},
+  {cat:"video", nom:"Mixkit Vidéos", desc:"Clips stylés pour réseaux sociaux, classés par thème.", licence:"Gratuit (licence Mixkit)", url:"https://mixkit.co/free-stock-video/"},
+  {cat:"video", nom:"Coverr", desc:"Plans courts parfaits pour les fonds de vidéos.", licence:"Gratuit", url:"https://coverr.co/"},
+  {cat:"musique", nom:"Pixabay Musique", desc:"Musiques par ambiance : pop, lo-fi, cinématique, électro.", licence:"Gratuit, usage commercial", url:"https://pixabay.com/music/"},
+  {cat:"musique", nom:"Mixkit Musique", desc:"Morceaux prêts pour TikTok, Reels et YouTube.", licence:"Gratuit (licence Mixkit)", url:"https://mixkit.co/free-stock-music/"},
+  {cat:"musique", nom:"Free Music Archive", desc:"Grande bibliothèque d'artistes indépendants.", licence:"Licences variées : vérifiez chaque morceau", url:"https://freemusicarchive.org/"},
+  {cat:"son", nom:"Pixabay Effets sonores", desc:"Whoosh, transitions, applaudissements, notifications…", licence:"Gratuit, usage commercial", url:"https://pixabay.com/sound-effects/"},
+  {cat:"son", nom:"Mixkit Effets sonores", desc:"Effets courts classés par catégorie.", licence:"Gratuit (licence Mixkit)", url:"https://mixkit.co/free-sound-effects/"},
+  {cat:"son", nom:"Freesound", desc:"La plus grande base d'effets sonores collaborative.", licence:"Licences variées : vérifiez chaque son", url:"https://freesound.org/"},
+  {cat:"photo", nom:"Unsplash", desc:"Photos haute définition très esthétiques.", licence:"Gratuit (licence Unsplash)", url:"https://unsplash.com/"},
+  {cat:"photo", nom:"Pexels Photos", desc:"Photos variées, idéales pour les métiers et produits.", licence:"Gratuit, sans attribution", url:"https://www.pexels.com/"},
+  {cat:"photo", nom:"Pixabay Images", desc:"Photos, illustrations et images vectorielles.", licence:"Gratuit, usage commercial", url:"https://pixabay.com/images/"},
+  {cat:"photo", nom:"Openverse", desc:"Moteur de recherche d'images libres de droits.", licence:"Licences Creative Commons : vérifiez chaque image", url:"https://openverse.org/"}
+];
+let libCat = "video";
+function renderLib(){
+  $("cats").innerHTML = CATS.map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === libCat}">${l}</button>`).join("");
+  $("lib").innerHTML = LIB.filter(x => x.cat === libCat).map(x => `<div class="li"><b>${esc(x.nom)}</b><span>${esc(x.desc)}</span><small>${esc(x.licence)}</small><a href="${esc(x.url)}" target="_blank" rel="noopener">Ouvrir</a></div>`).join("");
+}
+$("cats").onclick = e => { const b = e.target.closest("button"); if (!b) return; libCat = b.dataset.k; renderLib() };
+renderLib();
+$("libMaj").textContent = "Les musiques, fonds animés et effets sonores de Klip-IA sont aussi gratuits et déjà dans le Studio.";
+const TYPE_L = {musique: "Musique", video: "Vidéo / clip", son: "Effet sonore", photo: "Photo / image"};
+function searchLinks(kw){
+  const q = encodeURIComponent(kw.trim().replace(/\s+/g, " ")), qd = encodeURIComponent(kw.trim().replace(/\s+/g, "-"));
+  return [["Musiques Pixabay", `https://pixabay.com/music/search/${qd}/`], ["Effets sonores Pixabay", `https://pixabay.com/sound-effects/search/${qd}/`], ["Vidéos Pixabay", `https://pixabay.com/videos/search/${qd}/`], ["Vidéos Pexels", `https://www.pexels.com/search/videos/${q}/`], ["Photos Pexels", `https://www.pexels.com/search/${q}/`], ["Photos Unsplash", `https://unsplash.com/s/photos/${qd}`], ["Sons Freesound", `https://freesound.org/search/?q=${q}`]];
+}
+$("libQ").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); $("libGo").click() } });
+$("libGo").onclick = async () => {
+  const need = $("libQ").value.trim(); if (!need){ $("libQ").focus(); return }
+  $("libGo").disabled = true; $("libStat").textContent = "L'IA cherche des médias gratuits pour vous…"; $("libRes").innerHTML = ""; $("libLinks").innerHTML = "";
+  try {
+    const p = await sample.json(`Un utilisateur de Klip-IA (création de vidéos courtes) cherche des médias GRATUITS et libres d'utilisation : « ${need} ».
+Cherche sur le web des fichiers précis et réels (musiques, clips vidéo, effets sonores, photos) sur Pixabay, Pexels, Mixkit, Unsplash, Coverr, Freesound, Openverse. Donne 4 à 8 résultats variés, avec l'adresse exacte de chaque fichier ou de la page de recherche la plus pertinente. N'invente aucune adresse.
+Réponds uniquement en JSON : {"motsCles":"2 à 3 mots-clés en anglais","resultats":[{"type":"musique|video|son|photo","titre":"titre court","plateforme":"nom","url":"https://...","licence":"résumé prudent de la licence","pourquoi":"une phrase en français"}]}`, {webSearch: true});
+    const res = (p.resultats || []).filter(x => /^https:\/\//.test(String(x.url || ""))).slice(0, 8);
+    $("libRes").innerHTML = res.map(x => `<div class="li"><em>${esc(TYPE_L[x.type] || "Média")}</em><b>${esc(x.titre)}</b><span>${esc(x.pourquoi)}</span><small>${esc(x.plateforme)} · ${esc(x.licence)}</small><a href="${esc(x.url)}" target="_blank" rel="noopener">Ouvrir</a></div>`).join("");
+    const kw = String(p.motsCles || need);
+    $("libLinks").innerHTML = '<p class="note" style="margin:0 0 4px">Voir plus de résultats pour « ' + esc(kw) + ' » :</p>' + searchLinks(kw).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("");
+    $("libStat").textContent = res.length ? "Voici ce que l'IA a trouvé. Téléchargez le fichier, puis ajoutez-le dans le Studio. Vérifiez toujours la licence." : "Pas de fichier précis trouvé : essayez les liens ci-dessous.";
+  } catch(e){
+    $("libStat").textContent = aiErr(e) + " Voici des liens de recherche :";
+    $("libLinks").innerHTML = searchLinks(need).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("");
+  }
+  $("libGo").disabled = false;
+};
+
+// ===== Dons =====
+$("amt").innerHTML = ["2 €","5 €","10 €","Montant libre"].map(a => `<a href="${esc(DON_URL)}" target="_blank" rel="noopener">${a}</a>`).join("");
+$("donNote").textContent = "Paiement sécurisé par Stripe, montant libre et sans maximum. Merci !";
+
+// ===== Style des sous-titres =====
+$("stSel").onchange = () => { S.style = $("stSel").value; save(); if (!playing) draw(Math.max(cur, .9)) };
+
+// ===== Ma marque =====
+function getBrand(){ try { return JSON.parse(localStorage.getItem("klipia.marque")) || {} } catch(e){ return {} } }
+function putBrand(b){ try { localStorage.setItem("klipia.marque", JSON.stringify(b)) } catch(e){} }
+function applyBrand(){
+  const b = getBrand(); S.scenes = S.scenes.filter(x => !x.kind);
+  if (b.on && b.nom){
+    const c = S.scenes[0]?.couleurs || PAL[0], c2 = S.scenes.at(-1)?.couleurs || PAL[1];
+    S.scenes.unshift({id: "intro", kind: "intro", nom: b.nom, compte: b.compte, duree: 1.8, couleurs: c, son: "boum"});
+    S.scenes.push({id: "outro", kind: "outro", nom: b.nom, compte: b.compte, duree: 2.4, couleurs: c2, son: "ding"});
+  }
+}
+{
+  const b = getBrand(); $("bNom").value = b.nom || ""; $("bCompte").value = b.compte || ""; $("bOn").checked = !!b.on;
+  const upd = () => { putBrand({nom: $("bNom").value.trim(), compte: $("bCompte").value.trim(), on: $("bOn").checked}); applyBrand(); sel = -1; renderScenes(); save(); if (!playing) draw(.9) };
+  ["bNom","bCompte"].forEach(id => $(id).addEventListener("change", upd)); $("bOn").onchange = () => { if ($("bOn").checked && !$("bNom").value.trim()){ $("bNom").focus(); $("bOn").checked = false; return } upd() };
+}
+
+// ===== Mes projets =====
+function projets(){ try { const v = JSON.parse(localStorage.getItem("klipia.projets")); return Array.isArray(v) ? v : [] } catch(e){ return [] } }
+function putProjets(l){ try { localStorage.setItem("klipia.projets", JSON.stringify(l.slice(0, 30))); return true } catch(e){ return false } }
+function renderProjets(){
+  const l = projets();
+  $("pList").innerHTML = l.length ? l.map((p, i) => `<div class="pj"><span>${esc(p.nom)}<small>${esc(new Date(p.date).toLocaleDateString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}))}</small></span><button class="mini" data-o="${i}">Ouvrir</button><button class="mini" data-x="${i}" aria-label="Supprimer ${esc(p.nom)}">✕</button></div>`).join("") : '<p class="note" style="margin:0">Aucun projet enregistré pour le moment.</p>';
+}
+$("pSave").onclick = () => askChoice(() => {
+  const l = projets(), data = JSON.parse(JSON.stringify(S)); data.scenes = data.scenes.filter(x => !x.kind);
+  if (!S.pid) S.pid = data.pid = rid();
+  const i = l.findIndex(p => p.id === S.pid);
+  const item = {id: S.pid, nom: (S.titre || "Projet sans titre").slice(0, 60), date: Date.now(), data};
+  if (i >= 0) l.splice(i, 1); l.unshift(item);
+  $("genStat").textContent = putProjets(l) ? "Projet enregistré dans Mes projets." : "Enregistrement impossible sur cet appareil.";
+  save(); renderProjets();
+}, "Avant d'enregistrer votre projet");
+$("pNew").onclick = () => { stop(); for (const k in media) delete media[k]; setProject(localScript($("sujet").value.trim() || "Ma nouvelle vidéo", +$("duree").value)); $("genStat").textContent = "Nouveau projet créé." };
+$("pList").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const l = projets();
+  if (b.dataset.o != null){ const p = l[+b.dataset.o]; if (!p) return; stop(); for (const k in media) delete media[k]; setProject(JSON.parse(JSON.stringify(p.data))); S.pid = p.id; save(); $("genStat").textContent = "Projet « " + p.nom + " » ouvert."; location.hash = "studio" }
+  if (b.dataset.x != null){ l.splice(+b.dataset.x, 1); putProjets(l); renderProjets() }
+};
+renderProjets();
+
+// ===== Galerie d'exemples =====
+let scN = 0; const sc = (texte, duree, couleurs, fond, filtre, son) => ({id: rid(), texte, duree, couleurs, fond, filtre: filtre || "aucun", son: son || "whoosh", emoji: emoFor(texte, scN), trans: TRANS[scN % 4][0], anim: ANIMS[scN++ % 3]});
+const EXEMPLES = [
+  {nom: "Présentation de Klip-IA", musique: "electro", p: {titre: "Klip-IA, votre studio vidéo IA", style: "karaoke", marque: {nom: "Klip-IA", compte: "Essayez gratuitement"}, description: "Klip-IA écrit, monte et sous-titre vos vidéos avec l'IA. 100 % gratuit, sans abonnement.", hashtags: ["#creationvideo","#ia","#montagevideo","#tiktokastuce","#entrepreneur","#gratuit"], voixoff: "", scenes: [
+    sc("Créer une vidéo vous prend des heures ?", 2.6, ["#0b1020","#5b5bf6"], "etoiles", "aucun", "pop"),
+    sc("Avec Klip-IA, l'IA l'écrit pour vous", 3, ["#2f6bff","#7c5cff"], "cercles"),
+    sc("Scénario, vrais clips et musique", 2.8, ["#7c5cff","#00c2ff"], "vagues"),
+    sc("Voix, effets, filtres et traductions", 2.8, ["#ff4fd8","#7c5cff"], "confettis"),
+    sc("Choisissez votre métier… c'est prêt", 3, ["#00c2ff","#2f6bff"], "bulles"),
+    sc("100 % gratuit, sans inscription", 3, ["#0b1020","#7c5cff"], "etoiles", "aucun", "ding")]}},
+  {nom: "Coiffeuse : avant / après", musique: "pop", p: {titre: "Transformation au salon", style: "majuscules", description: "Avant / après d'une coupe et couleur au salon.", hashtags: ["#coiffure","#avantapres","#balayage","#salondecoiffure"], scenes: [
+    sc("Elle voulait du changement", 2.5, ["#ff4fd8","#7c5cff"], "bulles", "aucun", "pop"),
+    sc("Avant : longueurs abîmées", 2.5, ["#111827","#5b5bf6"], "uni", "nb"),
+    sc("Balayage et coupe dégradée", 2.8, ["#ffb02e","#ff4fd8"], "confettis", "chaud"),
+    sc("Après : lumineuse !", 2.5, ["#ff4fd8","#ffb02e"], "etoiles", "aucun", "ding"),
+    sc("Prenez rendez-vous en lien bio", 2.7, ["#7c5cff","#00c2ff"], "vagues")]}},
+  {nom: "Restaurant : plat signature", musique: "lofi", p: {titre: "Notre plat signature", style: "encadre", description: "De la cuisine à l'assiette : notre plat signature.", hashtags: ["#restaurant","#faitmaison","#foodtok","#platdujour"], scenes: [
+    sc("Le plat que tout le monde commande", 2.8, ["#ffb02e","#ff4fd8"], "bulles", "chaud", "pop"),
+    sc("Produits frais du marché", 2.6, ["#0ea5a4","#2f6bff"], "vagues", "chaud"),
+    sc("Cuit à la minute", 2.4, ["#111827","#ffb02e"], "etoiles", "cine"),
+    sc("Servi avec amour", 2.4, ["#ff4fd8","#ffb02e"], "confettis", "chaud", "ding"),
+    sc("Réservez votre table ce soir", 2.8, ["#2f6bff","#7c5cff"], "cercles")]}},
+  {nom: "Coach sportif : 3 exercices", musique: "electro", p: {titre: "10 minutes chez soi", style: "neon", description: "3 exercices à faire chez soi, sans matériel.", hashtags: ["#sportmaison","#fitness","#coachsportif","#motivation"], scenes: [
+    sc("10 minutes, zéro matériel", 2.4, ["#0b1020","#2f6bff"], "cercles", "aucun", "boum"),
+    sc("1. Squats : 30 secondes", 2.4, ["#111827","#7c5cff"], "etoiles"),
+    sc("2. Pompes : 20 secondes", 2.4, ["#0b1020","#00c2ff"], "vagues"),
+    sc("3. Gainage : 40 secondes", 2.4, ["#111827","#ff4fd8"], "cercles"),
+    sc("Enregistre et teste demain !", 2.6, ["#2f6bff","#7c5cff"], "confettis", "aucun", "ding")]}}
+];
+function demoProj(e){ const p = JSON.parse(JSON.stringify(e.p)); if (p.marque){ p.scenes.unshift({id: "intro", kind: "intro", nom: p.marque.nom, compte: p.marque.compte, duree: 1.8, couleurs: ["#0b1020","#5b5bf6"], son: "boum"}); p.scenes.push({id: "outro", kind: "outro", nom: p.marque.nom, compte: p.marque.compte, duree: 2.6, couleurs: ["#2f6bff","#7c5cff"], son: "ding"}) } return p }
+const exProj = EXEMPLES.map(demoProj);
+$("exs").innerHTML = EXEMPLES.map((e, i) => `<div class="ex"><canvas width="360" height="640" data-i="${i}" aria-label="Aperçu animé : ${esc(e.nom)}"></canvas><b>${esc(e.nom)}</b><button class="b3" data-u="${i}">Utiliser ce modèle</button></div>`).join("");
+function drawOn(c2, proj, t){
+  const sv = [cv, cx, S]; cv = c2; cx = c2.getContext("2d"); S = proj;
+  try { const T = total(); t = t % T; const {i, lt, d} = at(t); cx.clearRect(0, 0, cv.width, cv.height); paintAll(i, lt, d) } finally { [cv, cx, S] = sv }
+}
+{
+  const cans = [...document.querySelectorAll("#exs canvas")], vis = new Set(), t0e = performance.now();
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  cans.forEach((c, i) => drawOn(c, exProj[i], 1.2));
+  if (!still && "IntersectionObserver" in window){
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)));
+    cans.forEach(c => io.observe(c));
+    const loop = () => { const t = (performance.now() - t0e) / 1000; vis.forEach(c => { const i = +c.dataset.i; drawOn(c, exProj[i], t + i * 1.3) }); requestAnimationFrame(loop) };
+    requestAnimationFrame(loop);
+  }
+}
+$("exs").onclick = e => {
+  const b = e.target.closest("button[data-u]"); if (!b) return; const ex = EXEMPLES[+b.dataset.u], p = JSON.parse(JSON.stringify(ex.p));
+  stop(); for (const k in media) delete media[k]; delete p.marque; setProject(p);
+  if (ex.p.marque && !getBrand().nom){ S.scenes = exProj[+b.dataset.u].scenes.map(x => ({...x})); sel = -1; renderScenes(); save(); draw(.9) }
+  $("musSel").value = ex.musique; $("genStat").textContent = "Modèle « " + ex.nom + " » chargé : modifiez les textes ou générez votre version.";
+  location.hash = "studio";
+};
+
+// ===== Acceptation des conditions =====
+const CGU_V = "2026-12-18";
+let cguMem = false;
+function cguOk(){ if (cguMem) return true; try { return localStorage.getItem("klipia.cgu") === CGU_V } catch(e){ return false } }
+let cguNext = null;
+function needCgu(go){ if (cguOk()){ go && go(); return true } cguNext = go || null; $("cguOk").checked = false; $("cguGo").disabled = true; $("cguM").hidden = false; return false }
+$("cguOk").onchange = () => { $("cguGo").disabled = !$("cguOk").checked };
+$("cguGo").onclick = () => { if (!$("cguOk").checked) return; cguMem = true; try { localStorage.setItem("klipia.cgu", CGU_V); localStorage.setItem("klipia.cguDate", new Date().toISOString()) } catch(e){} $("cguM").hidden = true; const f = cguNext; cguNext = null; if (f) f() };
+$("cguM").addEventListener("click", e => { const a = e.target.closest("a[data-l]"); if (!a) return; e.preventDefault(); $("cguM").hidden = true; const d = $(a.dataset.l); d.open = true; d.scrollIntoView(); setTimeout(() => { if (!cguOk()) $("cguM").hidden = false }, 6000) });
+for (const id of ["gen","exp","pSave","trad","tgo","vir","wizBtn","askGo","libGo","refresh"]){
+  const b = $(id); b.addEventListener("click", e => { if (!cguOk()){ e.stopImmediatePropagation(); e.preventDefault(); needCgu(() => b.click()) } }, true);
+}
+for (const id of ["tpl","exs","tl"]) $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!cguOk() && b){ e.stopImmediatePropagation(); needCgu(() => b.click()) } }, true);
+setTimeout(() => { if (!cguOk() && location.hash !== "#merci") needCgu() }, 400);
+
+// ===== Retour après un don =====
+function checkMerci(){ if (location.hash === "#merci"){ $("merciM").hidden = false; setTimeout(() => $("merciGo").focus(), 50) } }
+$("merciGo").onclick = () => { $("merciM").hidden = true; try { history.replaceState(null, "", location.pathname + location.search + "#studio") } catch(e){ location.hash = "studio" } if (!cguOk()) needCgu() };
+addEventListener("hashchange", checkMerci);
+checkMerci();
+
+// ===== Demandez à l'IA =====
+const MEDIA_OK = /^https:\/\/([\w-]+\.)*(pixabay\.com|pexels\.com|unsplash\.com|mixkit\.co|coverr\.co|freesound\.org|openverse\.org)\//;
+$("askX").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("askQ").value = b.textContent; $("askQ").focus() };
+function askLog(cls, html){ const d = document.createElement("div"); d.className = cls; d.innerHTML = html; $("askLog").appendChild(d); d.scrollIntoView({block: "nearest", behavior: "smooth"}) }
+$("askGo").onclick = async () => {
+  const q = $("askQ").value.trim(); if (!q){ $("askQ").focus(); return }
+  stop(); askLog("u", esc(q)); $("askQ").value = ""; $("askGo").disabled = true; $("askStat").textContent = "L'IA s'occupe de votre demande…";
+  const reg = S.scenes.filter(x => !x.kind);
+  const etat = {titre: S.titre, format: $("format").value, musique: $("musSel").value, sousTitres: S.style, scenes: reg.map((x, i) => ({n: i, texte: x.texte, duree: x.duree, couleurs: x.couleurs, fond: x.fond, filtre: x.filtre, son: x.son, trans: x.trans, anim: x.anim, emoji: x.emoji, image: media[x.id] ? (media[x.id].stock ? "clip filmé" : "photo du client") : x.svg ? "dessin" : "aucune"})), description: S.description, hashtags: S.hashtags};
+  try {
+    const p = await sample.json(`Tu es l'assistant de montage du site Klip-IA (vidéos courtes TikTok, Reels, Shorts). Un client te demande : « ${q} ».
+Voici son projet actuel (JSON) : ${JSON.stringify(etat)}
+Exécute sa demande en modifiant le projet. Possibilités :
+- scenes : renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi aucun/nb/vintage/chaud/froid/cine, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi fondu/glisse/zoom/flash, anim parmi pop/rebond/monte, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
+- musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules. format parmi 916, 11, 169. titre, description, hashtags.
+- clips : scènes (index dans la nouvelle liste) où mettre un VRAI clip vidéo filmé, avec 2 à 4 mots-clés en anglais pour le chercher dans une banque de vidéos gratuites.
+- dessiner : scènes où dessiner une illustration, avec une description visuelle courte en anglais.
+- medias : si le client veut des musiques ou sons précis, donne des mots-clés de recherche.
+N'inclus que les champs que tu modifies. N'utilise jamais de musique ou d'image protégée par le droit d'auteur.
+Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en français, chaleureux","scenes":[{"n":0,"texte":"..."}],"musique":"pop","sousTitres":"karaoke","format":"916","titre":"","description":"","hashtags":["#..."],"clips":[{"scene":0,"recherche":"baker bread oven"}],"dessiner":[{"scene":0,"visuel":"..."}],"motsCles":"mots-clés en anglais si recherche de musique ou son"}`);
+    let html = esc(p.reponse || "C'est fait.");
+    if (Array.isArray(p.scenes) && p.scenes.length){
+      const neu = p.scenes.slice(0, 20).map(x => { const o = reg[+x.n]; const b = o && +x.n >= 0 ? {...o} : {id: rid(), texte: "", duree: 3, svg: ""}; for (const k of ["texte","duree","couleurs","fond","filtre","son","trans","anim","emoji"]) if (x[k] != null) b[k] = x[k]; return b });
+      const keep = {}; neu.forEach(x => { if (media[x.id]) keep[x.id] = media[x.id] });
+      for (const k in media) delete media[k]; Object.assign(media, keep);
+      setProject({...S, scenes: neu});
+    }
+    if (p.titre) S.titre = String(p.titre);
+    if (p.description) S.description = String(p.description);
+    if (Array.isArray(p.hashtags) && p.hashtags.length) S.hashtags = p.hashtags.map(String).slice(0, 12);
+    if (["karaoke","classique","neon","encadre","majuscules"].includes(p.sousTitres)){ S.style = p.sousTitres; $("stSel").value = p.sousTitres }
+    if (["pop","lofi","electro","inspi","suspense","aucune"].includes(p.musique)) $("musSel").value = p.musique;
+    if (["916","11","169"].includes(String(p.format))){ $("format").value = String(p.format); setFormat() }
+    renderMeta(); save();
+    const regN = S.scenes.filter(x => !x.kind);
+    const cl = (Array.isArray(p.clips) ? p.clips : []).filter(x => regN[+x.scene]).slice(0, 8);
+    let okC = 0;
+    if (cl.length){
+      $("askStat").textContent = "Recherche de " + cl.length + " clip(s) filmé(s)…";
+      await Promise.all(cl.map(x => { const s = regN[+x.scene]; delete media[s.id]; s.clip = null; return clipPour(s, String(x.recherche || s.texte)).then(() => okC++).catch(() => {}) }));
+      if (okC < cl.length) html += "<br>" + esc((cl.length - okC) + " clip(s) introuvable(s) : essayez le bouton « Vrai clip » de la scène.");
+    }
+    const des = (Array.isArray(p.dessiner) ? p.dessiner : []).filter(x => regN[+x.scene] && !media[regN[+x.scene].id]).slice(0, 6);
+    if (des.length){
+      $("askStat").textContent = "L'IA dessine " + des.length + " image(s)…";
+      await Promise.all(des.map(x => dessinerUne(regN[+x.scene], String(x.visuel || regN[+x.scene].texte), $("sujet").value.trim() || S.titre, illuJob).catch(() => {})));
+    }
+    renderScenes();
+    const kw = String(p.motsCles || "").trim();
+    if (kw) html += `<br><span class="note">Musiques et sons gratuits pour « ${esc(kw)} » :</span><br>` + searchLinks(kw).slice(0, 6).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("") + `<br><span class="note">Téléchargez le fichier, puis ajoutez-le dans « Son » ou une scène. Vérifiez la licence.</span>`;
+    askLog("c", html);
+    $("askStat").textContent = ""; sel = -1; draw(.9); etape(1);
+    $("phone").scrollIntoView({behavior: "smooth", block: "center"});
+  } catch(e){ askLog("c", esc(aiErr(e) + " Reformulez votre demande et réessayez.")); $("askStat").textContent = "" }
+  $("askGo").disabled = false;
+};
+
+// ===== Guide débutant =====
+const ETAPES = [
+ {cible: "sujet", txt: "Écrivez votre idée ou touchez un métier"},
+ {cible: "gen", txt: "Touchez « Générer avec l'IA »"},
+ {cible: "play", txt: "Touchez « Lecture » pour voir votre vidéo"},
+ {cible: "exp", txt: "Touchez « Exporter la vidéo » pour la garder"}
+];
+const fait = [false, false, false, false];
+let glowEl = null;
+function majEtapes(){
+  const k = fait.indexOf(false);
+  document.querySelectorAll("#etapes li").forEach((li, i) => { li.classList.toggle("ok", fait[i]); li.classList.toggle("on", i === k); li.querySelector(".n").textContent = fait[i] ? "✓" : i + 1 });
+  if (glowEl) glowEl.classList.remove("glow");
+  glowEl = null;
+  if (k < 0){ $("eHint").textContent = "🎉 Bravo, votre vidéo est prête ! Créez-en une autre quand vous voulez."; return }
+  glowEl = $(ETAPES[k].cible); glowEl.classList.add("glow");
+  $("eHint").innerHTML = "Étape suivante : <b>" + ETAPES[k].txt + "</b>";
+}
+function etape(i){ if (fait[i]) return; for (let j = 0; j <= i; j++) fait[j] = true; majEtapes() }
+$("etapes").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; const el = $(ETAPES[+b.dataset.k].cible); el.scrollIntoView({behavior: "smooth", block: "center"}); if (el.focus) el.focus({preventScroll: true}) });
+$("sujet").addEventListener("input", () => { if ($("sujet").value.trim().length > 3) etape(0) });
+$("play").addEventListener("click", () => { if (fait[1]) etape(2) });
+new MutationObserver(() => { if (/Vidéo prête|Scénario modèle/.test($("genStat").textContent)) etape(1) }).observe($("genStat"), {childList: true, characterData: true, subtree: true});
+$("pNew").addEventListener("click", () => { fait.fill(false); majEtapes() });
+const _askChoice = askChoice;
+askChoice = function(go, titre){ _askChoice(() => { go(); etape(3) }, titre) };
+majEtapes();
+
+// Assistant « Créer ma première vidéo »
+let wPas = 0, wChoix = {sujet: "", ton: "Dynamique", fmt: "916", nom: ""};
+$("wMet").innerHTML = TEMPLATES.slice(0, 8).map((t, i) => `<button data-i="${i}">${esc(t[0])}</button>`).join("");
+function wSel(box, b){ box.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b)) }
+$("wMet").onclick = e => { const b = e.target.closest("button"); if (!b) return; const t = TEMPLATES[+b.dataset.i]; wChoix = {...wChoix, sujet: t[1], ton: t[2], nom: t[0]}; $("wIdee").value = ""; wSel($("wMet"), b); wSel($("wTon"), $("wTon").querySelector(`[data-v="${t[2]}"]`)); $("wErr").textContent = "" };
+$("wIdee").oninput = () => { wSel($("wMet"), null); wChoix.sujet = $("wIdee").value.trim(); wChoix.nom = wChoix.sujet; $("wErr").textContent = "" };
+$("wTon").onclick = e => { const b = e.target.closest("button"); if (!b) return; wChoix.ton = b.dataset.v; wSel($("wTon"), b) };
+$("wFmt").onclick = e => { const b = e.target.closest("button"); if (!b) return; wChoix.fmt = b.dataset.v; wSel($("wFmt"), b) };
+function wMontre(){
+  document.querySelectorAll("#wiz [data-w]").forEach(d => d.hidden = +d.dataset.w !== wPas);
+  document.querySelectorAll("#wiz .wdots i").forEach((d, i) => d.classList.toggle("on", i <= wPas));
+  $("wBack").textContent = wPas ? "Retour" : "Fermer";
+  $("wNext").textContent = wPas === 2 ? "✨ Créer ma vidéo" : "Suivant";
+  if (wPas === 2) $("wRecap").textContent = "Projet : " + wChoix.nom + " · Style : " + wChoix.ton + " · " + (wChoix.fmt === "916" ? "TikTok, Reels" : "YouTube");
+}
+$("wizBtn").onclick = () => {
+  wPas = 0; wChoix = {sujet: "", ton: "Dynamique", fmt: "916", nom: ""}; $("wIdee").value = ""; $("wErr").textContent = "";
+  wSel($("wMet"), null); wSel($("wTon"), $("wTon").querySelector('[data-v="Dynamique"]')); wSel($("wFmt"), $("wFmt").querySelector('[data-v="916"]'));
+  wMontre(); $("wiz").hidden = false;
+};
+$("wBack").onclick = () => { if (!wPas){ $("wiz").hidden = true; return } wPas--; wMontre() };
+$("wNext").onclick = () => {
+  if (wPas === 0 && !wChoix.sujet){ $("wErr").textContent = "Touchez un métier ou écrivez votre idée."; return }
+  if (wPas < 2){ wPas++; wMontre(); return }
+  $("wiz").hidden = true;
+  $("sujet").value = wChoix.sujet; $("ton").value = wChoix.ton; $("format").value = wChoix.fmt; setFormat();
+  etape(0);
+  $("studio").scrollIntoView({behavior: "smooth"});
+  $("gen").click();
+};
+$("wiz").addEventListener("click", e => { if (e.target === $("wiz")) $("wiz").hidden = true });
+
+// ===== Démarrage =====
+renderTools();
+setProject(load() || localScript($("sujet").value, 30));
+setFormat();
+$("format").addEventListener("change", setFormat);
+{ let d = null; try { d = JSON.parse(localStorage.getItem("klipia.tendances")) } catch(e){} renderTrends(d) }
+}
+</script>
+</body>
+</html>
