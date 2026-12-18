@@ -815,6 +815,7 @@ function syncVideos(i){
 let ac = null, master = null, mdst = null, musGain = null;
 let musEl = null, voiceEl = null, musSrc = null, voiceSrc = null, noise = null, genTimer = 0;
 function ensureAC(){
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback" } catch(e){}
   if (ac) return true;
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
