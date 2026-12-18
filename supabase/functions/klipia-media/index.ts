@@ -86,14 +86,29 @@ async function jamendo(id: string, q: string){
   return (d.results || []).filter((a: any) => a.audio && OK_HOSTS.test(a.audio)).map((a: any) => ({ id: "jm" + a.id, url: a.audio, dur: a.duration || 0, titre: a.name || "", auteur: a.artist_name || "", page: a.shareurl || "", source: "Jamendo", licence: String(a.license_ccurl || "CC").replace(/^https?:\/\/creativecommons\.org\/licenses\//, "CC ").replace(/\/.*$/, "").toUpperCase(), credit: true, tags: (a.name || "") + " " + (a.artist_name || "") + " " + q }));
 }
 
+// ccMixter (sans clé) : musiques Creative Commons, crédit à citer
+async function ccmixter(q: string){
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch(`https://ccmixter.org/api/query?f=json&limit=20&sort=rank&search=${encodeURIComponent(q)}`, { signal: ctl.signal });
+    if (!r.ok) throw r.status;
+    const d = await r.json();
+    return (Array.isArray(d) ? d : []).map((a: any) => {
+      const f = (a.files || []).find((x: any) => /\.mp3$/i.test(x.download_url || x.file_name || "")); const url = String(f?.download_url || "").replace(/^http:/, "https:");
+      const dur = f?.file_format_info?.ps ? String(f.file_format_info.ps).split(":").reduce((s: number, x: string) => s * 60 + (+x || 0), 0) : 0;
+      return url && OK_HOSTS.test(url) && { id: "cc" + a.upload_id, url, dur, titre: a.upload_name || "", auteur: a.user_real_name || a.user_name || "", page: a.file_page_url || "", source: "ccMixter", licence: /noncommercial/i.test(a.license_name || "") ? "CC BY-NC" : /attribution/i.test(a.license_name || "") ? "CC BY" : /zero|public/i.test(a.license_name || "") ? "CC0" : "CC", credit: true, tags: (a.upload_tags || "") + " " + (a.upload_name || "") };
+    }).filter(Boolean);
+  } finally { clearTimeout(t) }
+}
+
 // Freesound (clé gratuite FREESOUND_API_KEY) : effets sonores et boucles musicales CC0
 async function freesound(fs: string, q: string, type: string){
   const dur = type === "music" ? "duration:[20 TO 300]" : "duration:[0 TO 15]";
-  const f = encodeURIComponent(`license:"Creative Commons 0" ${dur}`);
-  const r = await fetch(`https://freesound.org/apiv2/search/text/?query=${encodeURIComponent(q + (type === "music" ? " music" : ""))}&filter=${f}&fields=id,name,previews,duration,username,url,tags&page_size=20&sort=score&token=${fs}`);
+  const f = encodeURIComponent(`license:("Creative Commons 0" OR "Attribution") ${dur}`);
+  const r = await fetch(`https://freesound.org/apiv2/search/text/?query=${encodeURIComponent(q + (type === "music" ? " music" : ""))}&filter=${f}&fields=id,name,previews,duration,username,url,tags,license&page_size=30&sort=score&token=${fs}`);
   if (!r.ok) throw r.status;
   const d = await r.json();
-  return (d.results || []).map((a: any) => { const url = a.previews?.["preview-hq-mp3"] || a.previews?.["preview-lq-mp3"]; return url && { id: "fs" + a.id, url, dur: a.duration || 0, titre: a.name || "", auteur: a.username || "", page: a.url || "", source: "Freesound", licence: "CC0", credit: false, tags: (a.tags || []).join(" ") + " " + (a.name || "") } }).filter(Boolean);
+  return (d.results || []).map((a: any) => { const url = a.previews?.["preview-hq-mp3"] || a.previews?.["preview-lq-mp3"]; return url && { id: "fs" + a.id, url, dur: a.duration || 0, titre: a.name || "", auteur: a.username || "", page: a.url || "", source: "Freesound", licence: /zero|publicdomain/i.test(a.license || "") ? "CC0" : "CC BY", credit: !/zero|publicdomain/i.test(a.license || ""), tags: (a.tags || []).join(" ") + " " + (a.name || "") } }).filter(Boolean);
 }
 
 // Traduction des recherches en anglais (les banques de médias sont surtout indexées en anglais)
@@ -105,10 +120,10 @@ async function enAnglais(q: string): Promise<string> {
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctl.signal, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 40, messages: [{ role: "user", content: "Translate this stock media search into 1 to 4 English search keywords. Reply with the keywords only.\n\n" + q }] }) });
+      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 40, messages: [{ role: "user", content: "Translate this stock media search into 1 to 3 simple English words for a search engine (no commas, no punctuation). Reply with the words only.\n\n" + q }] }) });
     clearTimeout(t);
     if (!r.ok) return q;
-    const d = await r.json(); const en = String(d?.content?.[0]?.text || "").replace(/["'\n.]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    const d = await r.json(); const en = String(d?.content?.[0]?.text || "").split(/[,;\n]/)[0].replace(/["'.]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
     if (en) { trads.set(q, en); if (trads.size > 500) trads.clear(); return en }
   } catch (_) {}
   return q;
@@ -142,15 +157,19 @@ Deno.serve(async (req) => {
   let items: any[] | null = await cacheGet(ck), pixKO = false;
   if (!items) {
     const errs: unknown[] = []; let tent = 0;
-    const qo = q; q = await enAnglais(q); if (q !== qo) qw = words(q);
+    const qo = q; q = (await enAnglais(q)).split(/[,;]/)[0].replace(/\b(royalty[- ]free|no copyright|free|instrumental|background)\b/gi, " ").replace(/\s+/g, " ").trim() || q; if (q !== qo) qw = words(q);
     if (type === "music" || type === "sfx") {
       const fs = clean(Deno.env.get("FREESOUND_API_KEY"));
       items = [];
       const jm = clean(Deno.env.get("JAMENDO_CLIENT_ID"));
       tent = 1 + (fs ? 1 : 0) + (jm && type === "music" ? 1 : 0);
       if (jm && type === "music") { try { items = items.concat(await jamendo(jm, q)) } catch (e) { errs.push("jamendo " + e) } }
-      try { items = items.concat(await openverse(q, type)) } catch (e) { errs.push("openverse " + e) }
-      if (fs && items.length < 8) { try { items = items.concat(await freesound(fs, q, type)) } catch (e) { errs.push("freesound " + e) } }
+      const [ov, cm] = await Promise.all([
+        openverse(q, type).catch(e => { errs.push("openverse " + e); return [] }),
+        type === "music" ? ccmixter(q).catch(e => { errs.push("ccmixter " + e); return [] }) : [],
+      ]);
+      items = items.concat(ov, cm); if (type === "music") tent++;
+      if (fs) { try { items = items.concat(await freesound(fs, q, type)) } catch (e) { errs.push("freesound " + e) } }
       if (!items.length && qo !== q) { try { items = await openverse(qo, type) } catch (_) {} }
     } else {
       if (!pix && !pex) return json(req, { error: "not_configured" }, 503);

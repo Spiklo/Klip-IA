@@ -2250,7 +2250,7 @@ async function micEnregistrer(field, b, t, base){
     const ph = {music: "Ex. musique joyeuse pour boulangerie", sfx: "Ex. applaudissements, whoosh", videos: "Ex. pâtissier qui sort le pain du four", photos: "Ex. croissants dorés"}[type];
     feuille("Bibliothèque", `<div class="fseBibS"><input type="search" id="bibQ" enterkeyhint="search" placeholder="${esc(ph)}" value="${esc(bib.q)}" aria-label="Rechercher"><button data-a="bibGo" aria-label="Chercher">🔎</button></div>`
       + chips(BIB_T, type, "bibT") + `<div id="bibSrcs"></div><div id="bibR"></div><div class="lb">Idées</div><div class="ch">${BIB_S[type].map(x => `<button data-a="bibS">${esc(x)}</button>`).join("")}</div>`
-      + `<p class="nt">Sources web libres : Pixabay, Freesound, Openverse (Jamendo, ccMixter, Wikimedia…). Vos abonnements et sites partenaires pourront être ajoutés ici.</p>`);
+      + `<p class="nt">Sources : Pixabay, Freesound, ccMixter, Openverse (Wikimedia, Jamendo…). Les crédits à citer s'affichent dans « Publication ».</p>`);
     const q = sh.querySelector("#bibQ"); attachMic(q);
     q.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); chercher() } });
     if (bib.items.length && bib.items._type === type) rendreBib();
