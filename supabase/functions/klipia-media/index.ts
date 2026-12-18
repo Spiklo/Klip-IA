@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
   if (!w) return json(req, { error: "login_required" }, 401);
   if (!(await hit(w, "media", 600, 20000))) return json(req, { error: "rate_limited" }, 429);
   let qw = words(q);
-  const ck = "v3|" + type + "|" + (type === "videos" || type === "photos" ? ori : "") + "|" + qw.join(" ");
+  const ck = "v4|" + type + "|" + (type === "videos" || type === "photos" ? ori : "") + "|" + qw.join(" ");
   let items: any[] | null = await cacheGet(ck), pixKO = false;
   if (!items) {
     const errs: unknown[] = []; let tent = 0;
@@ -209,6 +209,7 @@ Deno.serve(async (req) => {
         items.forEach(x => x._o = want(x));
       }
     }
+    if (type === "music") items = items.filter(x => !/ringtone|sonnerie|ring tone|notification|alarm|jingle|sample|loop \d|\bbpm\b|test/i.test((x.titre || "") + " " + (x.tags || "")) && (!x.dur || x.dur >= 25));
     const seen = new Set<string>();
     items = items.filter(x => !seen.has(x.url) && seen.add(x.url)).map(x => { const s = score(qw, x.tags) - (x._o || 0); delete x._o; return { ...x, score: Math.round(s * 100) / 100 } });
     items.sort((a, b) => b.score - a.score);
