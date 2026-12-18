@@ -546,7 +546,7 @@ body.fsOn{overflow:hidden}
 <li><b>Musiques et effets de Klip-IA.</b> Les musiques, fonds animés et effets sonores créés par Klip-IA sont libres d'utilisation dans vos vidéos, y compris commerciales.</li>
 <li><b>Dons.</b> Les dons sont volontaires, sans contrepartie, et versés à l'éditrice à titre personnel. Ils ne donnent droit à aucun reçu fiscal ni réduction d'impôt. Le paiement est traité par Stripe.</li>
 <li><b>Responsabilité.</b> L'éditrice ne peut être tenue responsable de l'usage fait des contenus créés par les utilisateurs, ni des sites tiers vers lesquels pointent les liens.</li>
-<li><b>Bibliothèque de la communauté.</b> En partageant un fichier, vous déclarez l'avoir créé ou avoir le droit de le partager, et vous autorisez tous les membres de Klip-IA à l'utiliser gratuitement dans leurs vidéos, y compris commerciales. Sont interdits les œuvres protégées d'autrui (musiques, films, clips d'artistes), les images de personnes sans leur accord et tout contenu illégal. Tout fichier signalé peut être retiré sans préavis.</li>
+<li><b>Bibliothèque de la communauté.</b> En partageant un fichier, vous déclarez l'avoir créé ou avoir le droit de le partager, et vous autorisez tous les membres de Klip-IA à l'utiliser gratuitement dans leurs vidéos, y compris commerciales. Sont interdits les œuvres protégées d'autrui (musiques, films, clips d'artistes), les images de personnes sans leur accord et tout contenu illégal. Chaque fichier est vérifié automatiquement avant publication. Tout fichier refusé ou signalé est supprimé et bloqué immédiatement, sans préavis ; après trois fichiers refusés ou signalés, le compte ne peut plus rien partager.</li>
 <li><b>Signalement.</b> Pour signaler un contenu ou un abus : bouton ⚑ dans la bibliothèque, ou troc-france@outlook.fr.</li>
 <li><b>Modifications et droit applicable.</b> Ces conditions peuvent évoluer ; la date de version figure en haut de cette section. Elles sont soumises au droit français.</li>
 </ol>
@@ -2350,6 +2350,17 @@ async function micEnregistrer(field, b, t, base){
   }
   // ===== Partage avec la communauté =====
   let pFichier = null, pDuree = 0;
+  // Petite image (768 px max) envoyée pour la vérification automatique : la photo, ou une image du clip
+  function apercuDe(f){
+    return new Promise((ok, ko) => {
+      if (!/^(image|video)\//.test(f.type)) return ok("");
+      const u = URL.createObjectURL(f), fin = el => { const w = el.videoWidth || el.naturalWidth, h = el.videoHeight || el.naturalHeight; if (!w || !h) return ko(); const k = Math.min(1, 768 / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext("2d").drawImage(el, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", .8)) };
+      const t = setTimeout(() => ko(), 15000);
+      if (f.type.startsWith("image/")){ const im = new Image(); im.onload = () => { clearTimeout(t); fin(im) }; im.onerror = () => { clearTimeout(t); ko() }; im.src = u; return }
+      const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("playsinline", "");
+      v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2) }; v.onseeked = () => { clearTimeout(t); fin(v) }; v.onerror = () => { clearTimeout(t); ko() }; v.src = u;
+    });
+  }
   function partager(){
     stop(); tool = "bib"; pFichier = null; pDuree = 0;
     let ps = ""; try { ps = localStorage.getItem("klipia.pseudo") || "" } catch(e){}
@@ -2359,6 +2370,7 @@ async function micEnregistrer(field, b, t, base){
       <div class="lb">Mots-clés (facultatif)</div><div class="fseBibS"><input id="pTags" maxlength="200" placeholder="Ex. foule, sport, joie"></div>
       <div class="lb">Votre pseudo (facultatif)</div><div class="fseBibS"><input id="pPseudo" maxlength="40" value="${esc(ps)}" placeholder="Ex. Lina Créations"></div>
       <label class="nt" style="display:flex;gap:10px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="pOk" style="width:22px;height:22px;flex:none;margin-top:2px"><span>J'ai créé ce fichier ou j'ai le droit de le partager, et j'accepte que tous les membres de Klip-IA l'utilisent gratuitement dans leurs vidéos, y compris commerciales. Pas de musique ou de vidéo d'artiste connu, pas de personne filmée sans son accord.</span></label>
+      <p class="nt">🛡️ Chaque fichier est vérifié automatiquement avant publication. Un contenu interdit ou signalé est supprimé et bloqué aussitôt ; après 3 contenus refusés, le compte ne peut plus partager.</p>
       <button class="big" data-a="pGo">Partager</button><p class="nt" id="pSt"></p>`);
     const inp = sh.querySelector("#pIn");
     inp.onchange = () => {
@@ -2383,8 +2395,11 @@ async function micEnregistrer(field, b, t, base){
       const chemin = uid + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
       const up = await sb.storage.from("communaute").upload(chemin, f, {contentType: f.type || undefined, upsert: false});
       if (up.error) throw {m: /mime|type/i.test(up.error.message || "") ? "Ce format n'est pas accepté (mp3, m4a, wav, jpg, png, mp4, mov)." : "L'envoi n'a pas marché, réessayez."};
-      const ins = await sb.from("klipia_partages").insert({type, titre, tags, pseudo, chemin, duree: pDuree || null});
-      if (ins.error){ await sb.storage.from("communaute").remove([chemin]); throw {m: /limite/.test(ins.error.message || "") ? "Limite de 30 partages par jour atteinte." : "L'envoi n'a pas marché, réessayez."} }
+      st.textContent = "Vérification automatique du contenu…";
+      let apercu = ""; try { apercu = await apercuDe(f) } catch(e){}
+      const r = await fetch(API + "/klipia-partage", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify({action: "publier", chemin, type, titre, tags, pseudo, duree: pDuree || null, apercu})});
+      let d = {}; try { d = await r.json() } catch(e){}
+      if (!r.ok) throw {m: d.raison ? (d.error === "refuse" ? "⛔ Refusé : " + d.raison : d.raison) : "L'envoi n'a pas marché, réessayez."};
       try { localStorage.setItem("klipia.pseudo", pseudo) } catch(e){}
       msg("Merci ! Votre fichier est dans la bibliothèque de la communauté ✓", 3500);
       bib.q = titre; bib.items = []; biblio(type); setTimeout(() => chercher(), 50);
@@ -2440,7 +2455,9 @@ async function micEnregistrer(field, b, t, base){
     if (a === "bibShare"){ partager(); return }
     if (a === "pFile"){ sh.querySelector("#pIn").click(); return }
     if (a === "pGo"){ envoyerPartage(b); return }
-    if (a === "bibSig"){ const x = bib.items[+b.dataset.k]; if (!x || !x.pid) return; b.disabled = true; try { const {error} = await sb.rpc("klipia_signaler", {p: x.pid}); if (error) throw error; msg("Merci, le fichier est signalé. Il sera retiré s'il pose problème.", 3500) } catch(err){ msg("Connectez-vous pour signaler.") } return }
+    if (a === "bibSig"){ const k = +b.dataset.k, x = bib.items[k]; if (!x || !x.pid) return; if (!confirm("Signaler ce fichier ? Il sera supprimé et bloqué immédiatement.")) return; b.disabled = true;
+      try { const r = await fetch(API + "/klipia-partage", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify({action: "signaler", id: x.pid})}); if (!r.ok) throw 0;
+        bib.items.splice(k, 1); rendreBib(); msg("Merci : le fichier est supprimé et bloqué ✓", 3500) } catch(err){ b.disabled = false; msg("Connectez-vous pour signaler.") } return }
     if (a === "bibU"){ utiliser(+b.dataset.k, b); return }
     if (a === "mus"){ $("musSel").value = v; await $("musSel").onchange(); re(); return }
     if (a === "musW"){ msg("Recherche d'une autre musique…", 0); b.disabled = true; musBuf = null; $("musSel").value = "web"; const ok = await musiqueWeb(S.musiqueMots, guessMusic(S.musique || "")); if (!ok){ $("musSel").value = guessMusic(S.musique || ""); msg("Pas d'autre musique trouvée, musique Klip-IA gardée.") } else msg("Nouvelle musique ✓"); re(); return }

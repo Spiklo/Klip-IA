@@ -46,7 +46,8 @@ Deno.serve(async (req) => {
   if (has("voice_no_credit")) alerts.push({ k: "voice_no_credit", urgent: true, txt: "<b>Crédit OpenAI épuisé</b> : la voix off ne marche plus. Rechargez sur platform.openai.com (Billing)." });
   if (has("voice_bad_key")) alerts.push({ k: "voice_bad_key", urgent: true, txt: "<b>Clé OpenAI refusée</b> : vérifiez la clé OPENAI_API_KEY dans Supabase." });
   if (has("media_error")) alerts.push({ k: "media_error", urgent: false, txt: "La banque de clips Pixabay a refusé des recherches : vérifiez la clé PIXABAY_API_KEY." });
-  if (has("partage_signale")) alerts.push({ k: "partage_signale", urgent: false, txt: "<b>Un fichier de la bibliothèque de la communauté a été signalé.</b> Il est masqué automatiquement à partir de 3 signalements. Vérifiez-le dans Supabase (table klipia_partages) et supprimez-le s'il n'est pas autorisé." });
+  if (has("partage_signale")) alerts.push({ k: "partage_signale", urgent: false, txt: "Un fichier de la bibliothèque de la communauté a été signalé : il a été <b>supprimé et bloqué automatiquement</b>. Rien à faire." });
+  if (has("partage_banni")) alerts.push({ k: "partage_banni", urgent: false, txt: "Un membre a atteint 3 fichiers interdits ou signalés : il ne peut <b>plus rien partager</b> (table klipia_bans dans Supabase pour le débloquer si besoin)." });
 
   // 2. Usage du jour par rapport aux limites (alerte à 80 %)
   const today = new Date().toISOString().slice(0, 10);
