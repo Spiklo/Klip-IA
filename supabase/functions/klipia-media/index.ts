@@ -61,26 +61,45 @@ async function pexels(pex: string, q: string, type: string, ori: string){
 async function openverse(q: string, type: string){
   const cat = type === "music" ? "music" : "sound_effect";
   const len = type === "music" ? "&length=short,medium" : "&length=shortest";
-  const get = async (lic: string) => {
-    const r = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}&category=${cat}&license=${lic}${len}&page_size=20&mature=false`, { headers: { "User-Agent": "Klip-IA/1.0 (https://spiklo.github.io/Klip-IA/)" } });
+  const get = async (lic: string, large = false) => {
+    const r = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}${large ? "" : `&category=${cat}${len}`}&license=${lic}&page_size=20&mature=false`, { headers: { "User-Agent": "Klip-IA/1.0 (https://spiklo.github.io/Klip-IA/)" } });
     if (!r.ok) throw r.status;
     const d = await r.json();
-    return (d.results || []).filter((a: any) => a.url && OK_HOSTS.test(a.url) && (!a.duration || (type === "music" ? a.duration >= 20000 && a.duration <= 360000 : a.duration <= 6000)))
+    return (d.results || []).filter((a: any) => a.url && OK_HOSTS.test(a.url) && (!a.duration || (type === "music" ? a.duration >= (large ? 15000 : 20000) && a.duration <= 600000 : a.duration <= (large ? 30000 : 6000))))
       .map((a: any) => ({ id: "ov" + a.id, url: a.url, dur: a.duration ? a.duration / 1000 : 0, titre: a.title || "", auteur: a.creator || "", page: a.foreign_landing_url || "", source: a.source || "Openverse", licence: (a.license || "").toUpperCase(), credit: a.license !== "cc0" && a.license !== "pdm", tags: (a.tags || []).map((t: any) => t.name).join(" ") + " " + (a.title || "") }));
   };
   let items = await get("cc0,pdm");
   if (items.length < 4) { try { items = items.concat(await get("by")) } catch (_) {} }
+  if (items.length < 4) { try { items = items.concat(await get("cc0,pdm,by", true)) } catch (_) {} }
   return items;
 }
 
 // Freesound (clé gratuite FREESOUND_API_KEY) : effets sonores et boucles musicales CC0
 async function freesound(fs: string, q: string, type: string){
-  const dur = type === "music" ? "duration:[20 TO 300]" : "duration:[0 TO 5]";
+  const dur = type === "music" ? "duration:[20 TO 300]" : "duration:[0 TO 15]";
   const f = encodeURIComponent(`license:"Creative Commons 0" ${dur}`);
   const r = await fetch(`https://freesound.org/apiv2/search/text/?query=${encodeURIComponent(q + (type === "music" ? " music" : ""))}&filter=${f}&fields=id,name,previews,duration,username,url,tags&page_size=20&sort=score&token=${fs}`);
   if (!r.ok) throw r.status;
   const d = await r.json();
   return (d.results || []).map((a: any) => { const url = a.previews?.["preview-hq-mp3"] || a.previews?.["preview-lq-mp3"]; return url && { id: "fs" + a.id, url, dur: a.duration || 0, titre: a.name || "", auteur: a.username || "", page: a.url || "", source: "Freesound", licence: "CC0", credit: false, tags: (a.tags || []).join(" ") + " " + (a.name || "") } }).filter(Boolean);
+}
+
+// Traduction des recherches en anglais (les banques de médias sont surtout indexées en anglais)
+const trads = new Map<string, string>();
+async function enAnglais(q: string): Promise<string> {
+  if (!/[àâäçéèêëîïôöùûüÿœæ]|\b(le|la|les|des|du|de|une|un|et|pour|avec|sur|dans|qui|musique|son|bruit|joyeu|calme|fête|mer|ville|nuit)\b/i.test(q)) return q;
+  if (trads.has(q)) return trads.get(q)!;
+  const key = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim(); if (!key) return q;
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctl.signal, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 40, messages: [{ role: "user", content: "Translate this stock media search into 1 to 4 English search keywords. Reply with the keywords only.\n\n" + q }] }) });
+    clearTimeout(t);
+    if (!r.ok) return q;
+    const d = await r.json(); const en = String(d?.content?.[0]?.text || "").replace(/["'\n.]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (en) { trads.set(q, en); if (trads.size > 500) trads.clear(); return en }
+  } catch (_) {}
+  return q;
 }
 
 Deno.serve(async (req) => {
@@ -97,7 +116,7 @@ Deno.serve(async (req) => {
     return new Response(r.body, { status: r.status, headers: out });
   }
   const pix = clean(Deno.env.get("PIXABAY_API_KEY")), pex = clean(Deno.env.get("PEXELS_API_KEY"));
-  const q = (u.searchParams.get("q") || "").slice(0, 90).trim();
+  let q = (u.searchParams.get("q") || "").slice(0, 90).trim();
   if (!q) return json(req, { error: "bad_request" }, 400);
   const tp = u.searchParams.get("type") || "";
   const type = ["photos", "music", "sfx"].includes(tp) ? tp : "videos";
@@ -106,18 +125,22 @@ Deno.serve(async (req) => {
   const w = await member(req);
   if (!w) return json(req, { error: "login_required" }, 401);
   if (!(await hit(w, "media", 600, 20000))) return json(req, { error: "rate_limited" }, 429);
-  const qw = words(q);
+  let qw = words(q);
   const ck = type + "|" + (type === "videos" || type === "photos" ? ori : "") + "|" + qw.join(" ");
   let items: any[] | null = await cacheGet(ck), pixKO = false;
   if (!items) {
-    const errs: unknown[] = [];
+    const errs: unknown[] = []; let tent = 0;
+    const qo = q; q = await enAnglais(q); if (q !== qo) qw = words(q);
     if (type === "music" || type === "sfx") {
       const fs = clean(Deno.env.get("FREESOUND_API_KEY"));
       items = [];
-      try { items = await openverse(q, type) } catch (e) { errs.push(e) }
-      if (fs && items.length < 4) { try { items = items.concat(await freesound(fs, q, type)) } catch (e) { errs.push(e) } }
+      tent = 1 + (fs ? 1 : 0);
+      try { items = await openverse(q, type) } catch (e) { errs.push("openverse " + e) }
+      if (fs && items.length < 8) { try { items = items.concat(await freesound(fs, q, type)) } catch (e) { errs.push("freesound " + e) } }
+      if (!items.length && qo !== q) { try { items = await openverse(qo, type) } catch (_) {} }
     } else {
       if (!pix && !pex) return json(req, { error: "not_configured" }, 503);
+      tent = (pix ? 1 : 0) + (pex && Date.now() > pexKO ? 1 : 0);
       const res = await Promise.all([
         pix ? pixabay(pix, q, type, ori).catch(e => { errs.push(e); if (e === 400 || e === 401 || e === 403) pixKO = true; return [] }) : [],
         pex && Date.now() > pexKO ? pexels(pex, q, type, ori).catch(e => { if (e === 401 || e === 403) { pexKO = Date.now() + 6 * 3600e3; console.log("pexels_key_refused", e) } else errs.push(e); return [] }) : [],
@@ -132,7 +155,8 @@ Deno.serve(async (req) => {
     items = items.filter(x => !seen.has(x.url) && seen.add(x.url)).map(x => { const s = score(qw, x.tags) - (x._o || 0); delete x._o; return { ...x, score: Math.round(s * 100) / 100 } });
     items.sort((a, b) => b.score - a.score);
     if (pixKO && (type === "videos" || type === "photos")) await evt("media_error", "pixabay " + errs.map(String).join(","));
-    if (!items.length && errs.length) return json(req, { error: "media_error", status: errs.map(String) }, 502);
+    if (errs.length) console.log("media_errs", type, q, errs.map(String).join(","));
+    if (!items.length && errs.length && errs.length >= tent) return json(req, { error: "media_error", status: errs.map(String) }, 502);
     if (items.length) await cachePut(ck, items);
   }
   return json(req, { items: items.slice(0, n) });
