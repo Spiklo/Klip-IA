@@ -23,6 +23,18 @@ Deno.serve(async (req) => {
   const tok = cfg?.[0]?.v;
   if (!tok || req.headers.get("x-veille") !== tok) return new Response("forbidden", { status: 403 });
   const test = new URL(req.url).searchParams.get("test") === "1";
+  if (new URL(req.url).searchParams.get("check") === "sons") {
+    const fs = (Deno.env.get("FREESOUND_API_KEY") || "").trim().replace(/^["']|["']$/g, "");
+    const out: Record<string, unknown> = { freesound_key: fs ? "présente" : "absente" };
+    if (fs) {
+      const f = encodeURIComponent('license:"Creative Commons 0" duration:[0 TO 5]');
+      const r = await fetch(`https://freesound.org/apiv2/search/text/?query=whoosh&filter=${f}&fields=id,name,previews&page_size=3&token=${fs}`);
+      out.freesound = r.status; try { const d = await r.json(); out.freesound_n = d.count; out.exemple = d.results?.[0]?.name } catch (_) {}
+    }
+    const o = await fetch("https://api.openverse.org/v1/audio/?q=happy&category=music&license=cc0,pdm&page_size=3", { headers: { "User-Agent": "Klip-IA/1.0 (https://spiklo.github.io/Klip-IA/)" } });
+    out.openverse = o.status; try { out.openverse_n = (await o.json()).result_count } catch (_) {}
+    return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json" } });
+  }
 
   const alerts: { k: string; urgent: boolean; txt: string }[] = [];
   // 1. Incidents des 2 dernières heures (crédit épuisé, clé refusée)
