@@ -58,13 +58,34 @@ async function pexels(pex: string, q: string, type: string, ori: string){
   return (d.photos || []).map((p: any) => ({ id: "px" + p.id, url: ori === "landscape" ? p.src?.large : p.src?.portrait || p.src?.large, thumb: p.src?.medium || p.src?.tiny || "", w: p.width, h: p.height, auteur: p.photographer || "", page: p.url, source: "Pexels", tags: (p.alt || "") + " " + slug(p.url) })).filter((x: any) => x.url);
 }
 // Musiques et effets sonores libres (CC0 / domaine public d'abord, puis CC BY avec crédit)
-let ovKO = 0;
+let ovKO = 0, ovTok = "", ovTokExp = 0, ovTokKO = 0;
+// Jeton Openverse (identifiants rangés dans le coffre Supabase) : limites bien plus hautes qu'en anonyme
+async function ovToken(): Promise<string> {
+  if (ovTok && Date.now() < ovTokExp) return ovTok;
+  if (Date.now() < ovTokKO) return "";
+  ovTokKO = Date.now() + 10 * 60e3;
+  try {
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const c = await (await fetch(url + "/rest/v1/rpc/klipia_openverse_creds", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: "{}" })).json();
+    if (!c?.id || !c?.secret) return "";
+    const r = await fetch("https://api.openverse.org/v1/auth_tokens/token/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Klip-IA/1.0 (https://spiklo.github.io/Klip-IA/)" }, body: new URLSearchParams({ grant_type: "client_credentials", client_id: c.id, client_secret: c.secret }) });
+    if (!r.ok) { console.log("openverse_token", r.status); return "" }
+    const d = await r.json();
+    if (!d?.access_token) return "";
+    ovTok = d.access_token; ovTokExp = Date.now() + Math.max(60, (+d.expires_in || 3600) - 120) * 1000; ovTokKO = 0;
+    return ovTok;
+  } catch (_) { return "" }
+}
 async function openverse(q: string, type: string){
   if (Date.now() < ovKO) throw 429;
   const cat = type === "music" ? "music" : "sound_effect";
   const len = type === "music" ? "&length=short,medium" : "&length=shortest";
   const get = async (lic: string, large = false) => {
-    const r = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}${large ? "" : `&category=${cat}${len}`}&license=${lic}&page_size=20&mature=false`, { headers: { "User-Agent": "Klip-IA/1.0 (https://spiklo.github.io/Klip-IA/)" } });
+    const adr = `https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}${large ? "" : `&category=${cat}${len}`}&license=${lic}&page_size=20&mature=false`;
+    const tok = await ovToken(), h: Record<string, string> = { "User-Agent": "Klip-IA/1.0 (https://spiklo.github.io/Klip-IA/)" };
+    if (tok) h.Authorization = "Bearer " + tok;
+    let r = await fetch(adr, { headers: h });
+    if (tok && (r.status === 401 || r.status === 403)) { console.log("openverse_auth", r.status); ovTok = ""; ovTokKO = Date.now() + 10 * 60e3; delete h.Authorization; r = await fetch(adr, { headers: h }) }
     if (r.status === 429) ovKO = Date.now() + 90e3;
     if (!r.ok) throw r.status;
     const d = await r.json();
