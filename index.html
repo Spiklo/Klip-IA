@@ -139,6 +139,14 @@ select.mini{width:auto}
 .chk input{width:22px;height:22px;flex:none;accent-color:#5b5bf6}
 #exemples{padding-block:26px 6px}
 #exemples h2{font-size:clamp(24px,3.4vw,32px)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:14px 0 10px}
+.cat{position:relative;border:0;padding:0;border-radius:18px;overflow:hidden;aspect-ratio:3/4;background:#0b1020;cursor:pointer;box-shadow:0 18px 40px -20px #5b5bf680;text-align:left;color:#fff}
+.cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.cat:hover img,.cat:focus-visible img{transform:scale(1.06)}
+.cat::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 45%,#0b1020e6)}
+.cat span{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;display:grid;gap:2px}
+.cat b{font:700 17px "Space Grotesk",sans-serif;line-height:1.15}
+.cat i{font-style:normal;font-size:13px;opacity:.85}
 .exs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 10px}
 .ex{flex:none;width:168px;scroll-snap-align:start;display:grid;gap:8px}
 .ex canvas{width:168px;height:299px;border-radius:20px;background:#0b1020;box-shadow:0 18px 40px -18px #5b5bf680}
@@ -219,8 +227,9 @@ footer a{color:inherit}
 <div class="hgo"><button class="b1" id="wizBtn">✨ Créer ma première vidéo</button><a class="b3" href="#studio" style="display:inline-flex;align-items:center;padding:12px 18px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600">Aller au Studio</a></div>
 </div></section>
 <section id="exemples" class="w">
-<div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between"><h2>Exemples réalisés avec Klip-IA</h2><span class="note">Exemples de démonstration, faits avec le Studio ci-dessous.</span></div>
-<div class="exs" id="exs"></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between"><h2>KLIP-IA CATÉGORIES</h2><span class="note">Touchez une catégorie : l'IA crée votre vidéo avec de vrais clips filmés.</span></div>
+<div class="cats" id="exs"></div>
+<p class="note" id="catCred" style="margin:0"></p>
 </section>
 <section id="studio" class="w">
 <nav class="etapes" id="etapes" aria-label="Étapes de création">
@@ -236,7 +245,7 @@ footer a{color:inherit}
  <h3><i>✦</i> Demandez à l'IA</h3>
  <p class="note" style="margin:0 0 8px">Écrivez ce que vous voulez, avec vos mots. L'IA le fait dans votre vidéo : textes, scènes, images, vrais clips, effets, musique, couleurs.</p>
  <textarea id="askQ" placeholder="Ex. Ajoute une scène avec nos horaires, mets une musique calme et un clip de boulanger"></textarea>
- <div class="askx" id="askX"><button>Mets un vrai clip de boulanger qui sort le pain du four</button><button>Mets une musique plus dynamique et des transitions flash</button><button>Dessine un croissant doré</button><button>Ajoute une scène « Ouvert 7j/7 »</button><button>Passe tout en couleurs dorées</button></div>
+ <div class="askx" id="askX"><button>Mets un vrai clip de boulanger qui sort le pain du four</button><button>Mets une musique plus dynamique et des transitions flash</button><button>Mets une vraie photo de croissants dorés</button><button>Ajoute une scène « Ouvert 7j/7 »</button><button>Passe tout en couleurs dorées</button></div>
  <p style="margin:10px 0 0"><button class="b1" id="askGo" style="width:100%">Envoyer à l'IA</button></p>
  <p class="stat" id="askStat" role="status"></p>
  <div class="askLog" id="askLog" aria-live="polite"></div>
@@ -691,7 +700,9 @@ const TEMPLATES = [
  ["Boulangerie", "Une journée à la boulangerie, du pétrin à la vitrine", "Émouvant"],
  ["Esthéticienne", "Ma routine soin du visage en 4 étapes", "Pédagogique"],
  ["Auto-entrepreneur", "Pourquoi j'ai lancé mon entreprise et ce que je propose", "Inspirant"],
- ["Association", "Appel aux bénévoles : ce que notre association change au quotidien", "Émouvant"]
+ ["Association", "Appel aux bénévoles : ce que notre association change au quotidien", "Émouvant"],
+ ["Voyage", "Les plus beaux endroits à visiter près de chez moi", "Inspirant"],
+ ["Mariage", "Les plus beaux moments d'un mariage, des préparatifs à la fête", "Émouvant"]
 ];
 
 // ===== État =====
@@ -1016,7 +1027,7 @@ function renderScenes(){
    <div class="row" style="flex-wrap:nowrap">
     <input type="text" data-k="e" class="mini" value="${esc(s.emoji || "")}" maxlength="4" aria-label="Icône scène ${i + 1}" style="flex:0 0 56px;text-align:center;font-size:18px">
     <select data-k="tr" class="mini" aria-label="Transition scène ${i + 1}">${TRANS.map(([v, l]) => `<option value="${v}" ${s.trans === v ? "selected" : ""}>Transition : ${l}</option>`).join("")}</select>
-    ${media[s.id] ? `<button class="mini" data-k="rm">Retirer le média</button>` : `<button class="mini" data-k="ia">${s.svg ? "🎨 Redessiner" : "🎨 Image IA"}</button>`}
+    ${media[s.id] ? `<button class="mini" data-k="rm">Retirer le média</button>` : `<button class="mini" data-k="ia">📷 Photo réelle</button>`}
    </div>
    ${media[s.id] ? "" : `<select data-k="f" class="mini" aria-label="Fond animé scène ${i + 1}">${FONDS.map(([v, l]) => `<option value="${v}" ${s.fond === v ? "selected" : ""}>Fond : ${l}</option>`).join("")}</select>`}
   </div>`).join("");
@@ -1046,8 +1057,9 @@ $("scenes").addEventListener("click", e => {
     clipPour(sc, q, true).catch(() => { sc.clip = prev; $("genStat").textContent = "Aucun clip trouvé pour cette scène. Essayez « Image IA » ou votre photo." }).finally(() => { renderScenes(); stop(); draw(startOf(i) + 1) });
   }
   if (k === "ia"){
-    b.disabled = true; b.textContent = "L'IA dessine…";
-    dessinerUne(sc, sc.visuel || sc.texte, $("sujet").value.trim() || S.titre || sc.texte, illuJob).catch(() => { $("genStat").textContent = "Le dessin n'a pas abouti, réessayez." }).finally(() => { renderScenes(); stop(); draw(startOf(i) + 1) });
+    b.disabled = true; b.textContent = "Recherche…";
+    sc.svg = ""; delete illu[sc.id];
+    photoPour(sc, sc.visuel || sc.texte, true).catch(() => { $("genStat").textContent = "Aucune photo réelle trouvée, essayez « Vrai clip » ou votre photo." }).finally(() => { renderScenes(); stop(); draw(startOf(i) + 1) });
   }
 });
 function shade(h){ const n = parseInt(h.slice(1), 16); const v = [n >> 16, n >> 8 & 255, n & 255].map(x => Math.max(0, Math.min(255, Math.round(x * .55 + 40)))); return "#" + v.map(x => x.toString(16).padStart(2, "0")).join("") }
@@ -1219,7 +1231,6 @@ async function preparer(sujet){
   const bouts = [];
   if (r.clips) bouts.push(r.clips + " vrai(s) clip(s)");
   if (r.photos) bouts.push(r.photos + " photo(s) réelle(s)");
-  if (r.dessins) bouts.push(r.dessins + " dessin(s) IA");
   bouts.push(musBuf && $("musSel").value === "web" ? "une vraie musique" : "une musique Klip-IA");
   if (Object.keys(sfxBuf).length) bouts.push("de vrais effets sonores");
   if (voiceBuf) bouts.push("la voix off");
@@ -1228,22 +1239,28 @@ async function preparer(sujet){
 // Habillage : vrai clip pertinent, sinon vraie photo pertinente, sinon dessin IA
 async function habiller(sujet, onProg){
   const job = ++illuJob, list = S.scenes.filter(x => !x.kind && !media[x.id]).slice(0, 12);
-  let n = 0, clips = 0, photos = 0, dessins = 0, clipsKO = false;
+  let n = 0, clips = 0, photos = 0, clipsKO = false;
   const maj = () => { if (job === illuJob && onProg) onProg(n, list.length) };
   maj();
   const one = async sc => {
     const q = sc.visuel || sc.texte;
     if ($("clipsOn").checked && !clipsKO){
       try { await clipPour(sc, q); clips++; return } catch(e){ if (e && e.code === "not_configured") clipsKO = true }
-      if (!clipsKO){ try { await photoPour(sc, q); photos++; return } catch(e){} }
+      if (!clipsKO){
+        try { await photoPour(sc, q); photos++; return } catch(e){}
+        // Recherche élargie sur le sujet principal : toujours une image réelle, jamais un dessin
+        const large = String(q).split(/\s+/)[0] || q;
+        try { await clipPour(sc, large, true); clips++; return } catch(e){}
+        try { await photoPour(sc, large, true); photos++; return } catch(e){}
+      }
     }
-    await dessinerUne(sc, q, sujet, job); dessins++;
+    throw {code: "empty"};
   };
   const todo = list.map(sc => () => one(sc).catch(() => {}).finally(() => { n++; maj(); if (job === illuJob){ renderScenes(); if (!playing) draw(cur) } }));
   const run = async () => { while (todo.length && job === illuJob){ await todo.shift()() } };
   await Promise.all([run(), run(), run()]);
   if (job === illuJob) $("addPh").hidden = false;
-  return {clips, photos, dessins};
+  return {clips, photos};
 }
 
 // ===== Images dessinées par l'IA =====
@@ -1527,59 +1544,20 @@ $("pList").onclick = e => {
 };
 renderProjets();
 
-// ===== Galerie d'exemples =====
-let scN = 0; const sc = (texte, duree, couleurs, fond, filtre, son) => ({id: rid(), texte, duree, couleurs, fond, filtre: filtre || "aucun", son: son || "whoosh", emoji: emoFor(texte, scN), trans: TRANS[scN % 4][0], anim: ANIMS[scN++ % 3]});
-const EXEMPLES = [
-  {nom: "Présentation de Klip-IA", musique: "electro", p: {titre: "Klip-IA, votre studio vidéo IA", style: "karaoke", marque: {nom: "Klip-IA", compte: "Essayez gratuitement"}, description: "Klip-IA écrit, monte et sous-titre vos vidéos avec l'IA. 100 % gratuit, sans abonnement.", hashtags: ["#creationvideo","#ia","#montagevideo","#tiktokastuce","#entrepreneur","#gratuit"], voixoff: "", scenes: [
-    sc("Créer une vidéo vous prend des heures ?", 2.6, ["#0b1020","#5b5bf6"], "etoiles", "aucun", "pop"),
-    sc("Avec Klip-IA, l'IA l'écrit pour vous", 3, ["#2f6bff","#7c5cff"], "cercles"),
-    sc("Scénario, vrais clips et musique", 2.8, ["#7c5cff","#00c2ff"], "vagues"),
-    sc("Voix, effets, filtres et traductions", 2.8, ["#ff4fd8","#7c5cff"], "confettis"),
-    sc("Choisissez votre métier… c'est prêt", 3, ["#00c2ff","#2f6bff"], "bulles"),
-    sc("100 % gratuit, inscription en 1 minute", 3, ["#0b1020","#7c5cff"], "etoiles", "aucun", "ding")]}},
-  {nom: "Coiffeuse : avant / après", musique: "pop", p: {titre: "Transformation au salon", style: "majuscules", description: "Avant / après d'une coupe et couleur au salon.", hashtags: ["#coiffure","#avantapres","#balayage","#salondecoiffure"], scenes: [
-    sc("Elle voulait du changement", 2.5, ["#ff4fd8","#7c5cff"], "bulles", "aucun", "pop"),
-    sc("Avant : longueurs abîmées", 2.5, ["#111827","#5b5bf6"], "uni", "nb"),
-    sc("Balayage et coupe dégradée", 2.8, ["#ffb02e","#ff4fd8"], "confettis", "chaud"),
-    sc("Après : lumineuse !", 2.5, ["#ff4fd8","#ffb02e"], "etoiles", "aucun", "ding"),
-    sc("Prenez rendez-vous en lien bio", 2.7, ["#7c5cff","#00c2ff"], "vagues")]}},
-  {nom: "Restaurant : plat signature", musique: "lofi", p: {titre: "Notre plat signature", style: "encadre", description: "De la cuisine à l'assiette : notre plat signature.", hashtags: ["#restaurant","#faitmaison","#foodtok","#platdujour"], scenes: [
-    sc("Le plat que tout le monde commande", 2.8, ["#ffb02e","#ff4fd8"], "bulles", "chaud", "pop"),
-    sc("Produits frais du marché", 2.6, ["#0ea5a4","#2f6bff"], "vagues", "chaud"),
-    sc("Cuit à la minute", 2.4, ["#111827","#ffb02e"], "etoiles", "cine"),
-    sc("Servi avec amour", 2.4, ["#ff4fd8","#ffb02e"], "confettis", "chaud", "ding"),
-    sc("Réservez votre table ce soir", 2.8, ["#2f6bff","#7c5cff"], "cercles")]}},
-  {nom: "Coach sportif : 3 exercices", musique: "electro", p: {titre: "10 minutes chez soi", style: "neon", description: "3 exercices à faire chez soi, sans matériel.", hashtags: ["#sportmaison","#fitness","#coachsportif","#motivation"], scenes: [
-    sc("10 minutes, zéro matériel", 2.4, ["#0b1020","#2f6bff"], "cercles", "aucun", "boum"),
-    sc("1. Squats : 30 secondes", 2.4, ["#111827","#7c5cff"], "etoiles"),
-    sc("2. Pompes : 20 secondes", 2.4, ["#0b1020","#00c2ff"], "vagues"),
-    sc("3. Gainage : 40 secondes", 2.4, ["#111827","#ff4fd8"], "cercles"),
-    sc("Enregistre et teste demain !", 2.6, ["#2f6bff","#7c5cff"], "confettis", "aucun", "ding")]}}
+// ===== KLIP-IA CATÉGORIES (vraies photos, gardées sur le serveur de Klip-IA) =====
+const VIT = SB_URL + "/storage/v1/object/public/vitrine/";
+const CATEG = [
+  ["coiffure", "Coiffure", 0, "mostafa_meraji"], ["restaurant", "Restaurant", 1, "guillermomuro00"], ["immobilier", "Immobilier", 2, "23555986"],
+  ["artisan", "Artisan", 3, "level17-design"], ["sport", "Sport et coaching", 4, "covantnyc"], ["mode", "Mode", 5, "StockSnap"],
+  ["boulangerie", "Boulangerie", 6, "dni2012"], ["beaute", "Beauté et soins", 7, "OlyaLole"], ["entreprise", "Entreprise", 8, "magnetme"],
+  ["association", "Association", 9, "andreaooi"], ["voyage", "Voyage", 10, "Moroznaya_Photo"], ["mariage", "Mariage et fêtes", 11, "Pexels"]
 ];
-function demoProj(e){ const p = JSON.parse(JSON.stringify(e.p)); if (p.marque){ p.scenes.unshift({id: "intro", kind: "intro", nom: p.marque.nom, compte: p.marque.compte, duree: 1.8, couleurs: ["#0b1020","#5b5bf6"], son: "boum"}); p.scenes.push({id: "outro", kind: "outro", nom: p.marque.nom, compte: p.marque.compte, duree: 2.6, couleurs: ["#2f6bff","#7c5cff"], son: "ding"}) } return p }
-const exProj = EXEMPLES.map(demoProj);
-$("exs").innerHTML = EXEMPLES.map((e, i) => `<div class="ex"><canvas width="360" height="640" data-i="${i}" aria-label="Aperçu animé : ${esc(e.nom)}"></canvas><b>${esc(e.nom)}</b><button class="b3" data-u="${i}">Utiliser ce modèle</button></div>`).join("");
-function drawOn(c2, proj, t){
-  const sv = [cv, cx, S]; cv = c2; cx = c2.getContext("2d"); S = proj;
-  try { const T = total(); t = t % T; const {i, lt, d} = at(t); cx.clearRect(0, 0, cv.width, cv.height); paintAll(i, lt, d) } finally { [cv, cx, S] = sv }
-}
-{
-  const cans = [...document.querySelectorAll("#exs canvas")], vis = new Set(), t0e = performance.now();
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  cans.forEach((c, i) => drawOn(c, exProj[i], 1.2));
-  if (!still && "IntersectionObserver" in window){
-    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)));
-    cans.forEach(c => io.observe(c));
-    const loop = () => { const t = (performance.now() - t0e) / 1000; vis.forEach(c => { const i = +c.dataset.i; drawOn(c, exProj[i], t + i * 1.3) }); requestAnimationFrame(loop) };
-    requestAnimationFrame(loop);
-  }
-}
+$("exs").innerHTML = CATEG.map(([slug, nom, t]) => `<button class="cat" data-t="${t}" aria-label="Créer une vidéo ${esc(nom)}"><img src="${VIT + slug}.jpg" alt="" loading="lazy" decoding="async"><span><b>${esc(nom)}</b><i>${esc(TEMPLATES[t][1])}</i></span></button>`).join("");
+$("catCred").textContent = "Photos : " + CATEG.map(c => c[3]).join(", ") + " (Pixabay).";
 $("exs").onclick = e => {
-  const b = e.target.closest("button[data-u]"); if (!b) return; const ex = EXEMPLES[+b.dataset.u], p = JSON.parse(JSON.stringify(ex.p));
-  stop(); for (const k in media) delete media[k]; delete p.marque; setProject(p);
-  if (ex.p.marque && !getBrand().nom){ S.scenes = exProj[+b.dataset.u].scenes.map(x => ({...x})); sel = -1; renderScenes(); save(); draw(.9) }
-  $("musSel").value = ex.musique; $("genStat").textContent = "Modèle « " + ex.nom + " » chargé : modifiez les textes ou générez votre version.";
-  location.hash = "studio";
+  const b = e.target.closest("button[data-t]"); if (!b) return; const t = TEMPLATES[+b.dataset.t];
+  $("sujet").value = t[1]; $("ton").value = t[2]; $("clipsOn").checked = true;
+  location.hash = "studio"; $("gen").click();
 };
 
 // ===== Acceptation des conditions =====
@@ -1689,7 +1667,7 @@ Exécute sa demande en modifiant le projet. Possibilités :
 - voixoff : le texte COMPLET que la voix off lira, naturel, dans la langue du projet, qui correspond aux scènes (environ 2,3 mots par seconde de vidéo). Renvoie-le toujours si tu modifies les scènes ou si le client parle de voix, de narration ou d'explication.
 - musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules, aucun (aucun = pas de texte sur la vidéo). format parmi 916, 11, 169. titre, description, hashtags.
 - clips : scènes (index dans la nouvelle liste) où mettre un VRAI clip vidéo filmé, avec 2 à 4 mots-clés en anglais pour le chercher dans une banque de vidéos gratuites.
-- dessiner : scènes où dessiner une illustration, avec une description visuelle courte en anglais.
+- dessiner : scènes où mettre une VRAIE PHOTO réaliste (jamais de dessin), avec 2 à 4 mots-clés en anglais pour la chercher dans une banque de photos gratuites.
 - medias : si le client veut des musiques ou sons précis, donne des mots-clés de recherche.
 N'inclus que les champs que tu modifies. N'utilise jamais de musique ou d'image protégée par le droit d'auteur.
 Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en français, chaleureux","scenes":[{"n":0,"texte":"..."}],"musique":"pop","sousTitres":"karaoke","format":"916","titre":"","description":"","voixoff":"texte complet de la voix off","hashtags":["#..."],"clips":[{"scene":0,"recherche":"baker bread oven"}],"dessiner":[{"scene":0,"visuel":"..."}],"motsCles":"mots-clés en anglais si recherche de musique ou son"}`);
@@ -1720,8 +1698,8 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
     }
     const des = (Array.isArray(p.dessiner) ? p.dessiner : []).filter(x => regN[+x.scene] && !media[regN[+x.scene].id]).slice(0, 6);
     if (des.length){
-      $("askStat").textContent = "L'IA dessine " + des.length + " image(s)…";
-      await Promise.all(des.map(x => dessinerUne(regN[+x.scene], String(x.visuel || regN[+x.scene].texte), $("sujet").value.trim() || S.titre, illuJob).catch(() => {})));
+      $("askStat").textContent = "Recherche de " + des.length + " photo(s) réelle(s)…";
+      await Promise.all(des.map(x => { const s2 = regN[+x.scene]; s2.svg = ""; delete illu[s2.id]; return photoPour(s2, String(x.visuel || s2.visuel || s2.texte), true).catch(() => {}) }));
     }
     renderScenes();
     if ((voixChange || /voix|parle|parler|explique|raconte|narrat|commente|dialogue/i.test(q)) && ($("voixOn").checked || /voix|parle|parler|explique|raconte|narrat|commente/i.test(q))){ $("askStat").textContent = "Enregistrement de la voix off…"; if (await voixIA()) html += "<br>🎙️ Voix off ajoutée : touchez Lecture pour l'écouter." }
