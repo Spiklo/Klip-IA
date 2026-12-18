@@ -1547,13 +1547,20 @@ renderProjets();
 // ===== KLIP-IA CATÉGORIES (vraies photos, gardées sur le serveur de Klip-IA) =====
 const VIT = SB_URL + "/storage/v1/object/public/vitrine/";
 const CATEG = [
-  ["coiffure", "Coiffure", 0, "mostafa_meraji"], ["restaurant", "Restaurant", 1, "guillermomuro00"], ["immobilier", "Immobilier", 2, "23555986"],
-  ["artisan", "Artisan", 3, "level17-design"], ["sport", "Sport et coaching", 4, "covantnyc"], ["mode", "Mode", 5, "StockSnap"],
-  ["boulangerie", "Boulangerie", 6, "dni2012"], ["beaute", "Beauté et soins", 7, "OlyaLole"], ["entreprise", "Entreprise", 8, "magnetme"],
-  ["association", "Association", 9, "andreaooi"], ["voyage", "Voyage", 10, "Moroznaya_Photo"], ["mariage", "Mariage et fêtes", 11, "Pexels"]
+  ["coiffure", "Coiffure", 0], ["restaurant", "Restaurant", 1], ["immobilier", "Immobilier", 2],
+  ["artisan", "Artisan", 3], ["sport", "Sport et coaching", 4], ["mode", "Mode", 5],
+  ["boulangerie", "Boulangerie", 6], ["beaute", "Beauté et soins", 7], ["entreprise", "Entreprise", 8],
+  ["association", "Association", 9], ["voyage", "Voyage", 10], ["mariage", "Mariage et fêtes", 11]
 ];
-$("exs").innerHTML = CATEG.map(([slug, nom, t]) => `<button class="kcat" data-t="${t}" aria-label="Créer une vidéo ${esc(nom)}"><img src="${VIT + slug}.jpg" alt="" loading="lazy" decoding="async"><span><b>${esc(nom)}</b><i>${esc(TEMPLATES[t][1])}</i></span></button>`).join("");
-$("catCred").textContent = "Photos : " + CATEG.map(c => c[3]).join(", ") + " (Pixabay).";
+// Photos renouvelées chaque jour sur le serveur avec les nouveautés de Pixabay
+function renderCats(info){
+  const v = info && info.v ? "?v=" + info.v : "?v=" + new Date().toISOString().slice(0, 10);
+  $("exs").innerHTML = CATEG.map(([slug, nom, t]) => `<button class="kcat" data-t="${t}" aria-label="Créer une vidéo ${esc(nom)}"><img src="${VIT + slug}.jpg${v}" alt="" loading="lazy" decoding="async"><span><b>${esc(nom)}</b><i>${esc(TEMPLATES[t][1])}</i></span></button>`).join("");
+  const au = info ? [...new Set(CATEG.map(c => info[c[0]] && info[c[0]].auteur ? info[c[0]].auteur + " (" + info[c[0]].source + ")" : "").filter(Boolean))] : [];
+  $("catCred").textContent = au.length ? "Photos du jour : " + au.join(", ") + ". Renouvelées chaque jour." : "Photos Pixabay, renouvelées chaque jour.";
+}
+renderCats(null);
+fetch(VIT + "vitrine.json?t=" + Math.floor(Date.now() / 3e5)).then(r => r.ok ? r.json() : null).then(d => { if (d) renderCats(d) }).catch(() => {});
 $("exs").onclick = e => {
   const b = e.target.closest("button[data-t]"); if (!b) return; const t = TEMPLATES[+b.dataset.t];
   $("sujet").value = t[1]; $("ton").value = t[2]; $("clipsOn").checked = true;
