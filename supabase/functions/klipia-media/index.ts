@@ -90,7 +90,7 @@ async function openverse(q: string, type: string){
     if (!r.ok) throw r.status;
     const d = await r.json();
     return (d.results || []).filter((a: any) => a.url && OK_HOSTS.test(a.url) && (!a.duration || (type === "music" ? a.duration >= (large ? 15000 : 20000) && a.duration <= 600000 : a.duration <= (large ? 30000 : 6000))))
-      .map((a: any) => ({ id: "ov" + a.id, url: a.url, dur: a.duration ? a.duration / 1000 : 0, titre: a.title || "", auteur: a.creator || "", page: a.foreign_landing_url || "", source: a.source || "Openverse", licence: (a.license || "").toUpperCase(), credit: a.license !== "cc0" && a.license !== "pdm", tags: (a.tags || []).map((t: any) => t.name).join(" ") + " " + (a.title || "") }));
+      .map((a: any) => ({ id: "ov" + a.id, url: a.url, dur: a.duration ? a.duration / 1000 : 0, titre: a.title || "", auteur: a.creator || "", page: a.foreign_landing_url || "", source: ({ wikimedia_audio: "Wikimedia", freesound: "Freesound", jamendo: "Jamendo", ccmixter: "ccMixter", europeana: "Europeana" } as Record<string, string>)[a.source] || String(a.source || "Openverse").replace(/_/g, " ").replace(/^./, (c: string) => c.toUpperCase()), licence: (a.license || "").toUpperCase(), credit: a.license !== "cc0" && a.license !== "pdm", tags: (a.tags || []).map((t: any) => t.name).join(" ") + " " + (a.title || "") }));
   };
   let items = await get("cc0,pdm");
   if (items.length < 4 && Date.now() >= ovKO) { try { items = items.concat(await get("by")) } catch (_) {} }
@@ -148,7 +148,7 @@ async function enAnglais(q: string, type = "videos"): Promise<string> {
         : "Translate this stock video or photo search (any language) into 1 to 3 simple English words describing what should be visible, for a search engine. No commas, no punctuation, nothing else.\n\n") + q }] }) });
     clearTimeout(t);
     if (!r.ok) return q;
-    const d = await r.json(); const en = String((d?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join(" ")).split(/[,;\n]/)[0].replace(/["'.]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    const d = await r.json(); const en = String((d?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join(" ")).split(/[,;\n]/)[0].replace(/["'.]/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 5).join(" ").slice(0, 60);
     if (en) { trads.set(tk, en); if (trads.size > 500) trads.clear(); return en }
   } catch (_) {}
   return q;
@@ -195,7 +195,7 @@ Deno.serve(async (req) => {
       ]);
       items = items.concat(ov, cm); if (type === "music") tent++;
       if (fs) { try { items = items.concat(await freesound(fs, q, type)) } catch (e) { errs.push("freesound " + e) } }
-      if (!items.length && qo !== q) { try { items = await openverse(qo, type) } catch (_) {} }
+      if (qo !== q) { try { items = (await openverse(qo, type)).concat(items) } catch (_) {} }
     } else {
       if (!pix && !pex) return json(req, { error: "not_configured" }, 503);
       tent = (pix ? 1 : 0) + (pex && Date.now() > pexKO ? 1 : 0);

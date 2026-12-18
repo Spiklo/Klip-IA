@@ -2279,7 +2279,7 @@ async function micEnregistrer(field, b, t, base){
   function rendreBib(){
     const r = sh.querySelector("#bibR"), sr = sh.querySelector("#bibSrcs"); if (!r) return;
     const srcs = [...new Set(bib.items.map(x => x.source || "Web"))];
-    const info = bib.en && bib.en.toLowerCase() !== bib.q.toLowerCase() ? `<p class="nt">Recherché sur les banques libres avec : « ${esc(bib.en)} »${bib.type === "music" ? ". Les musiques de films et les chansons connues sont protégées : Klip-IA propose des musiques libres dans le même style." : "."}</p>` : "";
+    const info = bib.en && bib.en.toLowerCase() !== bib.q.toLowerCase() ? `<p class="nt">Recherché sur les banques libres avec : « ${esc(bib.en)} »${bib.type === "music" ? ". Les chansons et musiques de films récentes sont protégées : s'il n'en existe pas de version libre, Klip-IA propose le même style." : "."}</p>` : "";
     sr.innerHTML = info + (srcs.length > 1 ? `<div class="lb">Sources</div>` + chips([["Tout", "Tout (" + bib.items.length + ")"], ...srcs.map(x => [x, x])], bib.src, "bibSrc") : "");
     const list = bib.items.map((x, k) => [x, k]).filter(([x]) => bib.src === "Tout" || (x.source || "Web") === bib.src);
     if (!list.length){ r.innerHTML = `<p class="nt">Aucun résultat. Essayez d'autres mots (en anglais, il y a souvent plus de choix).</p>`; return }
