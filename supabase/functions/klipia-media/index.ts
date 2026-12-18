@@ -1,4 +1,4 @@
-import { cors, hit, json, member } from "./common.ts";
+import { cors, hit, json, member, evt } from "./common.ts";
 // Fichiers autorisés à passer par le proxy (vidéos, photos, musiques, sons)
 const OK_HOSTS = /^https:\/\/((videos|images)\.pexels\.com|cdn\.pixabay\.com|pixabay\.com\/get|cdn\.freesound\.org|freesound\.org\/data|upload\.wikimedia\.org|([\w-]+\.)?storage\.jamendo\.com|mp3l\.jamendo\.com|ccmixter\.org\/content)\//;
 const clean = (v?: string) => (v || "").trim().replace(/^["']|["']$/g, "");
@@ -129,6 +129,7 @@ Deno.serve(async (req) => {
     const seen = new Set<string>();
     items = items.filter(x => !seen.has(x.url) && seen.add(x.url)).map(x => { const s = score(qw, x.tags) - (x._o || 0); delete x._o; return { ...x, score: Math.round(s * 100) / 100 } });
     items.sort((a, b) => b.score - a.score);
+    if (errs.some(e => e === 401 || e === 403) && (type === "videos" || type === "photos")) await evt("media_error", errs.map(String).join(","));
     if (!items.length && errs.length) return json(req, { error: "media_error", status: errs.map(String) }, 502);
     if (items.length) await cachePut(ck, items);
   }

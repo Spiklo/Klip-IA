@@ -41,3 +41,11 @@ export async function member(req: Request): Promise<string | null> {
   const rows = await m.json();
   return Array.isArray(rows) && rows.length ? id : null;
 }
+
+// Note un incident (crédit épuisé, clé refusée…) pour la veille par e-mail
+export async function evt(kind: string, detail = "") {
+  try {
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    await fetch(url + "/rest/v1/klipia_events", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: JSON.stringify({ kind, detail: detail.slice(0, 300) }) });
+  } catch (_) {}
+}

@@ -1,0 +1,44 @@
+import { cors, hit, json, member, evt } from "./common.ts";
+const MODEL = "claude-haiku-5-5";
+const clean = (v?: string) => (v || "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
+async function ask(key: string, body: any) {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  let d: any = null; try { d = await r.json() } catch { }
+  return { r, d };
+}
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+  if (req.method !== "POST") return json(req, { error: "method" }, 405);
+  const key = clean(Deno.env.get("ANTHROPIC_API_KEY"));
+  if (!key) return json(req, { error: "not_configured" }, 503);
+  let b: any; try { b = await req.json() } catch { return json(req, { error: "bad_request" }, 400) }
+  const prompt = String(b?.prompt || "").slice(0, 12000);
+  if (!prompt) return json(req, { error: "bad_request" }, 400);
+  const w = await member(req);
+  if (!w) return json(req, { error: "login_required" }, 401);
+  if (!(await hit(w, "ai", 80, 3000))) return json(req, { error: "rate_limited" }, 429);
+  const web = !!b?.web && (await hit(w, "web", 10, 300));
+  const body: any = {
+    model: MODEL,
+    max_tokens: Math.min(4000, Math.max(200, +b?.max || 2500)),
+    system: "Tu es l'IA du site Klip-IA, éditeur gratuit de vidéos courtes. Tu refuses tout contenu illégal, haineux, sexuel ou dangereux. Quand on te demande du JSON, tu réponds uniquement avec du JSON valide, sans texte autour.",
+    messages: [{ role: "user", content: prompt }],
+  };
+  if (web) body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }];
+  let { r, d } = await ask(key, body);
+  if (!r.ok && web && r.status === 400) { delete body.tools; ({ r, d } = await ask(key, body)); }
+  if (!r.ok) {
+    const t = d?.error?.type || "", m = String(d?.error?.message || "").slice(0, 300);
+    console.log("anthropic_error", r.status, t, m, "keylen=" + key.length, "prefix=" + key.slice(0, 7));
+    if (r.status === 429) return json(req, { error: "rate_limited" }, 429);
+    const code = r.status === 401 ? "bad_key" : /credit|billing|balance/i.test(m) ? "no_credit" : "ai_error";
+    if (code !== "ai_error") await evt("ai_" + code, m);
+    return json(req, { error: code, status: r.status, type: t }, 502);
+  }
+  const text = (d?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("");
+  return json(req, { text });
+});
