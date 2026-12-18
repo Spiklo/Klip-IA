@@ -225,60 +225,67 @@ footer a{color:inherit}
 #cguM label{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:15px;margin:14px 0}
 #cguM input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:#5b5bf6}
 #cguM a{color:#3b3fd8;font-weight:600}
-/* ===== Montage plein écran (style TikTok) ===== */
+/* ===== Montage plein écran (style CapCut) ===== */
 #phone canvas{cursor:zoom-in}
-.fsTap{position:absolute;right:16px;top:16px;z-index:2;background:#0b1020b3;color:#fff;border:0;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;pointer-events:none}
 .phone{position:relative}
-.fse{position:fixed;inset:0;z-index:19;background:#05070f;color:#fff;display:flex;flex-direction:column;overscroll-behavior:contain;touch-action:manipulation}
+.fsTap{position:absolute;right:16px;top:16px;z-index:2;background:#0b1020b3;color:#fff;border:0;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;pointer-events:none}
+.fse{position:fixed;inset:0;z-index:19;background:#111214;color:#fff;display:flex;flex-direction:column;overscroll-behavior:contain;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .fse[hidden]{display:none}
 .fse button{font:inherit;color:inherit;cursor:pointer}
-.fseTop{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));position:relative;z-index:3}
-.fseX{width:44px;height:44px;border:0;background:none;font-size:42px;line-height:1;display:grid;place-items:center;flex:none}
-.fseMus{flex:1;min-width:0;display:flex;justify-content:center}
-.fseMus>div{display:flex;align-items:center;max-width:100%;background:#ffffff26;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;overflow:hidden}
-.fseMus button{border:0;background:none;padding:9px 12px;font-weight:700;font-size:15px;min-height:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
-.fseMus button+button{border-left:1px solid #ffffff40;padding:9px 13px;flex:none}
+.fse svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.fseTop{display:flex;align-items:center;gap:10px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
+.fseTop .x{width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
+.fseTop .tt{flex:1;min-width:0;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;color:#ffffffcc}
+.fseTop .ex{border:0;border-radius:12px;background:var(--grad);font-weight:700;font-size:16px;padding:10px 18px;min-height:44px}
 .fseStage{flex:1;min-height:0;position:relative}
-.fseStage canvas{position:absolute;top:0;bottom:0;left:10px;right:72px;margin:auto;max-width:calc(100% - 82px);max-height:100%;width:auto!important;height:auto!important;border-radius:16px;cursor:pointer}
-.fsePlay{position:absolute;top:0;bottom:0;left:10px;right:72px;margin:auto;width:76px;height:76px;border-radius:50%;background:#0008;border:0;font-size:32px;display:grid;place-items:center;pointer-events:none;padding-left:6px}
-.fseTools{position:absolute;right:6px;top:max(64px,calc(env(safe-area-inset-top) + 58px));bottom:150px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;overflow-y:auto;scrollbar-width:none;padding:4px 2px}
+.fseStage canvas{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;width:auto!important;height:auto!important;border-radius:0;cursor:pointer}
+.fseCtl{display:flex;align-items:center;padding:6px 14px}
+.fseCtl button{border:0;background:none;width:46px;height:44px;display:grid;place-items:center}
+.fseCtl button:disabled{opacity:.35}
+.fseCtl .pp{margin:0 auto}
+.fseCtl .pp svg{width:30px;height:30px}
+.fseTime{display:flex;align-items:center;gap:6px;padding:0 14px;font-size:14px;color:#ffffffe6;font-variant-numeric:tabular-nums;height:24px}
+.fseTime span{color:#ffffff80}
+.fseTl{position:relative;height:192px;flex:none}
+.fseTl .tsc{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fseTl .tsc::-webkit-scrollbar{display:none}
+.fseTl .in{position:relative;height:100%}
+.fseTl .head{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;border-radius:2px;z-index:3;pointer-events:none;box-shadow:0 0 6px #000}
+.fseRu{position:absolute;top:0;height:22px;font-size:12px;color:#ffffff80}
+.fseRu i{position:absolute;top:4px;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.fseRu b{position:absolute;top:10px;width:3px;height:3px;border-radius:50%;background:#ffffff60;transform:translateX(-50%)}
+.fseTr{position:absolute;left:0;height:0}
+.fseBl{position:absolute;top:0;border-radius:8px;overflow:hidden;display:flex;align-items:center;gap:6px;padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap;border:2px solid transparent;cursor:pointer;color:#fff}
+.fseBl.clip{height:62px;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-shadow:0 1px 3px #0009;white-space:normal;line-height:1.2}
+.fseBl.clip em{font-style:normal;font-size:20px;line-height:1}
+.fseBl.clip span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fseBl.on{border-color:#fff;box-shadow:0 0 0 1px #000}
+.fseBl.mus{height:34px;background:#1f5f66}
+.fseBl.vx{height:34px;background:#3b3fd8}
+.fseBl.txt{height:34px;background:#e8730c}
+.fseBl.none{height:34px;background:#ffffff10;border:1.5px dashed #ffffff40;color:#ffffffa0}
+.fseAdd{position:absolute;top:0;width:52px;height:62px;border-radius:10px;border:0;background:#fff;color:#111;font-size:30px;line-height:1;display:grid;place-items:center}
+.fseTools{display:flex;overflow-x:auto;scrollbar-width:none;padding:8px 4px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid #ffffff14;flex:none}
 .fseTools::-webkit-scrollbar{display:none}
-.fseTools button{border:0;background:none;width:62px;display:grid;justify-items:center;gap:1px;padding:5px 0;flex:none}
-.fseTools button i{font-style:normal;font-size:25px;line-height:1.1;filter:drop-shadow(0 1px 3px #000a)}
-.fseTools button i.aa{font:700 24px "Space Grotesk",sans-serif}
-.fseTools button span{font-size:10.5px;font-weight:600;text-shadow:0 1px 3px #000;line-height:1.15}
-.fseTools button.on i{transform:scale(1.12)}
-.fseBot{padding:8px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom));position:relative;z-index:3;display:grid;gap:9px}
-.fseScn{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
-.fseScn::-webkit-scrollbar{display:none}
-.fseScn button{flex:none;min-width:44px;height:40px;border-radius:10px;border:1.5px solid #ffffff40;background:#ffffff14;font-weight:700;font-size:14px;padding:0 10px}
-.fseScn button.on{border-color:#fff;background:var(--grad)}
-.fseScn button.add{border-style:dashed}
-.fseSeek{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;margin:0}
-.fseSeek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#7c5cff var(--p,0%),#ffffff40 var(--p,0%))}
-.fseSeek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;margin-top:-7px;box-shadow:0 1px 4px #0008}
-.fseSeek::-moz-range-track{height:4px;border-radius:2px;background:#ffffff40}
-.fseSeek::-moz-range-progress{height:4px;background:#7c5cff}
-.fseRow{display:flex;gap:10px;align-items:center}
-.fseRow .t{font-size:13px;color:#ffffffb3;min-width:76px;font-variant-numeric:tabular-nums}
-.fseRow .pp{width:48px;height:48px;border-radius:50%;border:0;background:#ffffff26;font-size:20px;flex:none}
-.fseRow .ok{flex:1;min-height:48px;border:0;border-radius:999px;background:var(--grad);font-weight:700;font-size:16px;box-shadow:var(--glow)}
-.fseSh{position:relative;flex:none;z-index:5;max-height:46vh!important;background:#121626f2;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:22px 22px 0 0;padding:14px 16px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-height:52vh;overflow-y:auto;box-shadow:0 -20px 50px #0009}
+.fseTools button{flex:none;width:76px;border:0;background:none;display:grid;justify-items:center;gap:5px;padding:6px 0;font-size:13px;font-weight:600}
+.fseTools button.on{color:#7fd6ff}
+.fse.shOn .fseTools,.fse.shOn .fseTl,.fse.shOn .fseTime{display:none}
+.fse.solo .fseTools,.fse.solo .fseTl,.fse.solo .fseTime{display:none}
+.fseSh{position:relative;flex:none;z-index:5;background:#1c1d21;border-radius:20px 20px 0 0;padding:14px 16px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-height:46vh;overflow-y:auto;box-shadow:0 -10px 30px #0008}
 .fseSh[hidden]{display:none}
-.fse.shOn .fseBot{display:none}
-.fseSh .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.fseSh .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .fseSh .hd b{flex:1;font-size:17px}
-.fseSh .hd button{border:0;background:#ffffff1f;border-radius:999px;padding:7px 14px;font-weight:700;min-height:38px}
-.fseSh .lb{font-size:13px;color:#ffffffb3;margin:10px 0 6px;font-weight:600}
+.fseSh .hd button{border:0;background:#ffffff1f;border-radius:999px;padding:7px 16px;font-weight:700;min-height:38px}
+.fseSh .lb{font-size:13px;color:#ffffffb3;margin:12px 0 6px;font-weight:600}
 .fseSh .ch{display:flex;flex-wrap:wrap;gap:7px}
 .fseSh .ch button{border:1px solid #ffffff33;background:#ffffff12;border-radius:999px;padding:8px 13px;min-height:40px;font-size:14px}
-.fseSh .ch button.on{background:#fff;color:#0b1020;border-color:#fff;font-weight:700}
+.fseSh .ch button.on{background:#fff;color:#111;border-color:#fff;font-weight:700}
 .fseSh .ch.emo button{font-size:24px;padding:4px 9px;min-width:48px}
-.fseSh textarea{width:100%;background:#ffffff12;border:1px solid #ffffff33;color:#fff;border-radius:14px;padding:11px 13px;min-height:74px;font:inherit;font-size:16px}
+.fseSh textarea{width:100%;background:#ffffff12;border:1px solid #ffffff33;color:#fff;border-radius:14px;padding:11px 13px;min-height:74px;font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
 .fseSh .big{width:100%;min-height:46px;border:0;border-radius:999px;background:var(--grad);font-weight:700;margin-top:10px}
 .fseSh .sec{width:100%;min-height:44px;border:1px solid #ffffff33;border-radius:999px;background:#ffffff12;font-weight:600;margin-top:8px}
 .fseSh .nt{font-size:13px;color:#ffffffb3;margin:8px 0 0}
-.fseMsg{position:absolute;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 64px));transform:translateX(-50%);z-index:6;background:#000c;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;max-width:86vw;text-align:center;pointer-events:none;transition:opacity .3s}
+.fseMsg{position:absolute;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);z-index:6;background:#000c;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;max-width:86vw;text-align:center;pointer-events:none;transition:opacity .3s}
 body.fsOn{overflow:hidden}
 </style>
 </head>
@@ -586,33 +593,28 @@ body.fsOn{overflow:hidden}
 <footer class="w">Klip-IA, plateforme gratuite de création par IA · <a href="#mentions">Mentions légales</a> · <a href="#confidentialite">Confidentialité</a> · <a href="#cgu">Conditions</a> · <a href="#" id="aOut" hidden>Se déconnecter</a><br>Clips gratuits fournis par Pixabay et Pexels.</footer>
 <div class="fse" id="fse" hidden role="dialog" aria-modal="true" aria-label="Montage en plein écran">
  <div class="fseTop">
-  <button class="fseX" id="fseX" aria-label="Fermer le plein écran">‹</button>
-  <div class="fseMus"><div><button id="fseMusB" data-t="mus">♪ Musique</button><button id="fseMusX" aria-label="Retirer la musique">✕</button></div></div>
-  <div style="width:44px;flex:none"></div>
+  <button class="x" id="fseX" aria-label="Fermer le montage"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="tt" id="fseTitre"></div>
+  <button class="ex" id="fseOk">Exporter</button>
  </div>
- <div class="fseStage" id="fseStage"><button class="fsePlay" id="fsePlay" aria-hidden="true" tabindex="-1">▶</button></div>
+ <div class="fseStage" id="fseStage"></div>
+ <div class="fseCtl">
+  <button id="fseSolo" aria-label="Aperçu seul"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="pp" id="fsePP" aria-label="Lecture"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+  <button id="fseUndo" aria-label="Annuler la dernière modification"><svg viewBox="0 0 24 24"><path d="M9 7H15a5 5 0 010 10H8M9 7l3-3M9 7l3 3"/></svg></button>
+ </div>
+ <div class="fseTime"><b id="fseT0">00:00</b><span>/</span><span id="fseT1">00:00</span></div>
+ <div class="fseTl" id="fseTl"><div class="tsc" id="fseSc"><div class="in" id="fseIn"></div></div><div class="head"></div></div>
  <div class="fseTools" id="fseTools">
-  <button data-t="ia"><i>✨</i><span>IA</span></button>
-  <button data-t="clip"><i>🎬</i><span>Clip</span></button>
-  <button data-t="txt"><i class="aa">Aa</i><span>Texte</span></button>
-  <button data-t="emo"><i>😀</i><span>Stickers</span></button>
-  <button data-t="fx"><i>💫</i><span>Effets</span></button>
-  <button data-t="flt"><i>🎨</i><span>Filtres</span></button>
-  <button data-t="voix"><i>🎙️</i><span>Voix</span></button>
-  <button data-t="mus"><i>🎵</i><span>Musique</span></button>
-  <button data-t="dur"><i>⏱️</i><span>Durée</span></button>
-  <button data-t="scn"><i>🎞️</i><span>Scènes</span></button>
-  <button data-t="fmt"><i>📐</i><span>Format</span></button>
-  <button data-t="sub"><i>💬</i><span>Sous-titres</span></button>
- </div>
- <div class="fseBot">
-  <div class="fseScn" id="fseScn"></div>
-  <input type="range" class="fseSeek" id="fseSeek" min="0" max="1000" value="0" aria-label="Position dans la vidéo">
-  <div class="fseRow">
-   <button class="pp" id="fsePP" aria-label="Lecture">▶</button>
-   <span class="t" id="fseT">0:00 / 0:00</span>
-   <button class="ok" id="fseOk">Valider ✓</button>
-  </div>
+  <button data-t="edit"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16L18 3M16 16L6 3"/></svg>Modifier</button>
+  <button data-t="son"><svg viewBox="0 0 24 24"><circle cx="8" cy="18" r="3"/><path d="M11 18V4l8 3"/></svg>Son</button>
+  <button data-t="txt"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v15M9 20h6"/></svg>Texte</button>
+  <button data-t="fx"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg>Effets</button>
+  <button data-t="sup"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 16l5-5 4 4 2-2 5 5M15 9h.01"/></svg>Superposition</button>
+  <button data-t="sub"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/></svg>Légendes</button>
+  <button data-t="flt"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.5"/><circle cx="8" cy="15" r="4.5"/><circle cx="16" cy="15" r="4.5"/></svg>Filtres</button>
+  <button data-t="ia"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>IA</button>
+  <button data-t="fmt"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/></svg>Format</button>
  </div>
  <div class="fseSh" id="fseSh" hidden></div>
  <div class="fseMsg" id="fseMsg" style="opacity:0"></div>
@@ -1927,28 +1929,31 @@ if (!subsOn() && S.style !== "aucun"){ lastSub = S.style; S.style = "aucun"; $("
 setFormat();
 $("format").addEventListener("change", setFormat);
 { let d = null; try { d = JSON.parse(localStorage.getItem("klipia.tendances")) } catch(e){} renderTrends(d) }
-// ===== Montage plein écran (style TikTok) =====
+// ===== Montage plein écran (style CapCut) =====
 (() => {
-  const F = $("fse"), stage = $("fseStage"), sh = $("fseSh"), phone = $("phone");
-  let open = false, tool = "", rafU = 0, lastN = -1, lastI = -1, lastMus = "", msgT = 0;
+  const F = $("fse"), stage = $("fseStage"), sh = $("fseSh"), phone = $("phone"), sc = $("fseSc"), inn = $("fseIn");
+  const PX = 56;
+  let open = false, tool = "", rafU = 0, lastI = -1, cle = "", cleT = 0, msgT = 0, touche = false, libreJusque = 0, progJusque = 0;
   const EMOS = ["✨","🔥","🚀","💥","⭐","🎉","❤️","😍","😂","🤩","😎","👍","👉","🙌","👏","💯","✅","📍","🎯","💡","🛍️","🎁","💰","🏆","🌟","☀️","🌙","🌊","🌴","🌸","🍀","🍕","🥐","☕","🍰","💅","✂️","💪","🏠","🚗","✈️","📸","🎬","🎵","📢","⏰","📞","💬"];
+  const IC_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>', IC_PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
   const tip = document.createElement("span"); tip.className = "fsTap"; tip.textContent = "⤢ Toucher pour monter"; phone.appendChild(tip);
-  const fmtT = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") };
+  const mmss = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") };
   const curI = () => (S.scenes && S.scenes.length) ? at(cur).i : -1;
-  const curSc = () => S.scenes[curI()];
   const regs = () => S.scenes.filter(x => !x.kind);
+  const numDe = i => i + 1 - (S.scenes[0] && S.scenes[0].kind ? 1 : 0);
   const vueDe = i => startOf(i) + Math.min(1.2, (+S.scenes[i].duree || 1) * .8);
   function msg(t, ms){ const m = $("fseMsg"); m.textContent = t; m.style.opacity = t ? 1 : 0; clearTimeout(msgT); if (t && ms !== 0) msgT = setTimeout(() => m.style.opacity = 0, ms || 2600) }
-  function maj(i){ renderScenes(); renderMeta(); save(); if (!playing) draw(i == null ? cur : vueDe(i)) }
+  function maj(i){ renderScenes(); renderMeta(); save(); cle = ""; if (!playing) draw(i == null ? cur : vueDe(i)) }
   function voir(i){ stop(); draw(vueDe(i)) }
+  const jouer = () => playing ? stop() : play(cur >= total() - .05 ? 0 : cur);
 
   function ouvrir(){
     if (!S.scenes || !S.scenes.length || open) return;
     open = true; stop();
-    stage.insertBefore(cv, $("fsePlay"));
-    F.hidden = false; document.body.classList.add("fsOn");
+    stage.appendChild(cv);
+    F.hidden = false; document.body.classList.add("fsOn"); F.classList.remove("solo");
     try { history.pushState({klipFs: 1}, "") } catch(e){}
-    lastN = -1; boucle(); draw(cur);
+    cle = ""; lastI = -1; boucle(); draw(cur);
   }
   function fermer(retour){
     if (!open) return;
@@ -1959,99 +1964,117 @@ $("format").addEventListener("change", setFormat);
     renderScenes(); draw(cur);
   }
   addEventListener("popstate", () => { if (open) fermer(false) });
-  cv.addEventListener("click", () => {
-    if (!open){ ouvrir(); return }
-    if (!sh.hidden){ fermerSh(); return }
-    playing ? stop() : play(cur >= total() - .05 ? 0 : cur);
-  });
+  cv.addEventListener("click", () => { if (!open){ ouvrir(); return } if (!sh.hidden){ fermerSh(); return } jouer() });
   $("fseX").onclick = () => fermer();
-  $("fsePP").onclick = () => playing ? stop() : play(cur >= total() - .05 ? 0 : cur);
-  $("fseSeek").oninput = e => { stop(); draw(Math.min(total() - .01, e.target.value / 1000 * total())) };
+  $("fsePP").onclick = jouer;
+  $("fseSolo").onclick = () => { fermerSh(); F.classList.toggle("solo") };
+  $("fseUndo").onclick = () => { if ($("undo").disabled) return; stop(); $("undo").click(); cle = ""; msg("Modification annulée") };
   $("fseOk").onclick = () => { fermer(); setTimeout(() => { $("exp").scrollIntoView({block: "center"}); $("exp").click() }, 60) };
-  $("fseMusX").onclick = () => { $("musSel").value = "aucune"; $("musSel").onchange(); msg("Musique retirée") };
-  $("fseScn").onclick = e => {
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.classList.contains("add")){ $("add").click(); const i = S.scenes.findLastIndex(x => !x.kind); lastN = -1; voir(i); renderScenes(); msg("Scène ajoutée"); return }
-    voir(+b.dataset.i);
-  };
   addEventListener("keydown", e => { if (e.key === "Escape" && open){ if (!sh.hidden) fermerSh(); else fermer() } });
 
-  // Mise à jour de l'interface pendant la lecture
+  // Frise (timeline) : on la fait défiler pour se déplacer dans la vidéo
+  sc.addEventListener("touchstart", () => { touche = true; stop() }, {passive: true});
+  sc.addEventListener("touchend", () => { touche = false; libreJusque = performance.now() + 900 }, {passive: true});
+  sc.addEventListener("pointerdown", e => { if (e.pointerType === "mouse"){ touche = true; stop() } });
+  addEventListener("pointerup", () => { if (touche){ touche = false; libreJusque = performance.now() + 300 } });
+  sc.addEventListener("wheel", () => { stop(); libreJusque = performance.now() + 300 }, {passive: true});
+  sc.addEventListener("scroll", () => {
+    if (performance.now() < progJusque) return;
+    if (!touche && performance.now() > libreJusque) return;
+    if (playing) stop();
+    draw(Math.max(0, Math.min(total() - .01, sc.scrollLeft / PX)));
+  }, {passive: true});
+  inn.addEventListener("click", e => {
+    const b = e.target.closest("[data-i],[data-k]"); if (!b) return;
+    if (b.dataset.k === "add"){ ajouter(); return }
+    if (b.dataset.k === "son"){ outil("son"); return }
+    if (b.dataset.k === "txt"){ voir(+b.dataset.i); outil("txt"); return }
+    const i = +b.dataset.i; voir(i); outil("edit");
+  });
+  function ajouter(){ $("add").click(); const i = S.scenes.findLastIndex(x => !x.kind); cle = ""; voir(i); renderScenes(); msg("Scène ajoutée") }
+
+  function frise(){
+    const W = sc.clientWidth || 360, T = total(), pad = W / 2;
+    const v = $("musSel").value, mt = v === "web" && musInfo ? (musInfo.titre || "Musique réelle") : v === "aucune" ? "" : ($("musSel").selectedOptions[0] || {}).text || "";
+    let h = `<div class="fseRu" style="left:${pad}px;width:${T * PX}px">`;
+    for (let s = 0; s <= T + .01; s += 1) h += s % 2 === 0 ? `<i style="left:${s * PX}px">${mmss(s)}</i>` : `<b style="left:${s * PX}px"></b>`;
+    h += `</div><div class="fseTr" style="top:30px">`;
+    S.scenes.forEach((s, i) => {
+      const c = s.couleurs || PAL[0], x = pad + startOf(i) * PX, w = Math.max(20, (+s.duree || 1) * PX - 3);
+      const lab = s.kind ? (s.kind === "intro" ? "Ouverture" : "Fin") : (s.texte || "Scène " + numDe(i));
+      h += `<div class="fseBl clip" data-i="${i}" style="left:${x}px;width:${w}px;background:linear-gradient(135deg,${esc(c[0])},${esc(c[1] || c[0])})"><em>${media[s.id] ? (media[s.id].kind === "video" ? "🎬" : "📷") : esc(s.emoji || "")}</em><span>${esc(lab)}</span></div>`;
+    });
+    h += `<button class="fseAdd" data-k="add" aria-label="Ajouter une scène" style="left:${pad + T * PX + 6}px">＋</button></div>`;
+    h += `<div class="fseTr" style="top:98px">` + (mt ? `<div class="fseBl mus" data-k="son" style="left:${pad}px;width:${T * PX - 3}px">♪ ${esc(mt.replace(/\s*\((générée|fichier)\)/, ""))}</div>` : `<div class="fseBl none" data-k="son" style="left:${pad}px;width:${Math.min(T * PX, 220)}px">♪ Ajouter une musique</div>`) + `</div>`;
+    h += `<div class="fseTr" style="top:136px">` + (voiceBuf ? `<div class="fseBl vx" data-k="son" style="left:${pad}px;width:${Math.min(T, voiceBuf.duration) * PX - 3}px">🎙️ Voix off</div>` : ``);
+    S.scenes.forEach((s, i) => { if (s.kind || !s.texte || voiceBuf) return; h += `<div class="fseBl txt" data-k="txt" data-i="${i}" style="left:${pad + startOf(i) * PX}px;width:${Math.max(20, (+s.duree || 1) * PX - 3)}px">T ${esc(s.texte)}</div>` });
+    h += `</div>`;
+    inn.style.width = (W + T * PX + 70) + "px";
+    inn.innerHTML = h; lastI = -1;
+  }
+
   function boucle(){
     if (!open) return;
-    const T = total(), p = Math.min(1, cur / T), sk = $("fseSeek");
-    if (document.activeElement !== sk) sk.value = Math.round(p * 1000);
-    sk.style.setProperty("--p", (p * 100).toFixed(1) + "%");
-    $("fseT").textContent = fmtT(cur) + " / " + fmtT(T);
-    $("fsePP").textContent = playing ? "❚❚" : "▶"; $("fsePP").setAttribute("aria-label", playing ? "Pause" : "Lecture");
-    $("fsePlay").style.display = playing || !sh.hidden ? "none" : "grid";
-    F.classList.toggle("shOn", !sh.hidden); $("fseTools").style.bottom = ((sh.hidden ? F.querySelector(".fseBot").offsetHeight : sh.offsetHeight) + 6) + "px";
-    const n = S.scenes.length, i = curI();
-    if (n !== lastN){
-      lastN = n;
-      $("fseScn").innerHTML = S.scenes.map((s, j) => `<button data-i="${j}" aria-label="Scène ${j + 1}">${s.kind ? (s.kind === "intro" ? "Début" : "Fin") : j + 1 - (S.scenes[0] && S.scenes[0].kind ? 1 : 0)}</button>`).join("") + `<button class="add" aria-label="Ajouter une scène">＋</button>`;
-      lastI = -1;
+    const T = total(), now = performance.now();
+    $("fseT0").textContent = mmss(cur); $("fseT1").textContent = mmss(T);
+    $("fsePP").innerHTML = playing ? IC_PAUSE : IC_PLAY; $("fsePP").setAttribute("aria-label", playing ? "Pause" : "Lecture");
+    $("fseUndo").disabled = $("undo").disabled;
+    $("fseTitre").textContent = S.titre || "";
+    F.classList.toggle("shOn", !sh.hidden);
+    if (!sh.hidden || F.classList.contains("solo")){ rafU = requestAnimationFrame(boucle); return }
+    if (now - cleT > 250){
+      cleT = now;
+      const k = JSON.stringify([S.scenes.map(s => [s.id, s.duree, s.texte, s.couleurs, s.emoji, s.kind, !!media[s.id]]), $("musSel").value, musInfo && musInfo.url, voiceBuf && voiceBuf.duration, sc.clientWidth]);
+      if (k !== cle){ cle = k; frise() }
     }
-    if (i !== lastI){
-      lastI = i; [...$("fseScn").children].forEach((b, j) => b.classList.toggle("on", j === i));
-      const on = $("fseScn").children[i]; if (on && on.scrollIntoView) on.scrollIntoView({block: "nearest", inline: "center"});
-      if (!sh.hidden && tool && tool !== "mus" && tool !== "fmt" && tool !== "sub" && tool !== "ia" && tool !== "voix" && !playing) outil(tool);
-    }
-    const v = $("musSel").value, mt = v === "web" && musInfo ? (musInfo.titre || "Musique réelle") : v === "aucune" ? "Ajouter une musique" : ($("musSel").selectedOptions[0] || {}).text || "Musique";
-    if (mt !== lastMus){ lastMus = mt; $("fseMusB").textContent = "♪ " + mt.replace(/\s*\((générée|fichier)\)/, "") }
-    if (tool === "ia" && !sh.hidden){ const s = sh.querySelector("#fseIaSt"); if (s) s.textContent = $("askStat").textContent }
-    if (tool === "voix" && !sh.hidden){ const s = sh.querySelector("#fseVxSt"); if (s) s.textContent = $("voiceName").textContent }
+    if (!touche && now > libreJusque){ const x = Math.round(cur * PX); if (Math.abs(sc.scrollLeft - x) > 1){ progJusque = now + 120; sc.scrollLeft = x } }
+    const i = curI();
+    if (i !== lastI){ lastI = i; inn.querySelectorAll(".fseBl.clip").forEach(b => b.classList.toggle("on", +b.dataset.i === i)) }
     rafU = requestAnimationFrame(boucle);
   }
 
-  // Feuille d'outils
-  function fermerSh(){ sh.hidden = true; sh.innerHTML = ""; tool = ""; [...$("fseTools").children].forEach(b => b.classList.remove("on")) }
+  // Panneaux d'outils
+  function fermerSh(){ sh.hidden = true; sh.innerHTML = ""; tool = ""; F.classList.remove("shOn"); [...$("fseTools").children].forEach(b => b.classList.remove("on")); cle = "" }
   const chips = (list, val, a, cls) => `<div class="ch${cls ? " " + cls : ""}">${list.map(([v, l]) => `<button data-a="${a}" data-v="${esc(v)}" class="${String(val) === String(v) ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`;
-  function feuille(titre, html){
-    sh.innerHTML = `<div class="hd"><b>${esc(titre)}</b><button data-a="ok">OK</button></div>` + html;
-    sh.hidden = false;
-  }
+  function feuille(titre, html){ sh.innerHTML = `<div class="hd"><b>${esc(titre)}</b><button data-a="ok">OK</button></div>` + html; sh.hidden = false; F.classList.add("shOn") }
   function outil(t){
-    stop(); tool = t;
+    stop(); tool = t; F.classList.remove("solo");
     [...$("fseTools").children].forEach(b => b.classList.toggle("on", b.dataset.t === t));
-    const i = curI(), s = S.scenes[i], k = s && s.kind, num = i + 1 - (S.scenes[0] && S.scenes[0].kind ? 1 : 0);
-    const scT = s ? (k ? (k === "intro" ? "Ouverture" : "Fin") : "Scène " + num) : "";
-    const parScene = ["clip","txt","emo","fx","flt","dur"].includes(t);
-    if (parScene && k){ feuille(scT, `<p class="nt">L'ouverture et la fin se modifient dans « Ma marque ». Choisissez une autre scène en bas.</p>`); return }
-    if (t === "mus"){
-      const opts = [...$("musSel").options].map(o => [o.value, o.text]);
-      feuille("Musique", chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW">🔄 Une autre vraie musique</button><p class="nt">${esc($("musName").textContent)}</p>`);
-    } else if (t === "clip"){
+    const i = curI(), s = S.scenes[i], k = s && s.kind;
+    const scT = s ? (k ? (k === "intro" ? "Ouverture" : "Fin") : "Scène " + numDe(i)) : "";
+    if (["edit","txt","fx","sup","flt"].includes(t) && k){ feuille(scT, `<p class="nt">L'ouverture et la fin se modifient dans « Ma marque ». Choisissez une autre scène dans la frise.</p>`); return }
+    if (t === "edit"){
       const m = media[s.id];
-      feuille("Image · " + scT, `<button class="big" data-a="clip">🎬 ${s.clip ? "Autre vrai clip filmé" : "Mettre un vrai clip filmé"}</button><button class="sec" data-a="photo">📷 Une vraie photo</button><button class="sec" data-a="mien">📁 Ma photo ou ma vidéo</button>${m ? `<button class="sec" data-a="rm">Retirer l'image (fond animé)</button>` : ""}`);
+      feuille("Modifier · " + scT, `<div class="lb">Image de la scène</div><div class="ch"><button data-a="clip">🎬 ${s.clip ? "Autre clip filmé" : "Vrai clip filmé"}</button><button data-a="photo">📷 Vraie photo</button><button data-a="mien">📁 Ma photo ou vidéo</button>${m ? `<button data-a="rm">Retirer l'image</button>` : ""}</div>`
+        + `<div class="lb">Durée</div>` + chips(DUR.map(v => [v, v + " s"]), +s.duree, "dur")
+        + `<div class="lb">Scène</div><div class="ch"><button data-a="mvG">◀ Avancer</button><button data-a="mvD">Reculer ▶</button><button data-a="dup">⧉ Dupliquer</button><button data-a="del">🗑️ Supprimer</button><button data-a="add">＋ Nouvelle scène</button></div>`);
+    } else if (t === "son"){
+      const opts = [...$("musSel").options].map(o => [o.value, o.text.replace(/\s*\(générée\)/, "")]);
+      const vt = [...$("voixType").options].map(o => [o.value, o.text]);
+      let h = `<div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW">🔄 Une autre vraie musique</button>`
+        + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA">🎙️ ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button>` : ""}<button class="sec" data-a="vMoi">📁 Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
+      if (s && !k) h += `<div class="lb">Effet sonore · ${esc(scT)}</div>` + chips(SONS, s.son, "son");
+      feuille("Son", h);
     } else if (t === "txt"){
       feuille("Texte · " + scT, `<textarea id="fseTxt" aria-label="Texte de la scène">${esc(s.texte || "")}</textarea><div class="lb">Couleurs de la scène</div><div class="ch">${PAL.map((c, j) => `<button data-a="col" data-v="${j}" aria-label="Couleurs ${j + 1}" style="width:40px;height:40px;padding:0;background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join("")}</div>`);
       const ta = sh.querySelector("#fseTxt"); ta.oninput = () => { s.texte = ta.value; save(); draw(cur) };
-    } else if (t === "emo"){
-      feuille("Stickers · " + scT, chips([["", "Aucun"], ...EMOS.map(e => [e, e])], s.emoji || "", "emo", "emo"));
     } else if (t === "fx"){
-      let h = `<div class="lb">Transition</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Animation du texte</div>` + chips(ANIMS.map(a => [a, a[0].toUpperCase() + a.slice(1)]), s.anim, "anim") + `<div class="lb">Effet sonore</div>` + chips(SONS, s.son, "son");
+      let h = `<div class="lb">Transition</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Animation du texte</div>` + chips(ANIMS.map(a => [a, a[0].toUpperCase() + a.slice(1)]), s.anim, "anim");
       if (!media[s.id]) h += `<div class="lb">Fond animé</div>` + chips(FONDS, s.fond, "fond");
       feuille("Effets · " + scT, h);
+    } else if (t === "sup"){
+      feuille("Superposition · " + scT, `<div class="lb">Sticker sur la scène</div>` + chips([["", "Aucun"], ...EMOS.map(e => [e, e])], s.emoji || "", "emo", "emo") + `<button class="sec" data-a="mien">📁 Mettre ma photo ou ma vidéo</button>`);
+    } else if (t === "sub"){
+      feuille("Légendes (sous-titres)", chips([...$("stSel").options].map(o => [o.value, o.text]), $("stSel").value, "sub"));
     } else if (t === "flt"){
       feuille("Filtres · " + scT, chips(FILTRES, s.filtre || "aucun", "flt") + `<button class="sec" data-a="fltAll">Appliquer ce filtre à toutes les scènes</button>`);
-    } else if (t === "voix"){
-      const vt = [...$("voixType").options].map(o => [o.value, o.text]);
-      feuille("Voix off", `<div class="lb">Voix de l'IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA">🎙️ ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button>` : ""}<button class="sec" data-a="vMoi">📁 Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt"></p>`);
-    } else if (t === "dur"){
-      feuille("Durée · " + scT, chips(DUR.map(v => [v, v + " s"]), +s.duree, "dur") + `<p class="nt">Vidéo totale : ${fmtT(total())}</p>`);
-    } else if (t === "scn"){
-      feuille(scT ? "Scènes · " + scT : "Scènes", `<div class="ch">${k ? "" : `<button data-a="mvG">◀ Avancer</button><button data-a="mvD">Reculer ▶</button><button data-a="dup">⧉ Dupliquer</button><button data-a="del">🗑️ Supprimer</button>`}<button data-a="add">＋ Ajouter une scène</button></div><p class="nt">Touchez les numéros en bas pour passer d'une scène à l'autre.</p>`);
     } else if (t === "fmt"){
       feuille("Format", chips([["916", "Vertical 9:16"], ["11", "Carré 1:1"], ["169", "Paysage 16:9"]], $("format").value, "fmt"));
-    } else if (t === "sub"){
-      feuille("Sous-titres", chips([...$("stSel").options].map(o => [o.value, o.text]), $("stSel").value, "sub"));
     } else if (t === "ia"){
       feuille("Demandez à l'IA", `<textarea id="fseIa" placeholder="Ex. Mets un clip plus joyeux, une musique calme et des transitions flash"></textarea><div class="ch" style="margin-top:8px"><button data-a="iaS">Rends la vidéo plus dynamique</button><button data-a="iaS">Change les clips pour des plus beaux</button><button data-a="iaS">Ajoute un appel à l'action à la fin</button><button data-a="iaS">Mets une musique plus calme</button></div><button class="big" data-a="iaGo">Envoyer à l'IA</button><p class="nt" id="fseIaSt"></p>`);
     }
   }
   $("fseTools").onclick = e => { const b = e.target.closest("button"); if (!b) return; tool === b.dataset.t && !sh.hidden ? fermerSh() : outil(b.dataset.t) };
-  $("fseMusB").onclick = () => outil("mus");
 
   sh.addEventListener("click", async e => {
     const b = e.target.closest("button[data-a]"); if (!b) return;
@@ -2066,9 +2089,9 @@ $("format").addEventListener("change", setFormat);
     if (a === "vIA"){ b.disabled = true; msg("L'IA enregistre la voix…", 0); const ok = await voixIA(); msg(ok ? "Voix off prête ✓" : $("voiceName").textContent, 4000); renderScenes(); re(); return }
     if (a === "vRm"){ voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Voix retirée."; re(); return }
     if (a === "vMoi"){ $("voiceIn").click(); return }
-    if (a === "add"){ $("add").click(); lastN = -1; voir(S.scenes.findLastIndex(x => !x.kind)); renderScenes(); re(); return }
+    if (a === "add"){ ajouter(); re(); return }
     if (a === "iaS"){ sh.querySelector("#fseIa").value = b.textContent; return }
-    if (a === "iaGo"){ const q = sh.querySelector("#fseIa").value.trim(); if (!q){ sh.querySelector("#fseIa").focus(); return } $("askQ").value = q; b.disabled = true; await $("askGo").onclick(); lastN = -1; b.disabled = false; sh.querySelector("#fseIa").value = ""; return }
+    if (a === "iaGo"){ const ta = sh.querySelector("#fseIa"), q = ta.value.trim(); if (!q){ ta.focus(); return } $("askQ").value = q; b.disabled = true; const st = sh.querySelector("#fseIaSt"); const t = setInterval(() => { if (st) st.textContent = $("askStat").textContent }, 300); try { await $("askGo").onclick() } finally { clearInterval(t); if (st) st.textContent = $("askStat").textContent; b.disabled = false; ta.value = ""; cle = "" } return }
     if (!s || s.kind) return;
     if (a === "emo"){ s.emoji = v; maj(); re() }
     else if (a === "col"){ s.couleurs = PAL[+v]; maj() }
@@ -2094,12 +2117,12 @@ $("format").addEventListener("change", setFormat);
     else if (a === "mvG" || a === "mvD"){
       const j = i + (a === "mvG" ? -1 : 1);
       if (!S.scenes[j] || S.scenes[j].kind){ msg("Déjà au bout"); return }
-      [S.scenes[i], S.scenes[j]] = [S.scenes[j], S.scenes[i]]; maj(j); lastN = -1; re();
+      [S.scenes[i], S.scenes[j]] = [S.scenes[j], S.scenes[i]]; maj(j); re();
     }
-    else if (a === "dup"){ const c = JSON.parse(JSON.stringify(s)); c.id = rid(); S.scenes.splice(i + 1, 0, c); if (media[s.id]) media[c.id] = media[s.id]; lastN = -1; maj(i + 1); re(); msg("Scène dupliquée") }
+    else if (a === "dup"){ const c = JSON.parse(JSON.stringify(s)); c.id = rid(); S.scenes.splice(i + 1, 0, c); if (media[s.id]) media[c.id] = media[s.id]; maj(i + 1); re(); msg("Scène dupliquée") }
     else if (a === "del"){
       if (regs().length <= 1){ msg("Il faut garder au moins une scène"); return }
-      delete media[s.id]; S.scenes.splice(i, 1); lastN = -1; maj(Math.max(0, Math.min(i, S.scenes.length - 1))); re(); msg("Scène supprimée");
+      delete media[s.id]; S.scenes.splice(i, 1); maj(Math.max(0, Math.min(i, S.scenes.length - 1))); re(); msg("Scène supprimée");
     }
   });
 })();
