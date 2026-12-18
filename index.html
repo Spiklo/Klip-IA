@@ -257,7 +257,7 @@ footer a{color:inherit}
    <div><label for="format">Format</label><select id="format"><option value="916">Vertical 9:16 (TikTok, Reels)</option><option value="11">Carré 1:1</option><option value="169">Paysage 16:9 (YouTube)</option></select></div>
    <div><label for="langue">Langue</label><select id="langue"><option>Français</option><option>English</option><option>Español</option><option>العربية</option><option>Deutsch</option><option>Italiano</option><option>Português</option></select></div>
   </div>
-  <label class="chk"><input type="checkbox" id="clipsOn" checked> Vraies vidéos filmées (clips gratuits Pixabay et Pexels)</label>
+  <label class="chk"><input type="checkbox" id="clipsOn" checked> Vrais clips, photos, musiques et sons téléchargés automatiquement</label>
   <label class="chk" style="margin-top:0"><input type="checkbox" id="voixOn" checked> Voix off IA automatique</label>
   <label class="chk" style="margin-top:0"><input type="checkbox" id="subOn"> Écriture (sous-titres) sur la vidéo</label>
   <p style="margin:10px 0 0"><button class="b1" id="gen" style="width:100%">Générer avec l'IA</button></p>
@@ -324,7 +324,7 @@ footer a{color:inherit}
   <h3 style="margin-top:18px">Son</h3>
   <label for="musSel">Musique</label>
   <select id="musSel">
-   <option value="pop">Pop énergique (générée)</option><option value="lofi">Lo-fi calme (générée)</option><option value="electro">Électro (générée)</option><option value="inspi">Inspirant (générée)</option><option value="suspense">Suspense (générée)</option><option value="fichier">Ma musique (fichier)</option><option value="aucune">Aucune musique</option>
+   <option value="pop">Pop énergique (générée)</option><option value="lofi">Lo-fi calme (générée)</option><option value="electro">Électro (générée)</option><option value="inspi">Inspirant (générée)</option><option value="suspense">Suspense (générée)</option><option value="web">Musique réelle téléchargée</option><option value="fichier">Ma musique (fichier)</option><option value="aucune">Aucune musique</option>
   </select>
   <input type="file" id="mus" accept="audio/*" hidden>
   <p class="note" id="musName">Musiques créées par Klip-IA, libres de droits, incluses dans l'export.</p>
@@ -548,33 +548,112 @@ const sample = Object.assign((p, o) => callAI(p, o), {
 // Voix de lecture : synthèse vocale du navigateur
 const tts = "speechSynthesis" in window ? {speak: async txt => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); const lg = {"English":"en-US","Español":"es-ES","العربية":"ar-SA","Deutsch":"de-DE","Italiano":"it-IT","Português":"pt-PT"}[$("langue").value] || "fr-FR"; u.lang = lg; speechSynthesis.speak(u) }} : null;
 
-// ===== Vrais clips filmés (Pixabay / Pexels via le serveur) =====
-async function findClips(q, type, n){
-  const ori = $("format").value === "169" ? "landscape" : $("format").value === "11" ? "square" : "portrait";
-  const r = await fetch(API + "/klipia-media?q=" + encodeURIComponent(q) + "&type=" + type + "&orientation=" + ori + "&n=" + (n || 3), {headers: await authH()});
+// ===== Vrais médias (Pixabay, Pexels, musiques et sons libres via le serveur) =====
+const oriNow = () => $("format").value === "169" ? "landscape" : $("format").value === "11" ? "square" : "portrait";
+async function findMedia(q, type, n){
+  const r = await fetch(API + "/klipia-media?q=" + encodeURIComponent(q) + "&type=" + type + "&orientation=" + oriNow() + "&n=" + (n || 20), {headers: await authH()});
   let d = {}; try { d = await r.json() } catch(e){}
   if (!r.ok) throw {code: d.error || "media_error"};
   return Array.isArray(d.items) ? d.items : [];
 }
 const proxied = u => API + "/klipia-media?proxy=" + encodeURIComponent(u);
-function loadClip(sc){
-  return new Promise((ok, ko) => {
-    if (!sc.clip || !/^https:\/\//.test(sc.clip.url || "")) return ko();
-    const v = document.createElement("video"); v.crossOrigin = "anonymous"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
-    v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
-    let done = false; const t = setTimeout(() => { if (!done){ done = true; ko() } }, 25000);
-    v.onloadeddata = () => { if (done) return; done = true; clearTimeout(t); media[sc.id] = {el: v, kind: "video", stock: true}; ok() };
-    v.onerror = () => { if (done) return; done = true; clearTimeout(t); ko() };
-    v.src = proxied(sc.clip.url); v.load();
-  });
+// Téléchargement complet d'un fichier avant de l'utiliser
+async function dl(url, ms){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 90000);
+  try { const r = await fetch(proxied(url), {signal: ctl.signal}); if (!r.ok) throw {code: "dl"}; const b = await r.blob(); if (!b.size) throw {code: "dl"}; return b }
+  finally { clearTimeout(t) }
 }
-async function clipPour(sc, q){
-  const items = await findClips(q, "videos", 3);
-  const used = new Set(S.scenes.filter(x => x !== sc && x.clip).map(x => x.clip.url));
-  const it = items.find(x => !used.has(x.url)) || items[0];
+const blobs = {};
+async function blobUrl(url, ms){ if (!blobs[url]) blobs[url] = URL.createObjectURL(await dl(url, ms)); return blobs[url] }
+// Médias déjà vus récemment : on évite de les reproposer d'un projet à l'autre
+let vus = []; try { vus = JSON.parse(localStorage.getItem("klipia.vus")) || [] } catch(e){}
+function marquerVu(id){ if (!id) return; vus = [id, ...vus.filter(x => x !== id)].slice(0, 150); try { localStorage.setItem("klipia.vus", JSON.stringify(vus)) } catch(e){} }
+function choisir(items, min, used){
+  const ok = items.filter(x => (x.score || 0) >= min && !used.has(x.url) && !used.has(x.id));
+  if (!ok.length) return null;
+  const frais = ok.filter(x => !vus.includes(x.id)), pool = frais.length ? frais : ok;
+  const top = pool[0].score || 0, proches = pool.filter(x => (x.score || 0) >= top - .2).slice(0, 5);
+  return proches[Math.floor(Math.random() * proches.length)];
+}
+const usedSet = sc => { const u = new Set(); S.scenes.forEach(x => { if (x !== sc && x.clip){ u.add(x.clip.url); if (x.clip.id) u.add(x.clip.id) } }); return u };
+function loadClip(sc){
+  return (async () => {
+    if (!sc.clip || !/^https:\/\//.test(sc.clip.url || "")) throw {code: "none"};
+    let src, local = true;
+    try { src = await blobUrl(sc.clip.url, 120000) } catch(e){ src = proxied(sc.clip.url); local = false }
+    await new Promise((ok, ko) => {
+      let done = false; const fin = (f) => { if (done) return; done = true; clearTimeout(t); f() };
+      const t = setTimeout(() => fin(ko), 30000);
+      if (sc.clip.kind === "photo"){
+        const im = new Image(); if (!local) im.crossOrigin = "anonymous";
+        im.onload = () => fin(() => { media[sc.id] = {el: im, kind: "img", stock: true}; ok() }); im.onerror = () => fin(ko); im.src = src; return;
+      }
+      const v = document.createElement("video"); if (!local) v.crossOrigin = "anonymous"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+      v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
+      v.onloadeddata = () => fin(() => { media[sc.id] = {el: v, kind: "video", stock: true}; ok() });
+      v.onerror = () => fin(ko);
+      v.src = src; v.load();
+    });
+  })();
+}
+// Cherche un média vraiment lié à la demande ; essaie une recherche plus courte si besoin
+async function mediaPour(sc, q, type, loose){
+  const w = String(q || "").trim().split(/\s+/).filter(Boolean).slice(0, 4);
+  const essais = [w.join(" ")]; if (w.length > 2) essais.push(w.slice(0, 2).join(" "));
+  let it = null, last = [];
+  for (const e of essais){
+    if (!e) continue;
+    last = await findMedia(e, type, 30);
+    it = choisir(last, .5, usedSet(sc));
+    if (it) break;
+  }
+  if (!it && loose) it = choisir(last, 0, usedSet(sc));
   if (!it) throw {code: "empty"};
-  sc.clip = {url: it.url, auteur: String(it.auteur || ""), source: String(it.source || ""), page: String(it.page || ""), q};
-  await loadClip(sc); save(); renderMeta();
+  sc.clip = {url: it.url, id: String(it.id || ""), kind: type === "photos" ? "photo" : "video", auteur: String(it.auteur || ""), source: String(it.source || ""), page: String(it.page || ""), q};
+  marquerVu(it.id);
+  delete media[sc.id];
+  try { await loadClip(sc) } catch(e){ sc.clip = null; throw {code: "dl"} }
+  save(); renderMeta();
+}
+const clipPour = (sc, q, loose) => mediaPour(sc, q, "videos", loose);
+const photoPour = (sc, q, loose) => mediaPour(sc, q, "photos", loose);
+
+// Musique réelle et effets sonores réels, téléchargés et prêts avant la lecture
+let musBuf = null, musNode = null, musInfo = null; const sfxBuf = {}, sfxInfo = {};
+async function decodeBlob(blob){ ensureAC(); const buf = await blob.arrayBuffer(); return await new Promise((ok, ko) => { const pr = ac.decodeAudioData(buf, ok, ko); if (pr && pr.then) pr.then(ok, ko) }) }
+const MUS_Q = {pop: "upbeat happy pop", lofi: "lofi chill calm", electro: "electronic dance energetic", inspi: "inspiring cinematic uplifting", suspense: "suspense tension dark"};
+async function musiqueWeb(mots, mood){
+  const essais = [...new Set([mots, MUS_Q[mood] || MUS_Q.pop].filter(Boolean).map(String))];
+  for (const q of essais){
+    let items = [];
+    try { items = await findMedia(q, "music", 20) } catch(e){ if (e && e.code === "login_required") return false; continue }
+    const used = new Set(musInfo ? [musInfo.url] : []);
+    for (let k = 0; k < 3; k++){
+      const it = choisir(items, k ? 0 : .3, used); if (!it) break; used.add(it.url);
+      try {
+        musBuf = await decodeBlob(await dl(it.url, 120000)); musInfo = it; marquerVu(it.id);
+        const sel = $("musSel"); if (sel.value !== "fichier" && sel.value !== "aucune") sel.value = "web";
+        $("musName").textContent = "🎵 Musique téléchargée : « " + (it.titre || "sans titre") + " »" + (it.auteur ? " de " + it.auteur : "") + " (" + it.source + ", " + (it.licence || "libre") + ").";
+        renderMeta(); if (playing) startMusic();
+        return true;
+      } catch(e){}
+    }
+  }
+  return false;
+}
+const SFX_Q = {whoosh: "whoosh swoosh transition", pop: "pop bubble", ding: "ding bell notification", clic: "click button", boum: "boom impact"};
+async function sonsWeb(){
+  const types = [...new Set(S.scenes.map(x => x.son).filter(t => SFX_Q[t] && !sfxBuf[t]))];
+  let ok = 0;
+  await Promise.all(types.map(async t => {
+    try {
+      const items = await findMedia(SFX_Q[t], "sfx", 15);
+      const it = choisir(items, .3, new Set()) || choisir(items, 0, new Set()); if (!it) return;
+      sfxBuf[t] = await decodeBlob(await dl(it.url, 45000)); sfxInfo[t] = it; ok++;
+    } catch(e){}
+  }));
+  renderMeta();
+  return ok || Object.keys(sfxBuf).length;
 }
 
 const PAL = [["#2f6bff","#7c5cff"],["#7c5cff","#00c2ff"],["#0b1020","#5b5bf6"],["#ff4fd8","#7c5cff"],["#00c2ff","#2f6bff"],["#0ea5a4","#2f6bff"],["#ffb02e","#ff4fd8"],["#111827","#00c2ff"]];
@@ -868,14 +947,19 @@ function startMusic(){
   const v = $("musSel").value;
   musGain.gain.value = voiceEl ? .35 : .8;
   if (v === "fichier" && musEl){ musEl.currentTime = 0; musEl.play().catch(()=>{}); return }
+  if (v === "web"){
+    if (musBuf){ musGain.gain.value = voiceEl ? .22 : .55; try { musNode = ac.createBufferSource(); musNode.buffer = musBuf; musNode.loop = true; musNode.connect(musGain); musNode.start(ac.currentTime + .02) } catch(e){} }
+    return;
+  }
   const s = STY[v]; if (!s) return;
   let step = 0, next = ac.currentTime + .06; const sx = 60 / s.bpm / 4;
   genTimer = setInterval(() => { while (next < ac.currentTime + .25){ schedule(s, step, next); next += sx; step++ } }, 40);
 }
-function stopMusic(){ clearInterval(genTimer); genTimer = 0; if (musEl) musEl.pause() }
+function stopMusic(){ clearInterval(genTimer); genTimer = 0; if (musEl) musEl.pause(); if (musNode){ try { musNode.stop() } catch(e){} musNode = null } }
 function sfx(type){
   if (!type || type === "aucun" || !ensureAC()) return;
   const t = ac.currentTime + .01, g = ac.createGain(); g.connect(master);
+  if (sfxBuf[type]){ try { const s = ac.createBufferSource(); s.buffer = sfxBuf[type]; g.gain.value = .7; s.connect(g); s.start(t); s.stop(t + Math.min(2.5, sfxBuf[type].duration)) } catch(e){} return }
   if (type === "whoosh"){
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = noise; f.type = "bandpass"; f.Q.value = 1.2;
     f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3500, t + .35);
@@ -914,7 +998,7 @@ function renderScenes(){
   $("scenes").innerHTML = S.scenes.map((s, i) => s.kind ? `
   <div class="sc${i === sel ? " on" : ""}" data-i="${i}"><div class="hd"><span>${s.kind === "intro" ? "Ouverture" : "Fin"} : ${esc(s.nom)}</span><button class="mini" data-k="v">Voir</button></div><p class="note" style="margin:0">Modifiable dans « Ma marque ».</p></div>` : `
   <div class="sc${i === sel ? " on" : ""}" data-i="${i}">
-   <div class="hd"><span>Scène ${i + 1}${media[s.id] ? (media[s.id].stock ? " · clip filmé" : " · votre média") : ""}</span>
+   <div class="hd"><span>Scène ${i + 1}${media[s.id] ? (media[s.id].stock ? (media[s.id].kind === "img" ? " · photo réelle" : " · clip filmé") : " · votre média") : ""}</span>
     <input type="color" class="sw" data-k="c" value="${esc((s.couleurs || PAL[0])[0])}" aria-label="Couleur de la scène ${i + 1}">
     <select data-k="d" class="mini" aria-label="Durée scène ${i + 1}">${DUR.map(v => `<option ${+s.duree === v ? "selected" : ""} value="${v}">${v} s</option>`).join("")}${DUR.includes(+s.duree) ? "" : `<option selected value="${esc(s.duree)}">${esc(s.duree)} s</option>`}</select>
    </div>
@@ -959,7 +1043,7 @@ $("scenes").addEventListener("click", e => {
     b.disabled = true; b.textContent = "Recherche…";
     const q = (sc.clip && sc.clip.q) || sc.visuel || sc.texte;
     const prev = sc.clip; if (prev) sc.clip = null;
-    clipPour(sc, q).catch(() => { sc.clip = prev; $("genStat").textContent = "Aucun clip trouvé pour cette scène. Essayez « Image IA » ou votre photo." }).finally(() => { renderScenes(); stop(); draw(startOf(i) + 1) });
+    clipPour(sc, q, true).catch(() => { sc.clip = prev; $("genStat").textContent = "Aucun clip trouvé pour cette scène. Essayez « Image IA » ou votre photo." }).finally(() => { renderScenes(); stop(); draw(startOf(i) + 1) });
   }
   if (k === "ia"){
     b.disabled = true; b.textContent = "L'IA dessine…";
@@ -977,7 +1061,13 @@ function putMedia(id, f){
   } else { const im = new Image(); im.onload = () => { media[id] = {el: im, kind: "img"}; renderScenes(); renderMeta(); draw(startOf(idx()) + 1) }; im.src = url }
 }
 $("med").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f || !pickFor) return; putMedia(pickFor, f) };
-$("musSel").onchange = () => { if ($("musSel").value === "fichier") $("mus").click(); if (playing) startMusic() };
+$("musSel").onchange = async () => {
+  const v = $("musSel").value;
+  if (v === "fichier") $("mus").click();
+  if (v === "web" && !musBuf){ $("musName").textContent = "Téléchargement d'une musique…"; if (!(await musiqueWeb(S.musiqueMots, guessMusic(S.musique)))){ $("musSel").value = guessMusic(S.musique); $("musName").textContent = "Aucune musique téléchargeable pour l'instant : musique générée par Klip-IA." } }
+  else if (STY[v]) $("musName").textContent = "Musique créée par Klip-IA, libre de droits, incluse dans l'export.";
+  if (playing) startMusic();
+};
 $("mus").onchange = e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f){ if (!musEl) $("musSel").value = "pop"; return }
   if (!musEl){ musEl = new Audio(); musEl.loop = true; musEl.playsInline = true; musEl.src = URL.createObjectURL(f); try { musSrc = attach(musEl); musSrc.disconnect(); musSrc.connect(musGain) } catch(err){} }
@@ -1021,7 +1111,12 @@ function renderMeta(){
   $("musique").textContent = S.musique ? "Ambiance musicale conseillée : " + S.musique : "";
   $("voText").textContent = S.voixoff ? "Texte à lire : « " + S.voixoff + " »" : "";
   const cr = [...new Set((S.scenes || []).filter(s => s.clip && s.clip.auteur).map(s => s.clip.auteur + " (" + s.clip.source + ")"))];
-  $("credits").textContent = cr.length ? "Clips filmés par : " + cr.join(", ") + ". Mention facultative, mais appréciée." : "";
+  let txt = cr.length ? "Clips et photos : " + cr.join(", ") + ". Mention facultative, mais appréciée." : "";
+  const au = [...new Map([musInfo && $("musSel").value === "web" ? musInfo : null, ...Object.values(sfxInfo)].filter(Boolean).map(x => [x.url, x])).values()];
+  const oblig = au.filter(x => x.credit), libres = au.filter(x => !x.credit && x.auteur);
+  if (oblig.length) txt += " Crédit à ajouter dans votre publication : " + oblig.map(x => "« " + (x.titre || "son") + " » par " + (x.auteur || "auteur inconnu") + " (" + x.licence + ", " + x.source + ")").join(" ; ") + ".";
+  if (libres.length) txt += " Sons et musique : " + [...new Set(libres.map(x => x.auteur + " (" + x.source + ")"))].join(", ") + ".";
+  $("credits").textContent = txt.trim();
 }
 $("cpy").onclick = async () => { try { await navigator.clipboard.writeText(S.description + "\n\n" + (S.hashtags || []).join(" ")); $("cpy").textContent = "Copié" } catch(e){ $("cpy").textContent = "Copie impossible" } setTimeout(() => $("cpy").textContent = "Copier description et hashtags", 1800) };
 
@@ -1087,16 +1182,16 @@ Sujet : ${sujet}
 Ton : ${$("ton").value}. Durée totale : ${sec} secondes. Langue de tous les textes : ${$("langue").value}.
 Écris la vidéo scène par scène. Première scène = accroche forte en moins de 2 s. Dernière = appel à l'action.
 Chaque texte de scène fait au maximum 10 mots (ce sont les sous-titres affichés). La somme des durées = ${sec}.
-Pour chaque scène choisis un fond parmi : bulles, vagues, confettis, etoiles, cercles, uni ; un filtre parmi : aucun, nb, vintage, chaud, froid, cine ; un effet sonore de transition parmi : aucun, whoosh, pop, ding, clic, boum ; une transition d'entrée parmi : fondu, glisse, zoom, flash ; une animation du texte parmi : pop, rebond, monte ; un emoji unique très parlant ; et "visuel" : 2 à 4 mots-clés EN ANGLAIS décrivant un plan vidéo réel filmé facile à trouver dans une banque de vidéos gratuites (ex. "baker bread oven", "woman hairdresser salon", "city street night").
+Pour chaque scène choisis un fond parmi : bulles, vagues, confettis, etoiles, cercles, uni ; un filtre parmi : aucun, nb, vintage, chaud, froid, cine ; un effet sonore de transition parmi : aucun, whoosh, pop, ding, clic, boum ; une transition d'entrée parmi : fondu, glisse, zoom, flash ; une animation du texte parmi : pop, rebond, monte ; un emoji unique très parlant ; et "visuel" : 2 à 4 mots-clés EN ANGLAIS décrivant un plan vidéo réel filmé facile à trouver dans une banque de vidéos gratuites. Règles pour "visuel" : le PREMIER mot est toujours le sujet principal de la demande du client (le métier, le produit, le lieu ou la personne dont il parle), puis l'action ou le détail visible ; uniquement des choses concrètes visibles à l'image, jamais d'idée abstraite ; chaque scène a un plan DIFFÉRENT (pas deux fois les mêmes mots). Ex. pour une boulangerie : "baker kneading dough", "bread oven baking", "croissant display shop".
 Réponds uniquement avec ce JSON :
-{"titre":"titre court","scenes":[{"texte":"...","duree":3,"couleurs":["#rrggbb","#rrggbb"],"fond":"bulles","filtre":"aucun","son":"whoosh","trans":"glisse","anim":"pop","emoji":"🥐","visuel":"baker bread oven"}],"voixoff":"texte complet lu en voix off, naturel, environ ${Math.round(sec * 2.3)} mots","description":"description de publication de 1 à 2 phrases","hashtags":["#..."],"musique":"style de musique conseillé"}
+{"titre":"titre court","scenes":[{"texte":"...","duree":3,"couleurs":["#rrggbb","#rrggbb"],"fond":"bulles","filtre":"aucun","son":"whoosh","trans":"glisse","anim":"pop","emoji":"🥐","visuel":"baker bread oven"}],"voixoff":"texte complet lu en voix off, naturel, environ ${Math.round(sec * 2.3)} mots","description":"description de publication de 1 à 2 phrases","hashtags":["#..."],"musique":"style de musique conseillé","musiqueMots":"2 à 4 mots-clés EN ANGLAIS pour trouver une musique libre adaptée au sujet et au ton (genre, ambiance, instruments), ex. oriental oud happy"}
 Couleurs vives et assorties au sujet. 6 à 10 hashtags précis (évite #fyp ou #viral).`);
     if (!p || !Array.isArray(p.scenes)) throw {message: "réponse incomplète"};
-    setProject({titre: String(p.titre || sujet), scenes: p.scenes, voixoff: String(p.voixoff || ""), description: String(p.description || ""), hashtags: (p.hashtags || []).map(String).slice(0, 12), musique: String(p.musique || "")});
+    musBuf = null; musInfo = null; for (const k in sfxBuf) delete sfxBuf[k]; for (const k in sfxInfo) delete sfxInfo[k];
+    voiceBuf = null; voiceEl = null;
+    setProject({titre: String(p.titre || sujet), scenes: p.scenes, voixoff: String(p.voixoff || ""), description: String(p.description || ""), hashtags: (p.hashtags || []).map(String).slice(0, 12), musique: String(p.musique || ""), musiqueMots: String(p.musiqueMots || "").slice(0, 60)});
     if ($("musSel").value !== "fichier" && $("musSel").value !== "aucune") $("musSel").value = guessMusic(S.musique);
-    $("genStat").textContent = "Vidéo prête. Appuyez sur Lecture.";
-    habiller(sujet);
-    if ($("voixOn").checked) voixIA();
+    await preparer(sujet);
   } catch(e){
     $("genStat").textContent = aiErr(e) + " Scénario modèle utilisé.";
     setProject(localScript(sujet, sec));
@@ -1104,22 +1199,51 @@ Couleurs vives et assorties au sujet. 6 à 10 hashtags précis (évite #fyp ou #
   $("gen").disabled = false;
 };
 
-// Habillage : vrais clips d'abord, dessin IA si aucun clip
-async function habiller(sujet){
-  const job = ++illuJob, list = S.scenes.filter(x => !x.kind && !media[x.id]).slice(0, 10);
-  let n = 0, clips = 0, clipsKO = false;
-  const maj = () => { if (job === illuJob) $("genStat").textContent = n < list.length ? `Vidéo prête. Ajout des images : ${n}/${list.length}…` : clips ? `Vidéo prête avec ${clips} vrai(s) clip(s) filmé(s). Appuyez sur Lecture.` : "Vidéo prête avec les images de l'IA. Appuyez sur Lecture." };
+// Préparation complète : clips, photos, musique, sons et voix sont téléchargés avant « prête »
+async function preparer(sujet){
+  $("play").disabled = true;
+  const mood = $("musSel").value, voix = $("voixOn").checked;
+  const st = {img: "…", mus: STY[mood] ? "…" : "—", sons: "…", voix: voix ? "…" : "—"};
+  const maj = () => $("genStat").textContent = `Téléchargement de vos éléments, patientez… Images ${st.img} · Musique ${st.mus} · Sons ${st.sons} · Voix ${st.voix}`;
+  maj();
+  let r = {};
+  try {
+    const out = await Promise.all([
+      habiller(sujet, (n, tot) => { st.img = n + "/" + tot; maj() }),
+      STY[mood] ? musiqueWeb(S.musiqueMots, mood).then(ok => { st.mus = ok ? "✓" : "générée"; maj(); return ok }) : false,
+      sonsWeb().then(ok => { st.sons = ok ? "✓" : "générés"; maj(); return ok }),
+      voix ? voixIA().then(ok => { st.voix = ok ? "✓" : "✗"; maj(); return ok }) : false
+    ]);
+    r = out[0] || {};
+  } finally { $("play").disabled = false }
+  const bouts = [];
+  if (r.clips) bouts.push(r.clips + " vrai(s) clip(s)");
+  if (r.photos) bouts.push(r.photos + " photo(s) réelle(s)");
+  if (r.dessins) bouts.push(r.dessins + " dessin(s) IA");
+  bouts.push(musBuf && $("musSel").value === "web" ? "une vraie musique" : "une musique Klip-IA");
+  if (Object.keys(sfxBuf).length) bouts.push("de vrais effets sonores");
+  if (voiceBuf) bouts.push("la voix off");
+  $("genStat").textContent = "Tout est téléchargé : " + bouts.join(", ") + ". Appuyez sur Lecture.";
+}
+// Habillage : vrai clip pertinent, sinon vraie photo pertinente, sinon dessin IA
+async function habiller(sujet, onProg){
+  const job = ++illuJob, list = S.scenes.filter(x => !x.kind && !media[x.id]).slice(0, 12);
+  let n = 0, clips = 0, photos = 0, dessins = 0, clipsKO = false;
+  const maj = () => { if (job === illuJob && onProg) onProg(n, list.length) };
   maj();
   const one = async sc => {
+    const q = sc.visuel || sc.texte;
     if ($("clipsOn").checked && !clipsKO){
-      try { await clipPour(sc, sc.visuel || sc.texte); clips++; return } catch(e){ if (e && e.code === "not_configured") clipsKO = true }
+      try { await clipPour(sc, q); clips++; return } catch(e){ if (e && e.code === "not_configured") clipsKO = true }
+      if (!clipsKO){ try { await photoPour(sc, q); photos++; return } catch(e){} }
     }
-    await dessinerUne(sc, sc.visuel || sc.texte, sujet, job);
+    await dessinerUne(sc, q, sujet, job); dessins++;
   };
   const todo = list.map(sc => () => one(sc).catch(() => {}).finally(() => { n++; maj(); if (job === illuJob){ renderScenes(); if (!playing) draw(cur) } }));
   const run = async () => { while (todo.length && job === illuJob){ await todo.shift()() } };
   await Promise.all([run(), run(), run()]);
   if (job === illuJob) $("addPh").hidden = false;
+  return {clips, photos, dessins};
 }
 
 // ===== Images dessinées par l'IA =====
@@ -1582,6 +1706,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
     if (voixChange) S.voixoff = p.voixoff.trim();
     if (Array.isArray(p.hashtags) && p.hashtags.length) S.hashtags = p.hashtags.map(String).slice(0, 12);
     if (["karaoke","classique","neon","encadre","majuscules","aucun"].includes(p.sousTitres)){ S.style = p.sousTitres; $("stSel").value = p.sousTitres; if (p.sousTitres !== "aucun") lastSub = p.sousTitres; setSubs(p.sousTitres !== "aucun") }
+    const musChange = ["pop","lofi","electro","inspi","suspense","aucune"].includes(p.musique) && p.musique !== $("musSel").value;
     if (["pop","lofi","electro","inspi","suspense","aucune"].includes(p.musique)) $("musSel").value = p.musique;
     if (["916","11","169"].includes(String(p.format))){ $("format").value = String(p.format); setFormat() }
     renderMeta(); save();
@@ -1601,7 +1726,15 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
     renderScenes();
     if ((voixChange || /voix|parle|parler|explique|raconte|narrat|commente|dialogue/i.test(q)) && ($("voixOn").checked || /voix|parle|parler|explique|raconte|narrat|commente/i.test(q))){ $("askStat").textContent = "Enregistrement de la voix off…"; if (await voixIA()) html += "<br>🎙️ Voix off ajoutée : touchez Lecture pour l'écouter." }
     const kw = String(p.motsCles || "").trim();
-    if (kw) html += `<br><span class="note">Musiques et sons gratuits pour « ${esc(kw)} » :</span><br>` + searchLinks(kw).slice(0, 6).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("") + `<br><span class="note">Téléchargez le fichier, puis ajoutez-le dans « Son » ou une scène. Vérifiez la licence.</span>`;
+    let musOk = false;
+    if ((kw || musChange) && $("musSel").value !== "aucune" && $("musSel").value !== "fichier"){
+      $("askStat").textContent = "Téléchargement de la musique et des sons…";
+      if (kw) S.musiqueMots = kw.slice(0, 60);
+      musBuf = null; musOk = await musiqueWeb(kw || null, STY[$("musSel").value] ? $("musSel").value : guessMusic(S.musique));
+      await sonsWeb();
+      if (musOk) html += "<br>🎵 " + esc($("musName").textContent.replace(/^🎵\s*/, ""));
+    } else if (Array.isArray(p.scenes)) await sonsWeb();
+    if (kw && !musOk) html += `<br><span class="note">Musiques et sons gratuits pour « ${esc(kw)} » :</span><br>` + searchLinks(kw).slice(0, 6).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("") + `<br><span class="note">Téléchargez le fichier, puis ajoutez-le dans « Son » ou une scène. Vérifiez la licence.</span>`;
     askLog("c", html);
     $("askStat").textContent = ""; sel = -1; draw(.9); etape(1);
     $("phone").scrollIntoView({behavior: "smooth", block: "center"});

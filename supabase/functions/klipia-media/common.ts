@@ -1,0 +1,43 @@
+export const ORIGINS = ["https://spiklo.github.io", "http://localhost:8080", "null"];
+export function cors(req: Request) {
+  const o = req.headers.get("origin") || "";
+  const ok = ORIGINS.includes(o) || o.startsWith("http://localhost") || o.startsWith("http://127.0.0.1");
+  return {
+    "Access-Control-Allow-Origin": ok ? o : ORIGINS[0],
+    "Access-Control-Allow-Headers": "content-type, range, authorization, apikey",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Expose-Headers": "content-length, content-range, accept-ranges",
+    "Vary": "Origin",
+  };
+}
+export async function who(req: Request) {
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "inconnu";
+  const d = new TextEncoder().encode("klipia-sel-2026:" + ip);
+  const h = await crypto.subtle.digest("SHA-256", d);
+  return [...new Uint8Array(h)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+export async function hit(w: string, kind: string, maxWho: number, maxAll: number) {
+  const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const r = await fetch(url + "/rest/v1/rpc/klipia_hit", {
+    method: "POST",
+    headers: { apikey: key!, Authorization: "Bearer " + key, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_who: w, p_kind: kind, p_max_who: maxWho, p_max_all: maxAll }),
+  });
+  if (!r.ok) return true;
+  return (await r.json()) === true;
+}
+export const json = (req: Request, body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
+
+export async function member(req: Request): Promise<string | null> {
+  const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!tok) return null;
+  const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const u = await fetch(url + "/auth/v1/user", { headers: { apikey: key, Authorization: "Bearer " + tok } });
+  if (!u.ok) return null;
+  const id = (await u.json())?.id; if (!id) return null;
+  const m = await fetch(url + "/rest/v1/klipia_members?select=id&id=eq." + id, { headers: { apikey: key, Authorization: "Bearer " + key } });
+  if (!m.ok) return null;
+  const rows = await m.json();
+  return Array.isArray(rows) && rows.length ? id : null;
+}

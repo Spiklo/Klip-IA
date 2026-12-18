@@ -1,0 +1,136 @@
+import { cors, hit, json, member } from "./common.ts";
+// Fichiers autorisés à passer par le proxy (vidéos, photos, musiques, sons)
+const OK_HOSTS = /^https:\/\/((videos|images)\.pexels\.com|cdn\.pixabay\.com|pixabay\.com\/get|cdn\.freesound\.org|freesound\.org\/data|upload\.wikimedia\.org|([\w-]+\.)?storage\.jamendo\.com|mp3l\.jamendo\.com|ccmixter\.org\/content)\//;
+const clean = (v?: string) => (v || "").trim().replace(/^["']|["']$/g, "");
+const STOP = new Set(["a","an","the","of","in","on","at","with","and","for","to","by","from","is","her","his","their","its","video","footage","clip","shot","stock","close","up","view"]);
+const words = (s: string) => String(s || "").toLowerCase().replace(/[^a-z0-9à-ÿ ]+/g, " ").split(/\s+/).filter(w => w.length > 1 && !STOP.has(w)).map(w => w.replace(/(ies)$/, "y").replace(/(es|s)$/, ""));
+// Pertinence : part des mots-clés de la demande retrouvés dans les tags du média
+function score(qw: string[], tags: string){
+  if (!qw.length) return 0;
+  const tw = new Set(words(tags)); let k = 0;
+  for (const w of qw) if (tw.has(w) || [...tw].some(t => t.length > 3 && w.length > 3 && (t.startsWith(w) || w.startsWith(t)))) k++;
+  return k / qw.length;
+}
+const SB = () => ({ url: Deno.env.get("SUPABASE_URL")!, key: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")! });
+async function cacheGet(k: string){
+  try {
+    const { url, key } = SB();
+    const r = await fetch(url + "/rest/v1/klipia_media_cache?select=items,at&k=eq." + encodeURIComponent(k), { headers: { apikey: key, Authorization: "Bearer " + key } });
+    const rows = r.ok ? await r.json() : [];
+    if (rows[0] && Date.now() - Date.parse(rows[0].at) < 20 * 3600e3) return rows[0].items;
+  } catch (_) {}
+  return null;
+}
+async function cachePut(k: string, items: unknown){
+  try {
+    const { url, key } = SB();
+    await fetch(url + "/rest/v1/klipia_media_cache", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ k, items, at: new Date().toISOString() }) });
+  } catch (_) {}
+}
+
+async function pixabay(pix: string, q: string, type: string, ori: string){
+  const api = type === "videos"
+    ? `https://pixabay.com/api/videos/?key=${pix}&q=${encodeURIComponent(q)}&video_type=film&safesearch=true&per_page=30`
+    : `https://pixabay.com/api/?key=${pix}&q=${encodeURIComponent(q)}&image_type=photo&safesearch=true&per_page=30&orientation=${ori === "landscape" ? "horizontal" : ori === "portrait" ? "vertical" : "all"}`;
+  const r = await fetch(api); if (!r.ok) throw r.status;
+  const d = await r.json();
+  if (type === "videos") return (d.hits || []).map((v: any) => {
+    const f = v.videos?.medium?.url ? v.videos.medium : v.videos?.small?.url ? v.videos.small : v.videos?.large;
+    return f?.url && { id: "pb" + v.id, url: f.url, w: f.width, h: f.height, dur: v.duration, poster: f.thumbnail, auteur: v.user || "", page: v.pageURL, source: "Pixabay", tags: v.tags || "" };
+  }).filter(Boolean);
+  return (d.hits || []).map((p: any) => ({ id: "pb" + p.id, url: p.largeImageURL || p.webformatURL, w: p.imageWidth, h: p.imageHeight, auteur: p.user || "", page: p.pageURL, source: "Pixabay", tags: p.tags || "" })).filter((x: any) => x.url);
+}
+async function pexels(pex: string, q: string, type: string, ori: string){
+  const api = type === "videos"
+    ? `https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&orientation=${ori}&per_page=30&size=medium`
+    : `https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&orientation=${ori}&per_page=30`;
+  const r = await fetch(api, { headers: { Authorization: pex } }); if (!r.ok) throw r.status;
+  const d = await r.json();
+  const slug = (u: string) => String(u || "").split("/").filter(Boolean).pop()?.replace(/-\d+$/, "").replace(/-/g, " ") || "";
+  if (type === "videos") return (d.videos || []).map((v: any) => {
+    const files = (v.video_files || []).filter((f: any) => f.file_type === "video/mp4" && f.link);
+    files.sort((a: any, b: any) => Math.abs(Math.min(a.width, a.height) - 720) - Math.abs(Math.min(b.width, b.height) - 720));
+    const f = files[0];
+    return f && { id: "px" + v.id, url: f.link, w: f.width, h: f.height, dur: v.duration, poster: v.image, auteur: v.user?.name || "", page: v.url, source: "Pexels", tags: slug(v.url) };
+  }).filter(Boolean);
+  return (d.photos || []).map((p: any) => ({ id: "px" + p.id, url: ori === "landscape" ? p.src?.large : p.src?.portrait || p.src?.large, w: p.width, h: p.height, auteur: p.photographer || "", page: p.url, source: "Pexels", tags: (p.alt || "") + " " + slug(p.url) })).filter((x: any) => x.url);
+}
+// Musiques et effets sonores libres (CC0 / domaine public d'abord, puis CC BY avec crédit)
+async function openverse(q: string, type: string){
+  const cat = type === "music" ? "music" : "sound_effect";
+  const len = type === "music" ? "&length=short,medium" : "&length=shortest";
+  const get = async (lic: string) => {
+    const r = await fetch(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}&category=${cat}&license=${lic}${len}&page_size=20&mature=false`, { headers: { "User-Agent": "Klip-IA/1.0 (https://spiklo.github.io/Klip-IA/)" } });
+    if (!r.ok) throw r.status;
+    const d = await r.json();
+    return (d.results || []).filter((a: any) => a.url && OK_HOSTS.test(a.url) && (!a.duration || (type === "music" ? a.duration >= 20000 && a.duration <= 360000 : a.duration <= 6000)))
+      .map((a: any) => ({ id: "ov" + a.id, url: a.url, dur: a.duration ? a.duration / 1000 : 0, titre: a.title || "", auteur: a.creator || "", page: a.foreign_landing_url || "", source: a.source || "Openverse", licence: (a.license || "").toUpperCase(), credit: a.license !== "cc0" && a.license !== "pdm", tags: (a.tags || []).map((t: any) => t.name).join(" ") + " " + (a.title || "") }));
+  };
+  let items = await get("cc0,pdm");
+  if (items.length < 4) { try { items = items.concat(await get("by")) } catch (_) {} }
+  return items;
+}
+
+// Freesound (clé gratuite FREESOUND_API_KEY) : effets sonores et boucles musicales CC0
+async function freesound(fs: string, q: string, type: string){
+  const dur = type === "music" ? "duration:[20 TO 300]" : "duration:[0 TO 5]";
+  const f = encodeURIComponent(`license:"Creative Commons 0" ${dur}`);
+  const r = await fetch(`https://freesound.org/apiv2/search/text/?query=${encodeURIComponent(q + (type === "music" ? " music" : ""))}&filter=${f}&fields=id,name,previews,duration,username,url,tags&page_size=20&sort=score&token=${fs}`);
+  if (!r.ok) throw r.status;
+  const d = await r.json();
+  return (d.results || []).map((a: any) => { const url = a.previews?.["preview-hq-mp3"] || a.previews?.["preview-lq-mp3"]; return url && { id: "fs" + a.id, url, dur: a.duration || 0, titre: a.name || "", auteur: a.username || "", page: a.url || "", source: "Freesound", licence: "CC0", credit: false, tags: (a.tags || []).join(" ") + " " + (a.name || "") } }).filter(Boolean);
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+  const u = new URL(req.url);
+  const proxy = u.searchParams.get("proxy");
+  if (proxy){
+    if (!OK_HOSTS.test(proxy)) return json(req, { error: "forbidden" }, 403);
+    const h: Record<string, string> = {}; const rg = req.headers.get("range"); if (rg) h.range = rg;
+    const r = await fetch(proxy, { headers: h });
+    const out = new Headers(cors(req));
+    for (const k of ["content-type", "content-length", "content-range", "accept-ranges"]) { const v = r.headers.get(k); if (v) out.set(k, v) }
+    out.set("Cache-Control", "public, max-age=86400");
+    return new Response(r.body, { status: r.status, headers: out });
+  }
+  const pix = clean(Deno.env.get("PIXABAY_API_KEY")), pex = clean(Deno.env.get("PEXELS_API_KEY"));
+  const q = (u.searchParams.get("q") || "").slice(0, 90).trim();
+  if (!q) return json(req, { error: "bad_request" }, 400);
+  const tp = u.searchParams.get("type") || "";
+  const type = ["photos", "music", "sfx"].includes(tp) ? tp : "videos";
+  const ori = ["portrait", "landscape", "square"].includes(u.searchParams.get("orientation") || "") ? u.searchParams.get("orientation")! : "portrait";
+  const n = Math.min(30, Math.max(1, +(u.searchParams.get("n") || 10)));
+  const w = await member(req);
+  if (!w) return json(req, { error: "login_required" }, 401);
+  if (!(await hit(w, "media", 600, 20000))) return json(req, { error: "rate_limited" }, 429);
+  const qw = words(q);
+  const ck = type + "|" + (type === "videos" || type === "photos" ? ori : "") + "|" + qw.join(" ");
+  let items: any[] | null = await cacheGet(ck);
+  if (!items) {
+    const errs: unknown[] = [];
+    if (type === "music" || type === "sfx") {
+      const fs = clean(Deno.env.get("FREESOUND_API_KEY"));
+      items = [];
+      try { items = await openverse(q, type) } catch (e) { errs.push(e) }
+      if (fs && items.length < 4) { try { items = items.concat(await freesound(fs, q, type)) } catch (e) { errs.push(e) } }
+    } else {
+      if (!pix && !pex) return json(req, { error: "not_configured" }, 503);
+      const res = await Promise.all([
+        pix ? pixabay(pix, q, type, ori).catch(e => { errs.push(e); return [] }) : [],
+        pex ? pexels(pex, q, type, ori).catch(e => { errs.push(e); return [] }) : [],
+      ]);
+      items = res.flat();
+      if (type === "videos") {
+        const want = (x: any) => ori === "portrait" ? (x.h >= x.w ? 0 : .15) : ori === "landscape" ? (x.w >= x.h ? 0 : .15) : 0;
+        items.forEach(x => x._o = want(x));
+      }
+    }
+    const seen = new Set<string>();
+    items = items.filter(x => !seen.has(x.url) && seen.add(x.url)).map(x => { const s = score(qw, x.tags) - (x._o || 0); delete x._o; return { ...x, score: Math.round(s * 100) / 100 } });
+    items.sort((a, b) => b.score - a.score);
+    if (!items.length && errs.length) return json(req, { error: "media_error", status: errs.map(String) }, 502);
+    if (items.length) await cachePut(ck, items);
+  }
+  return json(req, { items: items.slice(0, n) });
+});
