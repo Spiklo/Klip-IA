@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://spiklo.github.io/Klip-IA/sitemap.xml
