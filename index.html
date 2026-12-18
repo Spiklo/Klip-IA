@@ -259,6 +259,7 @@ footer a{color:inherit}
   </div>
   <label class="chk"><input type="checkbox" id="clipsOn" checked> Vraies vidéos filmées (clips gratuits Pixabay et Pexels)</label>
   <label class="chk" style="margin-top:0"><input type="checkbox" id="voixOn" checked> Voix off IA automatique</label>
+  <label class="chk" style="margin-top:0"><input type="checkbox" id="subOn"> Écriture (sous-titres) sur la vidéo</label>
   <p style="margin:10px 0 0"><button class="b1" id="gen" style="width:100%">Générer avec l'IA</button></p>
   <p class="stat" id="genStat" role="status"></p>
   <button class="b3" id="addPh" hidden style="width:100%;margin-top:8px">📷 Ajouter mes photos (elles se placent toutes seules)</button>
@@ -507,6 +508,9 @@ footer a{color:inherit}
 const API = "https://uikdyqgfobcewvcuuzle.supabase.co/functions/v1";
 const SITE = "https://spiklo.github.io/Klip-IA/";
 const SB_URL = "https://uikdyqgfobcewvcuuzle.supabase.co", SB_KEY = "sb_publishable_8c6klV8685VWvvusGI5Xcw_yqP4V8hM";
+let lastSub = "karaoke";
+const subsOn = () => { try { return localStorage.getItem("klipia.subs") === "1" } catch(e){ return false } };
+function setSubs(on){ try { localStorage.setItem("klipia.subs", on ? "1" : "0") } catch(e){} const c = document.getElementById("subOn"); if (c) c.checked = on }
 const keepOn = () => { try { return localStorage.getItem("klipia.keep") !== "0" } catch(e){ return true } };
 const sbStore = {
   getItem: k => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k) } catch(e){ return null } },
@@ -618,7 +622,7 @@ function localScript(sujet, sec){
   const n = sec <= 15 ? 4 : sec <= 30 ? 6 : 9, d = Math.round(sec / n * 10) / 10;
   const base = [`Vous ne connaissez pas encore ça ?`, sujet, `Astuce n°1 : commencez simplement`, `Astuce n°2 : soyez régulier`, `Astuce n°3 : partagez autour de vous`, `Le résultat va vous surprendre`, `Enregistrez cette vidéo`, `Abonnez-vous pour la suite`, `Dites-moi en commentaire !`];
   return {titre: sujet, scenes: base.slice(0, n).map((t, i) => ({id: rid(), texte: t, duree: d, couleurs: PAL[i % PAL.length], fond: FONDS[i % 5][0], emoji: emoFor(t, i), trans: TRANS[i % 4][0], anim: ANIMS[i % 3]})),
-    voixoff: base.slice(0, n).join(". "), description: sujet + " : à tester dès aujourd'hui !", hashtags: ["#astuce","#tuto","#conseil","#bonplan","#creation"], musique: "Pop énergique", style: "karaoke"};
+    voixoff: base.slice(0, n).join(". "), description: sujet + " : à tester dès aujourd'hui !", hashtags: ["#astuce","#tuto","#conseil","#bonplan","#creation"], musique: "Pop énergique", style: "aucun"};
 }
 
 // ===== Canvas =====
@@ -1036,7 +1040,8 @@ function setProject(p){
     svg: typeof s.svg === "string" ? cleanSvg(s.svg) : ""}));
   S.scenes.forEach(loadIllu);
   if (!S.scenes.length) S = localScript($("sujet").value, 30);
-  if (!["classique","karaoke","neon","encadre","majuscules","aucun"].includes(S.style)) S.style = $("stSel").value || "karaoke";
+  if (!["classique","karaoke","neon","encadre","majuscules","aucun"].includes(S.style)) S.style = subsOn() ? (lastSub || "karaoke") : "aucun";
+  if (!subsOn()){ if (S.style !== "aucun") lastSub = S.style; S.style = "aucun" }
   $("stSel").value = S.style;
   applyBrand();
   sel = -1; renderScenes(); renderMeta(); save(); draw(.9);
@@ -1331,7 +1336,8 @@ $("amt").innerHTML = ["2 €","5 €","10 €","Montant libre"].map(a => `<a hre
 $("donNote").textContent = "Paiement sécurisé par Stripe, montant libre et sans maximum. Merci !";
 
 // ===== Style des sous-titres =====
-$("stSel").onchange = () => { S.style = $("stSel").value; save(); if (!playing) draw(Math.max(cur, .9)) };
+$("stSel").onchange = () => { S.style = $("stSel").value; if (S.style !== "aucun") lastSub = S.style; setSubs(S.style !== "aucun"); save(); if (!playing) draw(Math.max(cur, .9)) };
+$("subOn").onchange = () => { setSubs($("subOn").checked); S.style = $("subOn").checked ? (lastSub || "karaoke") : "aucun"; $("stSel").value = S.style; save(); sel = -1; if (!playing) draw(Math.max(cur, .9)) };
 
 // ===== Ma marque =====
 function getBrand(){ try { return JSON.parse(localStorage.getItem("klipia.marque")) || {} } catch(e){ return {} } }
@@ -1549,7 +1555,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
     if (p.titre) S.titre = String(p.titre);
     if (p.description) S.description = String(p.description);
     if (Array.isArray(p.hashtags) && p.hashtags.length) S.hashtags = p.hashtags.map(String).slice(0, 12);
-    if (["karaoke","classique","neon","encadre","majuscules","aucun"].includes(p.sousTitres)){ S.style = p.sousTitres; $("stSel").value = p.sousTitres }
+    if (["karaoke","classique","neon","encadre","majuscules","aucun"].includes(p.sousTitres)){ S.style = p.sousTitres; $("stSel").value = p.sousTitres; if (p.sousTitres !== "aucun") lastSub = p.sousTitres; setSubs(p.sousTitres !== "aucun") }
     if (["pop","lofi","electro","inspi","suspense","aucune"].includes(p.musique)) $("musSel").value = p.musique;
     if (["916","11","169"].includes(String(p.format))){ $("format").value = String(p.format); setFormat() }
     renderMeta(); save();
@@ -1639,6 +1645,8 @@ $("wiz").addEventListener("click", e => { if (e.target === $("wiz")) $("wiz").hi
 // ===== Démarrage =====
 renderTools();
 setProject(load() || localScript($("sujet").value, 30));
+$("subOn").checked = subsOn();
+if (!subsOn() && S.style !== "aucun"){ lastSub = S.style; S.style = "aucun"; $("stSel").value = "aucun"; save() }
 setFormat();
 $("format").addEventListener("change", setFormat);
 { let d = null; try { d = JSON.parse(localStorage.getItem("klipia.tendances")) } catch(e){} renderTrends(d) }
