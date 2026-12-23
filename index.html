@@ -366,7 +366,7 @@ body.fsOn{overflow:hidden}
  <summary style="cursor:pointer;font:700 19px 'Space Grotesk',sans-serif;list-style:none">📜 Prompt, script ou JSON → vidéo</summary>
  <p class="note" style="margin:8px 0">Collez ou importez un prompt vidéo ou musique, un script de génération vidéo, un script Python (MoviePy, FFmpeg…) ou un prompt JSON, même écrit par ChatGPT ou un autre outil. L'IA de Klip-IA le lit et crée la vidéo : scènes, textes, vrais clips, musique, effets, voix.</p>
  <textarea id="scrIn" rows="6" placeholder='Ex. {"scenes":[{"text":"Bienvenue à Alger","duration":3,"visual":"Algiers aerial view"}],"music":"oriental upbeat"}'></textarea>
- <div class="row" style="margin-top:10px"><button class="b3" id="scrFile" type="button">📁 Importer un fichier</button><button class="b1" id="scrGo" type="button">▶ Créer la vidéo</button></div>
+ <div class="row" style="margin-top:10px"><button class="b3" id="scrFile" type="button">📄 Importer un texte</button><button class="b1" id="scrGo" type="button">▶ Créer la vidéo</button></div>
  <input type="file" id="scrInF" accept=".txt,.json,.py,.md,.js,.srt,.csv,text/*,application/json" hidden>
  <p class="stat" id="scrStat" role="status"></p>
 </details>
@@ -391,7 +391,7 @@ body.fsOn{overflow:hidden}
   <label class="chk" style="margin-top:0"><input type="checkbox" id="subOn"> Écriture (sous-titres) sur la vidéo</label>
   <p style="margin:10px 0 0"><button class="b1" id="gen" style="width:100%">Générer avec l'IA</button></p>
   <p class="stat" id="genStat" role="status"></p>
-  <button class="b3" id="addPh" hidden style="width:100%;margin-top:8px">📷 Ajouter mes photos (elles se placent toutes seules)</button>
+  <button class="b3" id="addPh" style="width:100%;margin-top:8px">📷 Ajouter mes photos et vidéos (elles se placent toutes seules)</button>
   <input type="file" id="medMulti" accept="image/*,video/*" multiple hidden>
   <label for="lcible">Décliner la vidéo dans une autre langue</label>
   <div class="row" style="flex-wrap:nowrap">
@@ -1488,7 +1488,7 @@ Couleurs vives et assorties au sujet. 6 à 10 hashtags précis (évite #fyp ou #
     $("genStat").textContent = aiErr(e) + " Scénario modèle utilisé.";
     setProject(localScript(sujet, sec));
   }
-  $("gen").disabled = false;
+  $("gen").disabled = false; $("addPh").hidden = false;
 };
 
 // ===== Prompt, script ou JSON → vidéo (l'IA lit le contenu ; aucun code n'est exécuté) =====
