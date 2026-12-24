@@ -1,6 +1,6 @@
 import { cors, hit, json, member, evt } from "./common.ts";
 // Fichiers autorisés à passer par le proxy (vidéos, photos, musiques, sons)
-const OK_HOSTS = /^https:\/\/((videos|images)\.pexels\.com|cdn\.pixabay\.com|pixabay\.com\/get|cdn\.freesound\.org|freesound\.org\/data|upload\.wikimedia\.org|([\w-]+\.)?storage\.jamendo\.com|mp3l\.jamendo\.com|ccmixter\.org\/content|images-assets\.nasa\.gov|live\.staticflickr\.com|farm\d+\.staticflickr\.com|uikdyqgfobcewvcuuzle\.supabase\.co\/storage\/v1\/object\/public\/communaute)\//;
+const OK_HOSTS = /^https:\/\/((videos|images)\.pexels\.com|cdn\.pixabay\.com|pixabay\.com\/get|cdn\.freesound\.org|freesound\.org\/data|upload\.wikimedia\.org|([\w-]+\.)?storage\.jamendo\.com|mp3l\.jamendo\.com|ccmixter\.org\/content|images-assets\.nasa\.gov|live\.staticflickr\.com|www\.artic\.edu\/iiif\/2|inaturalist-open-data\.s3\.amazonaws\.com\/photos|farm\d+\.staticflickr\.com|uikdyqgfobcewvcuuzle\.supabase\.co\/storage\/v1\/object\/public\/communaute)\//;
 // Clé Pexels refusée (émission de clés en pause chez Pexels) : on la met de côté quelques heures, Pixabay prend le relais
 let pexKO = 0;
 const clean = (v?: string) => (v || "").trim().replace(/^["']|["']$/g, "");
@@ -141,6 +141,37 @@ async function ovImages(q: string, ori: string, page = 1, dessin = false){
   return ((await r.json()).results || []).filter((a: any) => a.url && OK_HOSTS.test(a.url)).map((a: any) => ({ id: "oi" + a.id, url: a.url, thumb: a.thumbnail || a.url, w: a.width, h: a.height, auteur: a.creator || "", page: a.foreign_landing_url || "", source: a.source === "flickr" ? "Flickr" : a.source === "wikimedia" ? "Wikimedia" : String(a.source || "Openverse"), licence: (a.license || "").toUpperCase(), credit: a.license !== "cc0" && a.license !== "pdm", tags: (a.tags || []).map((t: any) => t.name).join(" ") + " " + (a.title || ""), titre: a.title || "" }));
 }
 
+// Lecture d'une banque sans clé, abandonnée au bout de 6 secondes pour ne jamais ralentir la recherche
+async function lire(adr: string): Promise<any> {
+  const r = await fetch(adr, { signal: AbortSignal.timeout(6000) });
+  if (!r.ok) throw r.status;
+  return await r.json();
+}
+// Art Institute of Chicago (sans clé) : tableaux, estampes et dessins du domaine public
+const ART = new Set(["Painting", "Print", "Drawing and Watercolor"]);
+const ART_NON = /\b(nudes?|naked|erotic\w*|sexual\w*|death|dead|corpse|crucifixion|execution|suicide|murder|torture|beheading)\b/i;
+async function artic(q: string, page = 1){
+  const d = await lire(`https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(q)}&limit=100&page=${page}&fields=id,title,image_id,artist_title,is_public_domain,term_titles,artwork_type_title,thumbnail`);
+  return (d.data || []).filter((a: any) => a.is_public_domain && /^[\w-]+$/.test(a.image_id || "") && ART.has(a.artwork_type_title) && !ART_NON.test([a.title, a.thumbnail?.alt_text, ...(a.term_titles || [])].join(" "))).map((a: any) => {
+    const img = (l: number) => `https://www.artic.edu/iiif/2/${a.image_id}/full/${l},/0/default.jpg`;
+    return { id: "ai" + a.id, url: img(843), thumb: img(400), w: a.thumbnail?.width, h: a.thumbnail?.height, auteur: a.artist_title || "", page: "https://www.artic.edu/artworks/" + a.id, source: "Musée de Chicago", licence: "Domaine public", credit: false, tags: (a.title || "") + " " + (a.term_titles || []).join(" "), titre: a.title || "", _o: .2 };
+  });
+}
+// iNaturalist (sans clé) : photos CC0 d'animaux et de plantes. Le nom de l'espèce doit finir par les mots cherchés
+// (« cat » garde « Domestic Cat » mais écarte « Cat Flea ») ; les animaux morts sont écartés.
+async function inaturalist(q: string, page = 1){
+  const qw = words(q); if (!qw.length || qw.length > 3) return [];
+  const d = await lire(`https://api.inaturalist.org/v2/observations?taxon_name=${encodeURIComponent(q)}&photo_license=cc0&photos=true&quality_grade=research&without_term_value_id=19&order_by=votes&per_page=100&page=${page}&fields=(id:!t,uri:!t,user:(login:!t),taxon:(preferred_common_name:!t,name:!t),photos:(id:!t,url:!t,license_code:!t))`);
+  const nb: Record<string, number> = {}; // au plus 8 photos par espèce, pour varier
+  return (d.results || []).map((o: any) => {
+    const nom = o.taxon?.preferred_common_name || o.taxon?.name || "", ph = (o.photos || []).find((x: any) => x.license_code === "cc0" && /\/square\.\w+$/.test(x.url || ""));
+    if (!ph || words(nom).slice(-qw.length).join(" ") !== qw.join(" ")) return null;
+    const img = (t: string) => ph.url.replace(/\/square\./, `/${t}.`);
+    if (!OK_HOSTS.test(ph.url) || (nb[nom] = (nb[nom] || 0) + 1) > 8) return null;
+    return { id: "in" + ph.id, url: img("large"), thumb: img("medium"), auteur: o.user?.login || "", page: o.uri || "", source: "iNaturalist", licence: "CC0", credit: false, tags: nom + " " + (o.taxon?.name || ""), titre: nom, _o: .2 };
+  }).filter(Boolean);
+}
+
 // Communauté Klip-IA : fichiers partagés par les membres
 async function communaute(type: string, mots: string[]){
   const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -247,7 +278,7 @@ Deno.serve(async (req) => {
   if (!w) return json(req, { error: "login_required" }, 401);
   if (!(await hit(w, "media", 300, 3000))) return json(req, { error: "rate_limited" }, 429);
   let qw = words(q);
-  const ck = "v6|" + type + "|" + (type === "music" || type === "sfx" ? "" : ori) + "|" + page + (dejaAnglais ? "|en|" : "|") + qw.join(" ");
+  const ck = "v7|" + type + "|" + (type === "music" || type === "sfx" ? "" : ori) + "|" + page + (dejaAnglais ? "|en|" : "|") + qw.join(" ");
   let items: any[] | null = await cacheGet(ck), pixKO = false;
   if (!items) {
     const errs: unknown[] = []; let tent = 0;
@@ -270,12 +301,14 @@ Deno.serve(async (req) => {
       const pexOk = !!pex && Date.now() > pexKO && (type === "videos" || type === "photos");
       tent = (pix ? 1 : 0) + (pexOk ? 1 : 0);
       const nasaOk = type === "videos" || type === "photos", ovOk = type === "photos" || type === "images";
-      tent += (nasaOk ? 1 : 0) + (ovOk ? 1 : 0);
+      tent += (nasaOk ? 1 : 0) + (ovOk ? 2 : 0); // Openverse, plus iNaturalist (photos) ou le musée (images)
       const res = await Promise.all([
         nasaOk ? nasa(q, type, page).catch(e => { errs.push("nasa " + e); return [] }) : [],
         ovOk ? ovImages(q, ori, page, type === "images").catch(e => { errs.push("ovimages " + e); return [] }) : [],
         pix ? pixabay(pix, q, type, ori, page).catch(e => { if (e === 400 && page > 1) return []; errs.push(e); if (e === 400 || e === 401 || e === 403) pixKO = true; return [] }) : [],
         pexOk ? pexels(pex, q, type, ori, page).catch(e => { if (e === 401 || e === 403) { pexKO = Date.now() + 6 * 3600e3; console.log("pexels_key_refused", e) } else errs.push(e); return [] }) : [],
+        type === "images" ? artic(q, page).catch(e => { errs.push("artic " + e); return [] }) : [],
+        type === "photos" ? inaturalist(q, page).catch(e => { errs.push("inaturalist " + e); return [] }) : [],
       ]);
       items = res.flat();
       if (estVideo(type)) {

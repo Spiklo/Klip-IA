@@ -2,7 +2,7 @@
 // Aucune vraie banque n'est appelée : toutes les réponses sont simulées.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-let serveur, urls = [], cache, droits, pixabayKO;
+let serveur, urls = [], cache, droits, pixabayKO, inatKO;
 const env = { SUPABASE_URL: "http://sb", SUPABASE_SERVICE_ROLE_KEY: "s", PIXABAY_API_KEY: "p", FREESOUND_API_KEY: "f", ANTHROPIC_API_KEY: "a" };
 globalThis.Deno = { env: { get: k => env[k] }, serve: f => { serveur = f } };
 console.log = () => {};
@@ -16,12 +16,19 @@ globalThis.fetch = async (a, o = {}) => {
   if (u.includes("pixabay.com/api/videos")) return pixabayKO ? new Response("", { status: 400 }) : Response.json({ hits: Array.from({ length: 60 }, (_, i) => ({ id: i, duration: 9, tags: "beach", videos: { medium: { url: `https://cdn.pixabay.com/v${i}.mp4`, width: 9, height: 16 } } })) });
   if (u.includes("pixabay.com/api/")) { const t = new URL(u).searchParams.get("image_type"); return Response.json({ hits: Array.from({ length: 3 }, (_, i) => ({ id: t + i, largeImageURL: `https://pixabay.com/get/${t}${i}.png`, tags: "beach" })) }) }
   if (u.includes("freesound.org")) return Response.json({ results: Array.from({ length: 60 }, (_, i) => ({ id: i, name: "whoosh", duration: 2, previews: { "preview-hq-mp3": `https://cdn.freesound.org/${i}.mp3` } })) });
+  if (u.includes("api.artic.edu")) return Response.json({ data: [
+    { id: 1, title: "The Beach", image_id: "aa-1", is_public_domain: true, artwork_type_title: "Painting", term_titles: ["beach"] },
+    { id: 2, title: "Protected", image_id: "aa-2", is_public_domain: false, artwork_type_title: "Painting" },
+    { id: 3, title: "Bather", image_id: "aa-3", is_public_domain: true, artwork_type_title: "Print", term_titles: ["nudes"] },
+    { id: 4, title: "Fragment", image_id: "aa-4", is_public_domain: true, artwork_type_title: "Textile" }] });
+  if (u.includes("api.inaturalist.org")) { if (inatKO) return new Response("", { status: 500 }); const o = (id, n, l = "cc0") => ({ uri: "https://www.inaturalist.org/observations/" + id, taxon: { preferred_common_name: n }, photos: [{ id, license_code: l, url: `https://inaturalist-open-data.s3.amazonaws.com/photos/${id}/square.jpg` }] });
+    return Response.json({ results: [o(1, "Domestic Cat"), o(2, "Cat Flea"), o(3, "Great Horned Owl"), o(4, "Domestic Cat", "cc-by-nc"), ...Array.from({ length: 12 }, (_, i) => o(10 + i, "Domestic Cat"))] }) }
   return Response.json({ results: [], collection: { items: [] } });
 };
 await import("../functions/klipia-media/index.ts");
 const appel = async qs => { const r = await serveur(new Request("http://x/?" + qs, { headers: { authorization: "Bearer t" } })); return { s: r.status, d: await r.json() } };
 const vers = h => urls.filter(u => u.includes(h));
-beforeEach(() => { urls = []; cache = []; droits = true; pixabayKO = false });
+beforeEach(() => { urls = []; cache = []; droits = true; pixabayKO = false; inatKO = false });
 
 test("vidéos : 60 résultats par page et la page demandée est transmise", async () => {
   const { s, d } = await appel("q=beach&type=videos&tr=0&n=150&page=3");
@@ -35,7 +42,7 @@ test("effets animés : animations Pixabay seulement", async () => {
 });
 test("images : illustrations et dessins vectoriels mélangés", async () => {
   const { d } = await appel("q=beach&type=images&tr=0&n=150");
-  assert.deepEqual(d.items.map(x => x.id).slice(0, 2).sort(), ["pbillustration0", "pbvector0"]); assert.equal(d.items.length, 6);
+  assert.deepEqual(d.items.map(x => x.id).slice(0, 2).sort(), ["pbillustration0", "pbvector0"]); assert.equal(d.items.filter(x => x.source === "Pixabay").length, 6);
 });
 test("sons : 60 par page, avec la page demandée", async () => {
   const { d } = await appel("q=whoosh&type=sfx&tr=0&n=150&page=2");
@@ -57,4 +64,21 @@ test("limite du jour atteinte ou compteur en panne : refus, aucune banque appel�
 });
 test("sans connexion : refus", async () => {
   assert.equal((await serveur(new Request("http://x/?q=beach"))).status, 401);
+});
+test("musée : seulement les œuvres du domaine public, sans nu ni textile, après Pixabay", async () => {
+  const { d } = await appel("q=beach&type=images&tr=0&n=150"), m = d.items.filter(x => x.id.startsWith("ai"));
+  assert.deepEqual(m.map(x => x.id), ["ai1"]); assert.equal(m[0].url, "https://www.artic.edu/iiif/2/aa-1/full/843,/0/default.jpg"); assert.equal(d.items.at(-1).id, "ai1");
+});
+test("iNaturalist : photos CC0 de la bonne espèce, 8 au plus par espèce", async () => {
+  const m = (await appel("q=cat&type=photos&tr=0&n=150")).d.items.filter(x => x.source === "iNaturalist");
+  assert.equal(m.length, 8); assert.ok(m.every(x => x.titre === "Domestic Cat" && x.id !== "in4" && x.url.endsWith("/large.jpg")));
+});
+test("une nouvelle banque en panne ne bloque pas les autres", async () => {
+  inatKO = true; const { s, d } = await appel("q=cat&type=photos&tr=0"); assert.equal(s, 200); assert.ok(d.items.length);
+});
+test("le relais accepte les nouvelles banques et refuse les autres adresses", async () => {
+  const px = async a => (await serveur(new Request("http://x/?proxy=" + encodeURIComponent(a)))).status;
+  assert.equal(await px("https://www.artic.edu/iiif/2/aa-1/full/843,/0/default.jpg"), 200);
+  assert.equal(await px("https://inaturalist-open-data.s3.amazonaws.com/photos/1/large.jpg"), 200);
+  assert.equal(await px("https://www.artic.edu/autre"), 403); assert.equal(await px("https://autre.s3.amazonaws.com/photos/1/large.jpg"), 403);
 });
