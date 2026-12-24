@@ -24,7 +24,9 @@ Deno.serve(async (req) => {
   const web = !!b?.web && (await hit(w, "web", 5, 50));
   const body: any = {
     model: MODEL,
-    max_tokens: Math.min(4000, Math.max(200, +b?.max || 2500)),
+    // Ce modèle réfléchit avant de répondre, et sa réflexion compte dans max_tokens : sans marge, la réponse était coupée
+    max_tokens: Math.min(4000, Math.max(200, +b?.max || 2500)) + 6000,
+    output_config: { effort: "low" },
     system: "Tu es l'IA du site Klip-IA, éditeur gratuit de vidéos courtes. Tu refuses tout contenu illégal, haineux, sexuel ou dangereux. Quand on te demande du JSON, tu réponds uniquement avec du JSON valide, sans texte autour.",
     messages: [{ role: "user", content: prompt }],
   };
@@ -40,5 +42,7 @@ Deno.serve(async (req) => {
     return json(req, { error: code, status: r.status, type: t }, 502);
   }
   const text = (d?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("");
+  // Aucun texte du client dans les journaux : seulement la raison d'arrêt et les tailles
+  console.log("ia", d?.stop_reason, "sortie=" + d?.usage?.output_tokens, "texte=" + text.length);
   return json(req, { text });
 });

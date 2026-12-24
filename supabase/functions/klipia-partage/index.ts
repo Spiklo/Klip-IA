@@ -29,11 +29,12 @@ REFUSE si l'image, le titre ou les mots-clés contiennent ou suggèrent : nudit�
 Réponds uniquement en JSON : {"ok": true} ou {"ok": false, "raison": "explication courte en français pour le membre"}` });
   try {
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 400, messages: [{ role: "user", content }] }) });
+      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 4000, output_config: { effort: "low" }, messages: [{ role: "user", content }] }) });
     if (!r.ok) { console.log("moderation_http", r.status); return { ok: false, raison: "Vérification indisponible, réessayez plus tard." } }
     const d = await r.json();
     const t = (d?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join(" ");
-    const j = JSON.parse((t.match(/\{[\s\S]*\}/) || ["{}"])[0]);
+    // Réponse coupée ou vide : « indisponible », jamais un refus, car un refus interdit le fichier et peut bannir le membre
+    const j = JSON.parse((t.match(/\{[\s\S]*\}/) || [""])[0]); if (typeof j.ok !== "boolean") throw "réponse illisible";
     return j.ok === true ? { ok: true, raison: "" } : { ok: false, raison: String(j.raison || "Contenu non autorisé.").slice(0, 200) };
   } catch (e) { console.log("moderation_err", String(e)); return { ok: false, raison: "Vérification indisponible, réessayez plus tard." } }
 }
