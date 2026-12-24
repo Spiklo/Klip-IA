@@ -41,9 +41,10 @@ textarea,select,input[type=text]{width:100%;background:var(--card);border:1px so
 textarea:focus,select:focus,input[type=text]:focus{outline:0;border-color:#7c5cff;box-shadow:0 0 0 4px #7c5cff22}
 label{font-size:14px;font-weight:600;display:block;margin:12px 0 6px}
 .note{font-size:13px;color:var(--mute)}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
+/* Pas de flou (backdrop-filter) ni d'animation sans fin : Safari sur iOS 26.2 laisse alors parfois la page vide */
+html{scroll-padding-top:72px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-header{position:sticky;top:0;z-index:5;background:#ffffffcc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
 header .w{display:flex;align-items:center;gap:16px;min-height:64px}
 .logo{font:700 24px "Space Grotesk",sans-serif;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
 .logo i{width:28px;height:28px;border-radius:9px;background:var(--grad);box-shadow:var(--glow);display:inline-grid;place-items:center}
@@ -66,7 +67,7 @@ nav a.don{background:var(--grad);color:#fff;border-radius:999px;padding-inline:1
 .bandeau a{color:#fff;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .hgo{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .hgo .b1{font-size:17px;padding:14px 22px}
-.etapes{display:block!important;margin-left:0!important;overflow:visible!important;position:sticky;top:72px;z-index:4;background:#ffffffee;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:20px;padding:10px 12px;margin-bottom:16px;box-shadow:0 10px 30px -18px #2f3a7a55}
+.etapes{display:block!important;margin-left:0!important;overflow:visible!important;position:sticky;top:72px;z-index:4;background:#fff;border:1px solid var(--line);border-radius:20px;padding:10px 12px;margin-bottom:16px;box-shadow:0 10px 30px -18px #2f3a7a55}
 .etapes ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .etapes button{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:4px 2px;min-height:48px;font-size:12px;font-weight:600;color:var(--mute);line-height:1.15;text-align:center}
 .etapes .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);font-size:14px;color:var(--mute);transition:.3s}
@@ -76,7 +77,7 @@ nav a.don{background:var(--grad);color:#fff;border-radius:999px;padding-inline:1
 .etapes li.ok button{color:#16794a}
 .etapes .hint{margin:8px 2px 0;font-size:14px;font-weight:600;text-align:center;color:var(--ink)}
 .etapes .hint b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.glow{position:relative;z-index:3;outline:3px solid #7c5cff;outline-offset:4px;animation:glw 1.5s ease-in-out infinite}
+.glow{position:relative;z-index:3;outline:3px solid #7c5cff;outline-offset:4px;animation:glw 1.5s ease-in-out 3}
 @keyframes glw{0%,100%{box-shadow:0 0 0 0 #7c5cff99,0 0 16px 4px #00c2ff55}50%{box-shadow:0 0 0 10px #7c5cff00,0 0 36px 14px #00c2ffaa}}
 #wiz .sheet{max-width:480px}
 .wdots{display:flex;gap:6px;justify-content:center;margin:0 0 12px}
@@ -131,7 +132,7 @@ select.mini{width:auto}
 .box video{width:100%;border-radius:12px}
 .score{font:700 48px "Space Grotesk",sans-serif;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .box ul{margin:6px 0 0;padding-left:18px;font-size:15px}
-.modal{position:fixed;inset:0;z-index:20;background:#0b102055;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:end center;padding:16px}
+.modal{position:fixed;inset:0;z-index:20;background:#0b1020a6;display:grid;place-items:end center;padding:16px}
 .modal[hidden]{display:none}
 .sheet{width:100%;max-width:440px;background:#fff;border-radius:24px;padding:20px;box-shadow:0 30px 80px -20px #0b102088}
 .sheet h3{font-size:22px;margin-bottom:6px}
@@ -141,7 +142,7 @@ select.mini{width:auto}
 @media(min-width:700px){.modal{place-items:center}}
 #pvM{display:block;position:fixed;inset:0;z-index:25;background:var(--bg,#f6f8ff);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 40px}
 #pvM[hidden]{display:none}
-.pvh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:#ffffffe6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.pvh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:#fff;border-bottom:1px solid var(--line)}
 .pvh h2{flex:1;margin:0;font-size:21px;line-height:1.2}
 .pvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;padding:12px 16px 16px;align-items:start;max-width:1100px;margin:0 auto}
 .pvc{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px;box-shadow:0 14px 34px -22px #5b5bf680}
