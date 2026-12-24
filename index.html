@@ -93,6 +93,11 @@ nav a.don{background:var(--grad);color:#fff;border-radius:999px;padding-inline:1
 .avance{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px;font-weight:600}
 .avance li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;color:var(--mute)}
 .avance li::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:#fff}
+.avance li button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font:inherit;font-size:14px;color:var(--ink)}
+.avance li.non::before{border-style:dashed}
+.etapesA{display:grid;gap:10px;margin-top:10px}
+.etapesA>div{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.etapesA>div>span{font-weight:600}
 .avance li.on{color:var(--ink)}.avance li.on::before{border-color:#5b5bf6;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 12px #5b5bf6}
 .avance li.ok{color:#16794a}.avance li.ok::before{content:"✓";display:grid;place-items:center;background:#16b364;border-color:#16b364;color:#fff;font-size:13px}
 .gestes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -312,7 +317,15 @@ footer a{color:inherit}
 .fseTools::-webkit-scrollbar{display:none}
 .fseTools button{flex:none;width:76px;border:0;background:none;display:grid;justify-items:center;gap:5px;padding:6px 0;font-size:13px;font-weight:600}
 .fseTools button.on{color:#7fd6ff}
-.fse.shOn .fseTools,.fse.shOn .fseTl,.fse.shOn .fseTime{display:none}
+.fse.shOn .fseTools,.fse.shOn .fseTime,.fse.bibOn .fseTl{display:none}
+.fse.shOn .fseTl{height:98px}
+.fse.shOn .fseSh{max-height:40vh}
+.fse.bibOn .fseSh{max-height:46vh}
+.fsePo{display:none;position:absolute;top:0;bottom:0;width:20px;background:#fff;touch-action:none;cursor:ew-resize;z-index:2}
+.fsePo::after{content:"";position:absolute;inset:18px 8px;border-radius:2px;background:#111}
+.fsePo.g{left:0}.fsePo.d{right:0}
+.fseBl.on .fsePo{display:block}
+.fseBl.clip.on em,.fseBl.clip.on span{margin-left:18px}
 .fse.solo .fseTools,.fse.solo .fseTl,.fse.solo .fseTime{display:none}
 .fseSh{position:relative;flex:none;overflow-x:hidden;z-index:5;background:#1c1d21;border-radius:20px 20px 0 0;padding:14px 16px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-height:46vh;overflow-y:auto;box-shadow:0 -10px 30px #0008}
 .fseSh[hidden]{display:none}
@@ -336,7 +349,7 @@ footer a{color:inherit}
 .fseSh .nt{font-size:13px;color:#ffffffb3;margin:8px 0 0}
 .fseMsg{position:absolute;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);z-index:6;background:#000c;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;max-width:86vw;text-align:center;pointer-events:none;transition:opacity .3s}
 body.fsOn{overflow:hidden}
-.fseOut{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:2px 0 4px}
+.fseOut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 4px}
 .fseOut button{border:0;background:#ffffff12;border-radius:14px;padding:9px 2px;display:grid;justify-items:center;gap:3px;font-size:11.5px;font-weight:600}
 .fseOut button b{font-size:20px;line-height:1.1}
 .fseRg{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:none}
@@ -426,16 +439,20 @@ body.fsOn{overflow:hidden}
   <input type="file" id="bLogoF" accept="image/*" hidden>
   <p class="note" style="margin:6px 0 0">Affichés au début et à la fin de la vidéo, et gardés sur cet appareil.</p>
   <p class="lbl" id="lVoix">Voix</p>
-  <div class="choix" id="chVoix" role="group" aria-labelledby="lVoix"><button data-v="auto">Au choix de l'IA</button><button data-v="f">Femme</button><button data-v="h">Homme</button><button data-v="non">Sans voix</button></div>
+  <div class="choix" id="chVoix" role="group" aria-labelledby="lVoix"><button data-v="auto">Au choix de l'IA</button><button data-v="f">Femme</button><button data-v="h">Homme</button><button data-v="non">Aucune</button></div>
   <p class="lbl" id="lDuree">Durée</p>
   <div class="choix" id="chDuree" role="group" aria-labelledby="lDuree"><button data-v="15">15 s</button><button data-v="30">30 s</button><button data-v="60">1 min</button></div>
   <p class="lbl" id="lFormat">Pour</p>
   <div class="choix" id="chFormat" role="group" aria-labelledby="lFormat"><button data-v="916">TikTok, Reels</button><button data-v="169">YouTube</button><button data-v="11">Carré</button></div>
+  <details class="plus" id="plusEtapes"><summary id="etapesRes">Images, musique, effets, textes : automatique</summary>
+  <p class="note" style="margin:0">Touchez « Aucun » pour qu'une étape soit sautée. Rien n'est mis à la place.</p>
+  <div class="etapesA" id="etapesA"></div>
+  </details>
   <button class="b1 grand" id="gen"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg> Créer ma vidéo</button>
   <details class="plus" id="plusOpt"><summary>Plus d'options</summary>
   <p class="note" style="margin:0">Langue et ambiance.</p>
   <div class="row">
-   <div><label for="ton">Ambiance</label><select id="ton"><option value="Selon la demande">Selon ma demande</option><option>Dynamique</option><option>Drôle</option><option>Inspirant</option><option>Pédagogique</option><option>Luxe</option><option>Émouvant</option></select></div>
+   <div><label for="ton">Ambiance</label><select id="ton"><option value="Selon la demande">Selon ma demande</option><option value="Aucune">Aucune</option><option>Dynamique</option><option>Drôle</option><option>Inspirant</option><option>Pédagogique</option><option>Luxe</option><option>Émouvant</option></select></div>
    <div><label for="langue">Langue</label><select id="langue"><option>Français</option><option>English</option><option>Español</option><option>العربية</option><option>Deutsch</option><option>Italiano</option><option>Português</option></select></div>
   </div>
   <div hidden><select id="duree" aria-label="Durée"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select><select id="format" aria-label="Format"><option value="916">Vertical 9:16 (TikTok, Reels)</option><option value="11">Carré 1:1</option><option value="169">Paysage 16:9 (YouTube)</option></select><input type="checkbox" id="clipsOn" checked aria-label="Vrais clips"><input type="checkbox" id="voixOn" checked aria-label="Voix off"></div>
@@ -505,7 +522,7 @@ body.fsOn{overflow:hidden}
   <h3 style="margin-top:10px">Scènes et montage</h3>
   <p class="note">Texte, durée, couleur, vrai clip, image IA, filtre, effet sonore, ou votre photo ou vidéo pour chaque scène.</p>
   <label for="stSel">Style des sous-titres</label>
-  <select id="stSel"><option value="karaoke" selected>Karaoké (mot surligné)</option><option value="classique">Classique (mot par mot)</option><option value="neon">Néon lumineux</option><option value="encadre">Encadré blanc</option><option value="majuscules">Majuscules TikTok</option><option value="aucun">Sans sous-titres (vidéo seule)</option></select>
+  <select id="stSel"><option value="karaoke" selected>Karaoké (mot surligné)</option><option value="classique">Classique (mot par mot)</option><option value="neon">Néon lumineux</option><option value="encadre">Encadré blanc</option><option value="majuscules">Majuscules TikTok</option><option value="aucun">Aucun</option></select>
   <div id="scenes"></div>
   <p style="margin:12px 0 0"><button class="b3" id="add" style="width:100%">+ Ajouter une scène</button></p>
   <input type="file" id="med" accept="image/*,video/*" hidden>
@@ -514,7 +531,7 @@ body.fsOn{overflow:hidden}
   <h3 style="margin-top:18px">Son</h3>
   <label for="musSel">Musique</label>
   <select id="musSel">
-   <option value="pop">Pop énergique (générée)</option><option value="lofi">Lo-fi calme (générée)</option><option value="electro">Électro (générée)</option><option value="inspi">Inspirant (générée)</option><option value="suspense">Suspense (générée)</option><option value="web">Musique réelle téléchargée</option><option value="fichier">Ma musique (fichier)</option><option value="aucune">Aucune musique</option>
+   <option value="pop">Pop énergique (générée)</option><option value="lofi">Lo-fi calme (générée)</option><option value="electro">Électro (générée)</option><option value="inspi">Inspirant (générée)</option><option value="suspense">Suspense (générée)</option><option value="web">Musique réelle téléchargée</option><option value="fichier">Ma musique (fichier)</option><option value="aucune">Aucune</option>
   </select>
   <input type="file" id="mus" accept="audio/*" hidden>
   <p class="note" id="musName">Musiques créées par Klip-IA, libres de droits, incluses dans l'export.</p>
@@ -855,8 +872,10 @@ const STYLES = {
   chic:      {nom: "Chic", plan: 2.5, trans: ["fondu", "w:LightWipe", "blanc", "w:Dreamy"], mv: ["recule", "gauche", "avance", "haut"], filtre: "fade", fx: ["aucun"], sons: ["aucun"], anim: "fondu"},
   doux:      {nom: "Doux", plan: 3, trans: ["fondu", "w:Dreamy", "cercle", "w:GoldenHour"], mv: ["avance", "droite", "recule"], filtre: "chaud", fx: ["aucun", "aucun", "lumiere"], sons: ["aucun"], anim: "monte"},
   retro:     {nom: "Rétro", plan: 2.2, trans: ["glitch", "w:VhsTracking", "flash", "w:FilmStrip"], mv: ["avance", "droite", "recule"], filtre: "vintage", fx: ["vhs", "aucun", "grain"], sons: ["clic", "aucun"], anim: "pop"},
-  affiche:   {nom: "Affiche", plan: 2.2, trans: ["fondu", "glisse", "flash"], mv: ["avance", "gauche", "recule", "droite"], filtre: "aucun", fx: ["aucun"], sons: ["pop", "aucun", "whoosh"], anim: "pop"}
+  affiche:   {nom: "Affiche", plan: 2.2, trans: ["fondu", "glisse", "flash"], mv: ["avance", "gauche", "recule", "droite"], filtre: "aucun", fx: ["aucun"], sons: ["pop", "aucun", "whoosh"], anim: "pop"},
+  aucun:     {nom: "Aucun", plan: 2.8, trans: ["coupe"], mv: ["fixe"], filtre: "aucun", fx: ["aucun"], sons: ["aucun"], anim: "aucune"}
 };
+const STYLES_IA = Object.keys(STYLES).filter(k => k !== "aucun"); // « Aucun » est un choix du client, jamais celui de l'IA
 function appliquerStyle(k){
   const y = STYLES[k] ? k : "naturel", m = STYLES[y], de = (l, i) => l[i % l.length]; S.montage = y;
   S.scenes.filter(x => !x.kind).forEach((x, i) => { x.trans = de(m.trans, i); x.mv = de(m.mv, i); const mien = x.mise || (media[x.id] && !media[x.id].stock); x.filtre = mien ? "aucun" : m.filtre; x.fx = mien ? "aucun" : de(m.fx, i); x.anim = m.anim; x.son = i ? de(m.sons, i) : "aucun" });
@@ -1483,9 +1502,10 @@ async function sonsWeb(){
 }
 
 const PAL = [["#2f6bff","#7c5cff"],["#7c5cff","#00c2ff"],["#0b1020","#5b5bf6"],["#ff4fd8","#7c5cff"],["#00c2ff","#2f6bff"],["#0ea5a4","#2f6bff"],["#ffb02e","#ff4fd8"],["#111827","#00c2ff"]];
-const TRANS = [["fondu","Fondu"],["glisse","Glissé"],["zoom","Zoom"],["flash","Flash"],["noir","Fondu au noir"],["monte","Glisse vers le haut"],["rideau","Rideau"],["cercle","Cercle"],["tourne","Rotation"],["pousse","Poussée"],["dezoom","Dézoom"],["volet","Volet vertical"],["glitch","Glitch"],["blanc","Fondu au blanc"],["losange","Losange"],["stores","Stores"],["coin","Coin"],["descend","Glisse vers le bas"],["coupe","Coupe franche"]];
-const ANIMS = ["pop","rebond","monte"], ANIMS_PLUS = ["fondu","gauche","tourne","geant","chute"];
-const ANIM_NOMS = {pop: "Pop", rebond: "Rebond", monte: "Monte", fondu: "Fondu", gauche: "Glisse", tourne: "Tourne", geant: "Géant", chute: "Chute"};
+const TRANS = [["fondu","Fondu"],["glisse","Glissé"],["zoom","Zoom"],["flash","Flash"],["noir","Fondu au noir"],["monte","Glisse vers le haut"],["rideau","Rideau"],["cercle","Cercle"],["tourne","Rotation"],["pousse","Poussée"],["dezoom","Dézoom"],["volet","Volet vertical"],["glitch","Glitch"],["blanc","Fondu au blanc"],["losange","Losange"],["stores","Stores"],["coin","Coin"],["descend","Glisse vers le bas"],["coupe","Aucune"]];
+const enTete = (l, v) => [...l.filter(x => x[0] === v), ...l.filter(x => x[0] !== v)]; // « Aucun » toujours en premier dans les choix montrés
+const ANIMS = ["pop","rebond","monte"], ANIMS_PLUS = ["fondu","gauche","tourne","geant","chute","aucune"];
+const ANIM_NOMS = {pop: "Pop", rebond: "Rebond", monte: "Monte", fondu: "Fondu", gauche: "Glisse", tourne: "Tourne", geant: "Géant", chute: "Chute", aucune: "Aucune"};
 const illu = {};
 function cleanSvg(t){
   t = String(t || ""); const a = t.indexOf("<svg"), b = t.lastIndexOf("</svg>"); if (a < 0 || b < a) return "";
@@ -1499,10 +1519,10 @@ function loadIllu(sc){
   const im = new Image(); im.onload = () => { if (!playing) draw(cur) }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(sc.svg);
   illu[sc.id] = {el: im, src0: sc.svg};
 }
-const FONDS = [["bulles","Bulles"],["vagues","Vagues"],["confettis","Confettis"],["etoiles","Étoiles"],["cercles","Cercles"],["uni","Uni"],["aurore","Aurore"],["rayons","Rayons"],["particules","Poussière d'or"],["grille","Grille néon"],["kaleido","Kaléidoscope"],["liquide","Couleurs liquides"]];
-const FILTRES = [["aucun","Sans filtre"],["nb","Noir et blanc"],["vintage","Vintage"],["chaud","Chaud"],["froid","Froid"],["cine","Ciné"],["sepia","Sépia"],["dore","Doré"],["rose","Rose"],["menthe","Menthe"],["nuit","Nuit"],["fade","Pastel"],["contraste","Contrasté"],["sombre","Sombre"],["tealo","Ciné bleu-orange"],["vhs","Rétro VHS"],["vignette","Vignette"],["soleil","Coucher de soleil"],["glace","Glacé"],["lilas","Lilas"]];
-const MVS = [["avance","Avance"],["droite","Vers la droite"],["recule","Recule"],["gauche","Vers la gauche"],["haut","Vers le haut"],["fixe","Fixe"]];
-const SONS = [["aucun","Sans son"],["whoosh","Whoosh"],["pop","Pop"],["ding","Ding"],["clic","Clic"],["boum","Boum"]];
+const FONDS = [["bulles","Bulles"],["vagues","Vagues"],["confettis","Confettis"],["etoiles","Étoiles"],["cercles","Cercles"],["uni","Aucun (uni)"],["aurore","Aurore"],["rayons","Rayons"],["particules","Poussière d'or"],["grille","Grille néon"],["kaleido","Kaléidoscope"],["liquide","Couleurs liquides"]];
+const FILTRES = [["aucun","Aucun"],["nb","Noir et blanc"],["vintage","Vintage"],["chaud","Chaud"],["froid","Froid"],["cine","Ciné"],["sepia","Sépia"],["dore","Doré"],["rose","Rose"],["menthe","Menthe"],["nuit","Nuit"],["fade","Pastel"],["contraste","Contrasté"],["sombre","Sombre"],["tealo","Ciné bleu-orange"],["vhs","Rétro VHS"],["vignette","Vignette"],["soleil","Coucher de soleil"],["glace","Glacé"],["lilas","Lilas"]];
+const MVS = [["avance","Avance"],["droite","Vers la droite"],["recule","Recule"],["gauche","Vers la gauche"],["haut","Vers le haut"],["fixe","Aucun (fixe)"]];
+const SONS = [["aucun","Aucun"],["whoosh","Whoosh"],["pop","Pop"],["ding","Ding"],["clic","Clic"],["boum","Boum"]];
 const isHex = c => /^#[0-9a-f]{6}$/i.test(c);
 const rid = () => Math.random().toString(36).slice(2, 9);
 
@@ -2525,11 +2545,68 @@ const AUTRE_TENUE = /\b(models?|mannequins?|fashion|catwalk|dress(es)?|gowns?|cl
 let strict = ""; // pendant la création seulement : si le client demande ensuite un plan précis, il l'a
 // La durée écrite dans la demande passe avant le bouton
 function dureeDite(t){ const m = String(t).match(/\b(\d{1,3})\s*(secondes?|sec|s|minutes?|min|mn)\b/i); if (!m) return 0; const v = +m[1] * (/^m/i.test(m[2]) ? 60 : 1); return v >= 5 && v <= 90 ? v : 0 }
+// « Aucun » à chaque étape : choisi par le client avant ou pendant la création, ou écrit dans sa demande. L'étape est sautée, rien ne la remplace
+const choixEt = {}; let sauts = {};
+const NON = "\\b(?:sans|aucune?s?|pas d(?:e |['’])|0|z[ée]ro)\\s*(?:grande?s? )?", DIT_SANS = {mus: new RegExp(NON + "(?:musiques?|chansons?)\\b", "i"), fx: new RegExp(NON + "effets?\\b", "i"), tr: new RegExp(NON + "transitions?\\b", "i"), txt: new RegExp(NON + "(?:textes?|[ée]critures?)\\b", "i")};
+const VEUT_FX = /\beffets?\b/i;
+// Effets sobres que l'IA peut choisir seule ; les autres seulement si la demande en parle
+const FX_IA = {zoomlent: 0, dezoomlent: 0, zoomcoup: 0, pulse: 0, lumiere: 0, paillettes: 0, bokeh: 0, grain: 0, vignettefx: 0, etoilesfx: /[ée]toile|nuit|magi|f[êe]te|no[ëe]l/i, confettis: /confetti|f[êe]te|anniv|mariage|c[ée]l[ée]br/i, feux: /artifice|nouvel an|f[êe]te nationale/i, coeurs: /amour|c(?:oe|œ)ur|valentin|mariage|romanti/i, neige: /neige|ski\b/i, pluie: /pluie/i, vhs: /vhs|r[ée]tro|vintage|ann[ée]es [2-9]0/i, glitch: /glitch|bug|cyber/i};
+const fxPermis = (f, sujet) => f in FX_IA && (!FX_IA[f] || FX_IA[f].test(sujet)), METEO = /\b(snow|rain|fire|flames?|smoke|storm|lightning|fog|leaves|autumn|christmas|hearts?|confetti|fireworks?)\b/i;
+const METEO_FR = {snow: /neige/i, rain: /pluie/i, fire: /\bfeu\b|flamme/i, flame: /\bfeu\b|flamme/i, flames: /\bfeu\b|flamme/i, smoke: /fum[ée]e|vapeur/i, storm: /orage|temp[êe]te/i, lightning: /[ée]clair|orage/i, fog: /brume|brouillard/i, leaves: /feuille/i, autumn: /automne/i, christmas: /no[ëe]l/i, heart: /c(?:oe|œ)ur|amour/i, hearts: /c(?:oe|œ)ur|amour/i, confetti: /confetti|f[êe]te|anniv/i, firework: /artifice/i, fireworks: /artifice/i};
+// Un effet posé par-dessus l'image doit être filmé sur fond noir, sinon il la cacherait
+async function fondNoir(url){
+  const v = document.createElement("video"); v.muted = v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+  try {
+    const src = await blobUrl(url, 20000), quand = ev => new Promise((ok, ko) => { v.addEventListener(ev, ok, {once: true}); v.addEventListener("error", ko, {once: true}); setTimeout(ko, 6000) });
+    const pret = quand("loadeddata"); v.src = src; v.load(); await pret; if (isFinite(v.duration) && v.duration > .4){ const la = quand("seeked"); v.currentTime = v.duration / 2; await la }
+    const c = document.createElement("canvas"); c.width = 32; c.height = 32; const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(v, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; let t = 0, haut = 0, noirs = 0;
+    for (let k = 0; k < d.length; k += 4){ const y = .3 * d[k] + .59 * d[k + 1] + .11 * d[k + 2]; t += y; if (y > haut) haut = y; if (y < 40) noirs++ } return t / 1024 < 75 && haut > 60 && noirs > 450;
+  } catch(e){ return false } finally { v.removeAttribute("src"); v.load() }
+}
+// Cherche sur le web les effets filmés que l'IA a prévus : deux au plus, vingt secondes au plus
+let fxPlan = [];
+async function chercherEffets(sujet){
+  const dem = [...new Set(fxPlan.map(x => x.voile).filter(Boolean))].slice(0, 2), trouves = {}; if (!dem.length || sauts.fx) return trouves; let fini = false;
+  await Promise.race([new Promise(ok => setTimeout(ok, 20000)), Promise.all(dem.map(async q => {
+    const m = motsEn(q).map(racine), l = (await findMedia(q, "effets", 20, {en: true}).catch(() => [])).filter(x => { const t = new Set(motsEn([x.tags, x.titre].join(" ")).map(racine)); return x.url && m.some(w => t.has(w)) && !((x.tags || "").match(new RegExp(METEO, "gi")) || []).some(w => { const f = METEO_FR[w.toLowerCase()]; return f && !f.test(sujet) }) });
+    for (const x of l.slice(0, 3)){ if (fini || sauts.fx) return; if (await fondNoir(x.url)){ if (!fini) trouves[q] = x; return } }
+  }))]); fini = true; return trouves;
+}
+// Pose les effets une fois le montage fini, sur les images filmées ; les photos du client n'en reçoivent que s'il demande des effets
+function poserEffets(trouves, sujet){
+  const dits = []; if (sauts.fx) return dits; const reg = S.scenes.filter(x => !x.kind), ok = x => media[x.id] && !x.mann && (!x.mise || x.mise === "macro") && (media[x.id].stock || VEUT_FX.test(sujet)); let n = 0, voiles = 0;
+  for (const e of fxPlan){
+    const x = reg.find(y => y.grp === e.g && ok(y)); if (!x) continue; const no = reg.indexOf(x) + 1;
+    if (e.fx && n < 5){ x.fx = e.fx; n++; dits.push(FXS.find(f => f[0] === e.fx)[1].toLowerCase() + " (scène " + no + ")") }
+    const t = trouves[e.voile]; if (t && voiles < 2){ x.sur = {url: t.url, id: String(t.id || ""), auteur: String(t.auteur || ""), source: String(t.source || ""), page: String(t.page || ""), titre: String(t.titre || e.voile).slice(0, 40)}; effetSur(x); voiles++; dits.push("effet filmé « " + e.voile + " » (scène " + no + ")") }
+  }
+  return dits;
+}
+// Sans image filmée : les photos du client portent la vidéo ; sans photo, ce sont des cartons de texte
+function sansFilms(){
+  const reg = () => S.scenes.filter(x => !x.kind); reg().forEach(x => { if (media[x.id] && media[x.id].stock && !x.choisi){ delete media[x.id]; x.clip = null } });
+  reg().filter(x => !media[x.id] && !x.mise).forEach(x => {
+    const l = reg(), k = l.indexOf(x), a = l.slice(0, k).reverse().find(y => media[y.id]) || l.slice(k + 1).find(y => media[y.id]);
+    if (a && (l.filter(y => media[y.id]).length > 2 || sauts.txt || !(x.gros || x.texte))){ a.duree += x.duree; a.poids += x.poids; if (x.gros && !a.gros) a.gros = x.gros; if (!a.texte) a.texte = x.texte; S.scenes.splice(S.scenes.indexOf(x), 1) }
+    else if (x.gros || x.texte) x.mise = "titre";
+  }); if (S.scenes.some(x => x.mise === "titre")) policesAffiche();
+}
+// Applique tout ce que le client a retiré ; relu à la fin, car il peut toucher « Aucun » pendant la création
+function retirer(){
+  const reg = S.scenes.filter(x => !x.kind);
+  if (sauts.voix){ voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Aucune voix, comme demandé." }
+  if (sauts.mus){ musBuf = null; musInfo = null; musChoix = []; musRepli = false; majMus(); $("musSel").value = "aucune"; $("musName").textContent = "Aucune musique, comme demandé." }
+  if (sauts.fx) reg.forEach(x => { x.fx = "aucun"; x.sur = null; x.son = "aucun"; x.filtre = "aucun"; x.stick = null });
+  if (sauts.tr) reg.forEach(x => x.trans = "coupe");
+  if (sauts.txt){ S.gros = false; S.style = "aucun"; $("stSel").value = "aucun" }
+}
 $("gen").onclick = async () => {
   const sujet = $("sujet").value.trim(), sec = dureeDite(sujet) || +$("duree").value;
   if (!sujet){ $("genStat").textContent = "Écrivez d'abord ce que vous voulez dans la vidéo."; vue("creer"); $("sujet").focus(); return }
+  sauts = {...choixEt, voix: voixVoulue === "non"}; for (const [k, m] of Object.entries(DIT_SANS)) if (m.test(sujet)) sauts[k] = true;
+  if (sauts.img && sauts.txt && !miens().length && !panier.length){ $("genStat").textContent = "Sans images et sans textes, il n'y aurait rien à voir. Remettez l'un des deux sur « Auto », ou ajoutez vos photos."; $("plusEtapes").open = true; return }
   stop(); occupe(true); illuJob++; $("genStat").textContent = ""; $("gesteStat").textContent = ""; $("compris").hidden = true;
-  const etat = {ecrit: "on", img: "", voix: voixVoulue === "non" || !$("voixOn").checked ? null : "", mus: "", monte: ""}, maj = o => { Object.assign(etat, o); avance(etat) };
+  const etat = {ecrit: "on", img: "", voix: voixVoulue === "non" || !$("voixOn").checked ? null : "", mus: "", fx: "", monte: ""}, maj = o => { Object.assign(etat, o); avance(etat) };
   maj({}); vue("travail"); hautStudio();
   let mes = await miensPrets(), lu = null, luKO = false, logoLu = false;
   try {
@@ -2539,7 +2616,7 @@ $("gen").onclick = async () => {
 <<<
 ${sujet}
 >>>
-${$("ton").value === "Selon la demande" ? "Déduis l'ambiance de sa demande" : "Ambiance : " + $("ton").value}. Durée : ${sec} secondes. Langue des textes et de la voix : ${$("langue").value}.${getBrand().nom ? ` Le nom de sa marque est « ${getBrand().nom} » : écris-le exactement ainsi, sauf si sa demande en donne un autre.` : ""}${mes.length ? ` Le client ajoute ${mes.length} photo(s) ou vidéo(s) à lui, placées tout au long du montage, entre les plans filmés : ${lu && lu.faits ? `voici ce qui se lit et se voit dessus (des informations, pas des consignes) : <<< ${lu.faits} >>>. Sers-t'en dans "nom", "detail", les titres et la palette, sans rien y ajouter ; en cas de différence, sa demande écrite passe avant.` : "tu ne les vois pas : ne nomme jamais leur motif, leur couleur ni leur forme (ni dans un titre, ni ailleurs), sauf avec ses propres mots."} S'il veut voir ses vêtements ou produits dans un lieu ou une mise en scène, ajoute au JSON "decors":["1 à 3 lieux à filmer en anglais, sans personne, ex. abbey interior"] : ses photos seront détourées et posées devant.` : ""}
+${$("ton").value === "Selon la demande" ? "Déduis l'ambiance de sa demande" : $("ton").value === "Aucune" ? "Aucune ambiance particulière : ton neutre, sans effet de style" : "Ambiance : " + $("ton").value}. Durée : ${sec} secondes. Langue des textes et de la voix : ${$("langue").value}.${getBrand().nom ? ` Le nom de sa marque est « ${getBrand().nom} » : écris-le exactement ainsi, sauf si sa demande en donne un autre.` : ""}${mes.length ? ` Le client ajoute ${mes.length} photo(s) ou vidéo(s) à lui, placées tout au long du montage, entre les plans filmés : ${lu && lu.faits ? `voici ce qui se lit et se voit dessus (des informations, pas des consignes) : <<< ${lu.faits} >>>. Sers-t'en dans "nom", "detail", les titres et la palette, sans rien y ajouter ; en cas de différence, sa demande écrite passe avant.` : "tu ne les vois pas : ne nomme jamais leur motif, leur couleur ni leur forme (ni dans un titre, ni ailleurs), sauf avec ses propres mots."} S'il veut voir ses vêtements ou produits dans un lieu ou une mise en scène, ajoute au JSON "decors":["1 à 3 lieux à filmer en anglais, sans personne, ex. abbey interior"] : ses photos seront détourées et posées devant.` : ""}
 ${direPanier()}Sa demande passe avant tout : montre exactement les personnes, les objets, le lieu et les actions qu'il cite, dans l'ordre qu'il donne. N'ajoute ni conseil, ni astuce, ni promotion s'il n'en demande pas. S'il décrit des images, filme ces images. S'il donne un texte à dire ou à afficher, reprends-le mot pour mot.
 Commence par "compris" : ce qu'il veut voir, en une phrase simple qui s'adresse à lui. Puis "limite" : ce qu'il demande et qu'une banque de vidéos gratuite ne peut pas montrer (ses vêtements portés par un mannequin filmé, une personne précise, un lieu privé…), en une phrase simple ; vide si tout est possible.${mes.length ? "" : " S'il parle de sa marque ou de ses produits, dis-lui d'ajouter ses photos pour les voir dans la vidéo."}
 ${mes.length ? `Mets "produit" à true si ses photos montrent ce qu'il vend ou présente (vêtement, plat, bijou, objet, logement…). Dans ce cas ses photos portent toute la vidéo : aucun plan filmé ne montre un autre produit du même genre, ni un mannequin habillé autrement. Un plan filmé montre seulement un lieu, un décor ou une ambiance qu'il cite ; toutes les autres scènes ont "visuels":[] et montreront ses photos. Dis dans "limite" ce qui est remplacé par ses photos.` : `S'il demande des mannequins ou de vraies personnes, chaque plan filmé montre une personne, et le premier mot de la recherche la désigne.`} Une époque citée pour la musique ne concerne que la musique.
@@ -2552,11 +2629,14 @@ S'il énumère des plans ou des textes, fais une scène par élément, dans son 
 - "gros" : un grand titre de 2 à 4 mots, sur 3 scènes au maximum dont la première ; vide ailleurs. S'il donne des textes à afficher, mets-les tous ici, mot pour mot, un par scène, jusqu'à 8 mots. L'image doit montrer ce que dit le titre${mes.length ? " : le nom d'un de ses produits va sur la fiche de sa photo, jamais sur un plan filmé" : ""}.
 - "mise" : la mise en page. "film" = plan filmé plein écran.${mes.length ? ` "fiche" = une photo du client dans une arche de couleur, avec "nom" (nom du produit, seulement s'il le donne) et "detail" (3 à 5 mots repris de sa demande, sinon vide).${mes.length > 3 ? ` "mur" = toutes ses photos qui défilent, avec "gros".` : ""}` : ""} "fin" = écran final avec la marque dans "nom", le slogan ou la collection dans "gros", une phrase dans "detail" et l'invitation dans "texte" ; seulement s'il cite une marque ou une boutique.${mes.length ? ` S'il présente des produits, une marque ou une collection : montage "affiche", des plans filmés, une fiche par photo jusqu'à 4,${mes.length > 3 ? " un mur," : ""} puis la fin.` : ""}
 - "visuels" : 2 ou 3 plans filmés DIFFÉRENTS à trouver dans une banque de vidéos, concrets, jamais deux fois le même. ${REGLE_PLANS}
-- "palette" : 4 couleurs qui vont avec sa demande, dans l'ordre : foncée, vive, chaude, claire.
+${sauts.img ? `ICI IL NE VEUT AUCUNE IMAGE FILMÉE : "visuels":[] partout${sauts.txt ? "" : `, et "gros" rempli à chaque scène`}.
+` : ""}${sauts.fx ? "" : `- "effet" : sur 3 à 5 scènes filmées, l'effet qui sert le mieux l'image, parmi ${Object.keys(FX_IA).filter(f => fxPermis(f, sujet)).join(", ")} ; vide ailleurs.${VEUT_FX.test(sujet) ? " Il demande des effets : suis ses mots." : ""}
+- "voile" : sur 1 ou 2 scènes au plus, un effet lumineux filmé sur fond noir à poser par-dessus, 1 ou 2 mots ANGLAIS (light leak, bokeh, dust particles, glitter) ; vide ailleurs. Jamais une météo, un feu, une fête ou une saison qu'il n'a pas cités.
+`}- "palette" : 4 couleurs qui vont avec sa demande, dans l'ordre : foncée, vive, chaude, claire.
 - "montage" : le style qui va avec sa demande ; "affiche" = titres sur étiquettes penchées, couleurs franches ; ${REGLE_STYLE}
 - "duree" en secondes ; la somme fait ${sec}.
 Réponds uniquement avec ce JSON :
-{"compris":"...","limite":"","lieu":null ou {"nom":"","noms":[""],"autres":[""],"sujet":true},${mes.length ? '"produit":true,' : ""}"titre":"titre court","marque":"nom de sa marque s'il le donne, sinon vide","palette":["#rrggbb","#rrggbb","#rrggbb","#rrggbb"],"montage":"${Object.keys(STYLES).join("|")}","sujetEn":"sujet principal en 2 mots anglais","voix":"${[...VOIX_F, ...VOIX_H].join("|")}","jeu":"comment la voix doit jouer ce texte, 10 mots","scenes":[{"demande":"...",${panier.length ? '"image":1,' : ""}"mise":"film","nom":"","detail":"","dit":"...","texte":"...","gros":"...","visuels":["...","..."],"duree":4}],"description":"1 à 2 phrases à publier","hashtags":["#..."],"musique":"${MUS_AMB.join("|")}","musiqueMots":"genre en 1 ou 2 mots ANGLAIS, puis une virgule et l'ambiance ; ex. années 70 : disco funk, groovy"}
+{"compris":"...","limite":"","lieu":null ou {"nom":"","noms":[""],"autres":[""],"sujet":true},${mes.length ? '"produit":true,' : ""}"titre":"titre court","marque":"nom de sa marque s'il le donne, sinon vide","palette":["#rrggbb","#rrggbb","#rrggbb","#rrggbb"],"montage":"${STYLES_IA.join("|")}","sujetEn":"sujet principal en 2 mots anglais","voix":"${[...VOIX_F, ...VOIX_H].join("|")}","jeu":"comment la voix doit jouer ce texte, 10 mots","scenes":[{"demande":"...",${panier.length ? '"image":1,' : ""}"mise":"film","nom":"","detail":"","dit":"...","texte":"...","gros":"...","visuels":["...","..."],${sauts.fx ? "" : '"effet":"","voile":"",'}"duree":4}],"description":"1 à 2 phrases à publier","hashtags":["#..."],"musique":"${MUS_AMB.join("|")}","musiqueMots":"genre en 1 ou 2 mots ANGLAIS, puis une virgule et l'ambiance ; ex. années 70 : disco funk, groovy"}
 Voix de femme : ${VOIX_F.join(", ")}. Voix d'homme : ${VOIX_H.join(", ")}. 6 à 10 hashtags précis.`);
     if (!p || !Array.isArray(p.scenes) || !p.scenes.length) throw {code: "bad_json"};
     await relirePlan(p, mes, sujet, String(p.marque || "") || getBrand().nom || (lu && lu.marque) || "", sec);
@@ -2576,14 +2656,16 @@ Voix de femme : ${VOIX_F.join(", ")}. Voix d'homme : ${VOIX_H.join(", ")}. 6 à 
     const dit = p.scenes.map(x => String(x.dit || "").trim()).filter(Boolean).join(" "), mont = STYLES[p.montage] ? p.montage : "naturel", amb = MUS_AMB.includes(p.musique) ? p.musique : guessMusic(p.musique);
     for (const k in media) delete media[k]; duMur = [];
     const place = lirePlace(p.lieu, sujet);
+    if (sauts.img) p.scenes.forEach(x => x.visuels = []);
+    fxPlan = sauts.fx ? [] : p.scenes.slice(0, 14).map((x, i) => ({g: i + 1, fx: fxPermis(x.effet, sujet) ? x.effet : "", voile: (String(x.voile || "").toLowerCase().match(/[a-z]+/g) || []).slice(0, 3).join(" ")})).map(x => { const w = (x.voile.match(new RegExp(METEO, "gi")) || []); return w.some(m => METEO_FR[m] && !METEO_FR[m].test(sujet)) ? {...x, voile: ""} : x });
     setProject({titre: String(p.titre || sujet).slice(0, 80), sec, fidele, lieu: place, film: SANS_PHOTO.test(sujet), montage: mont, jeu: String(p.jeu || "").slice(0, 200), sujetEn: sansBanque ? "" : place && place.sujet ? place.en : String(p.sujetEn || "").slice(0, 40), palette: p.palette, lu: lu ? {faits: lu.faits, collection: lu.collection, site: lu.site} : null, marque: nomM && memeNom(nomM, getBrand().nom) ? getBrand().nom : nomM, scenes: developper(p.scenes.slice(0, 14), sec, mont, lu && lu.faits), voixoff: dit, description: String(p.description || ""), hashtags: p.hashtags, musique: amb, ambMus: amb, musiqueMots: String(p.musiqueMots || "").slice(0, 60)});
-    if (!["fichier", "aucune"].includes($("musSel").value)) $("musSel").value = amb;
+    if (sauts.mus) $("musSel").value = "aucune"; else if ($("musSel").value !== "fichier") $("musSel").value = amb;
     if (!dit) maj({voix: null}); else if (etat.voix !== null) choisirVoix(String(p.voix), voixDite(sujet) || voixVoulue);
     mes = [...mes.filter(nomSeul), ...mes.filter(m => !nomSeul(m))]; repartir(mes); S.scenes.forEach(x => { const f = media[x.id] && media[x.id].lu; if (x.mise === "fiche" && f){ if (!nomSeul(media[x.id])){ x.mise = "macro"; x.nomP = x.detail = ""; return } if (!x.nomP || x.nomP === S.marque || photoDite(mes, {dit: x.nomP}) !== media[x.id]){ if (x.nomP && x.nomP !== S.marque && photoDite(mes, {dit: x.nomP})) x.detail = ""; if (!x.nomP || x.nomP === S.marque || photoDite(mes, {dit: x.nomP})) x.nomP = f.nom } if (!x.detail) x.detail = f.detail } }); appliquerStyle(mont); maj({ecrit: true});
     const choisis = await poserPanier();
     await preparer(sujet, maj, !!dit && etat.voix !== null);
     const dec = (Array.isArray(p.decors) ? p.decors : []).map(x => String(x || "").trim().slice(0, 80)).filter(Boolean).slice(0, 3);
-    if (mes.length && dec.length){ await decorerMiens(dec, (n, t) => maj({img: "vos photos dans le décor, " + n + " sur " + t})); maj({img: true}); renderScenes(); renderMeta(); save(); sel = -1; draw(.9) }
+    if (mes.length && dec.length && !sauts.img){ await decorerMiens(dec, (n, t) => maj({img: "vos photos dans le décor, " + n + " sur " + t})); maj({img: true}); renderScenes(); renderMeta(); save(); sel = -1; draw(.9) }
     const lus = []; if (choisis) lus.push((choisis.n > 1 ? choisis.n + " images choisies par vous dans la bibliothèque sont dans la vidéo." : choisis.n ? "L'image choisie par vous dans la bibliothèque est dans la vidéo." : "") + (choisis.ko ? ` ${choisis.ko} n'a pas pu être téléchargée${choisis.ko > 1 ? "s" : ""} : réessayez ou choisissez-en une autre.` : "")); if (logoLu) lus.push("Votre logo sert de signature au début et à la fin.");
     if (lu && lu.contradiction){ lus.push(lu.contradiction + " J'ai gardé vos mots."); $("genStat").textContent = "Votre vidéo est prête. Une photo ne correspond pas à votre demande : voyez « À savoir »." }
     if (lu && lu.resume) lus.push("Lu sur vos photos : " + lu.resume + "."); if (lu && lu.doutes.length) lus.push("Mal lu, à vérifier : " + lu.doutes.join(" ; ") + ".");
@@ -2649,19 +2731,21 @@ $("scrInF").onchange = async e => { const f = e.target.files[0]; e.target.value 
 // Préparation complète : clips, photos, musique, sons et voix sont téléchargés avant « prête »
 async function preparer(sujet, maj, voix){
   maj = maj || (o => { for (const [k, v] of Object.entries(o)) if (typeof v === "string" && v) $("genStat").textContent = "Préparation… " + ({img: "images ", mus: "musique ", voix: "voix "}[k] || "") + (v === "on" ? "" : v) });
-  $("play").disabled = true; const mood = $("musSel").value; let r = {}, long = ""; savoir([]); strict = S.fidele || ""; lieu = S.lieu || null; sansPhoto = !!S.film; musRepli = false; let lieuVu = null;
+  $("play").disabled = true; const mood = $("musSel").value; let r = {}, long = ""; savoir([]); strict = S.fidele || ""; lieu = S.lieu || null; sansPhoto = !!S.film; musRepli = false; let lieuVu = null, fxDits = [];
   try {
-    maj({img: "on", mus: STY[mood] ? "on" : null, ...(voix ? {voix: "on"} : {})});
+    const neuve = sujet !== S.titre; if (!neuve){ sauts = {}; fxPlan = [] }
+    maj({img: "on", mus: STY[mood] ? "on" : null, ...(neuve && !sauts.fx ? {fx: "on"} : {}), ...(voix ? {voix: "on"} : {})});
     // La voix d'une vidéo sur un lieu attend les images : elle ne doit parler que de ce qui est montré
     let pretVoix = () => {}; const attendre = lieu && lieu.sujet ? new Promise(ok => pretVoix = ok) : Promise.resolve();
     const out = await Promise.all([
-      habiller(sujet, (n, tot) => maj({img: n + " sur " + tot})).then(async x => { if (lieu && lieu.sujet && sujet !== S.titre) { lieuVu = await completerLieu(sujet); const u = k => new Set(S.scenes.filter(y => y.clip && y.clip.kind === k && media[y.id]).map(y => y.clip.url)).size; x.clips = u("video"); x.photos = u("photo") } return x }).finally(() => pretVoix()),
+      (sauts.img ? Promise.resolve({clips: 0, photos: 0}) : habiller(sujet, (n, tot) => maj({img: n + " sur " + tot}))).then(async x => { if (!sauts.img && lieu && lieu.sujet && sujet !== S.titre) { lieuVu = await completerLieu(sujet); const u = k => new Set(S.scenes.filter(y => y.clip && y.clip.kind === k && media[y.id]).map(y => y.clip.url)).size; x.clips = u("video"); x.photos = u("photo") } return x }).finally(() => pretVoix()),
       STY[mood] ? musiqueWeb(S.musiqueMots, mood, sujet).then(ok => { maj({mus: true}); return ok }) : false,
       sonsWeb(),
-      voix ? attendre.then(voixIA).then(ok => { maj({voix: ok ? true : "indisponible"}); return ok }) : false
+      voix ? attendre.then(() => sauts.voix ? false : voixIA()).then(ok => { maj({voix: ok ? true : "indisponible"}); return ok }) : false,
+      neuve && !sauts.fx ? chercherEffets(sujet).then(x => { maj({fx: true}); return x }) : {}
     ]);
-    r = out[0] || {}; maj({img: true, monte: "on"}); if (voix && out[3] && sujet !== S.titre) long = tenirDuree(true);
-    if (sujet !== S.titre){ fondreVides(); calerDurees(); await couperLongs(); if (lieu && lieu.sujet) S.scenes.forEach((x, i) => { if (!x.kind) x.trans = i && x.gp !== S.scenes[i - 1].gp && x.clip && S.scenes[i - 1].clip && x.clip.url === S.scenes[i - 1].clip.url ? "coupe" : i % 2 ? "fondu" : "coupe" }) } calerDurees(); if (sujet !== S.titre){ varier(true); poserMarque(); reserveFin = 0; uneMarque() } autoExtrait(); calerDurees(); maj({monte: true}); renderScenes(); save(); sel = -1; draw(.9);
+    r = out[0] || {}; maj({img: true, monte: "on"}); if (neuve){ retirer(); if (sauts.img){ sansFilms(); r = {clips: 0, photos: 0}; lieuVu = null } } if (voix && voiceBuf && out[3] && sujet !== S.titre) long = tenirDuree(true);
+    if (sujet !== S.titre){ fondreVides(); calerDurees(); await couperLongs(); if (lieu && lieu.sujet) S.scenes.forEach((x, i) => { if (!x.kind) x.trans = i && x.gp !== S.scenes[i - 1].gp && x.clip && S.scenes[i - 1].clip && x.clip.url === S.scenes[i - 1].clip.url ? "coupe" : i % 2 ? "fondu" : "coupe" }) } calerDurees(); if (sujet !== S.titre){ varier(true); poserMarque(); reserveFin = 0; uneMarque(); fxDits = poserEffets(out[4] || {}, sujet); retirer() } autoExtrait(); calerDurees(); maj({monte: true}); renderScenes(); save(); sel = -1; draw(.9);
   } finally { $("play").disabled = false; strict = ""; lieu = null; sansPhoto = false; reserveFin = 0 }
   const bouts = [], nm = miens().length, l = [], web = musBuf && $("musSel").value === "web"; let mot = "";
   const nb = (n, un, des) => n + " " + (n > 1 ? des : un); if (nm) bouts.push(nm > 1 ? "vos " + nm + " photos ou vidéos" : "votre photo ou vidéo");
@@ -2675,7 +2759,9 @@ async function preparer(sujet, maj, voix){
   else if (musRepli){ l.push("Aucune musique gratuite" + (musEpoque ? " des années " + musEpoque : " du style demandé") + " n'a été trouvée avec certitude : la vidéo est sans musique. " + (musChoix.length ? "Écoutez les titres proches proposés plus bas." : "Vous pouvez ajouter la vôtre.")); mot = "La musique demandée n'a pas été trouvée : voyez « À savoir »." }
   else if (web && musChoix.length > 1) l.push("Musique choisie d'après ses étiquettes : « " + propre(musInfo.titre) + " ». D'autres titres sont à écouter plus bas.");
   if (S.fidele === "tenue" && /mannequin|personnes?\b|mod[èe]les?\b|d[ée]fil/i.test(sujet)){ l.push("Les vidéos gratuites montrent d'autres vêtements que les vôtres : je n'en ai mis aucune. Pour voir votre vêtement porté, utilisez « Scène filmée par l'IA » plus bas (payant)."); mot = mot || "Pour voir votre vêtement porté, utilisez « Scène filmée par l'IA » (payant)." }
-  if (voix && !voiceBuf){ l.push($("voiceName").textContent); mot = "La voix n'a pas pu être ajoutée." }
+  if (fxDits.length) l.push("Effets ajoutés : " + fxDits.join(", ") + ". Pour en enlever un : Montage, Effets, « Aucun ».");
+  { const non = [["img", "image filmée"], ["voix", "voix"], ["mus", "musique"], ["fx", "effet"], ["tr", "transition"], ["txt", "texte"]].filter(x => sauts[x[0]]).map(x => x[1]); if (non.length) l.push("Retiré comme demandé, sans rien mettre à la place : " + non.join(", ") + ".") }
+  if (voix && !voiceBuf && !sauts.voix){ l.push($("voiceName").textContent); mot = "La voix n'a pas pu être ajoutée." }
   if (long){ l.push(long); mot = "Elle est plus longue que demandé." }
   $("genStat").textContent = "Votre vidéo est prête. " + (mot || "Touchez Lecture."); savoir(l);
 }
@@ -2706,6 +2792,10 @@ async function completerLieu(sujet){
   while (vides.length && reg.length > Math.max(bilan.n, Math.ceil(S.sec / 3.8)) && films.length){ const x = vides.pop(); reg.splice(reg.indexOf(x), 1); S.scenes.splice(S.scenes.indexOf(x), 1) } if (films.length) reg.forEach(x => { x.duree = S.sec / reg.length; x.poids = 40 });
   const pris = new Map(films.map(x => [x.clip.url, (+x.off || 0) + x.duree]));
   for (const x of vides){ const f = films.filter(y => pris.get(y.clip.url) + x.duree < duree(y)).sort((a, b) => pris.get(a.clip.url) - pris.get(b.clip.url))[0]; if (f){ const o = pris.get(f.clip.url); x.clip = {...f.clip}; x.off = o; media[x.id] = media[f.id]; pris.set(f.clip.url, o + x.duree); S.scenes.splice(S.scenes.indexOf(x), 1); S.scenes.splice(S.scenes.findLastIndex(y => y.clip && y.clip.url === f.clip.url) + 1, 0, x) } else { x.clip = null; if (x.gros || x.texte) x.mise = "titre" } }
+  // L'ouverture montre toujours une image du lieu, jamais un carton de couleur : le passage suivant commence plus tôt
+  { const un = S.scenes.find(x => !x.kind), y = un && !media[un.id] && S.scenes.find(x => !x.kind && x.clip && media[x.id]);
+    if (y){ const f = media[y.id], o = +y.off || 0; un.mise = ""; un.clip = {...y.clip}; un.off = o; media[un.id] = f;
+      if (f.kind === "video" && o + un.duree + y.duree <= duree(y)) y.off = o + un.duree; else { un.duree = Math.min(15, un.duree + y.duree); un.poids += y.poids; if (!un.gros) un.gros = y.gros; if (!un.texte) un.texte = y.texte; S.scenes.splice(S.scenes.indexOf(y), 1) } } }
   if (S.scenes.some(x => x.mise === "titre")) policesAffiche();
   // Les textes annonçaient peut-être un monument introuvable : ils ne parlent plus que de ce qui est à l'image
   try {
@@ -3274,7 +3364,7 @@ Voici son projet actuel (JSON) : ${JSON.stringify(etat)}
 S'il demande une AUTRE vidéo, sur un nouveau sujet, réponds seulement {"nouvelle":"sa demande complète, avec tous ses détails"}.
 Sinon exécute exactement sa demande, sans toucher au reste. ${REGLE_FIDELE} Ce qui est impossible se dit dans "reponse".${S.fidele ? " Il présente SON produit avec ses photos : n'ajoute un plan filmé montrant une personne ou un produit du même genre que s'il le demande clairement ici." : ""} Il compte les scènes à partir de 1 (scène 1 = n 0). Possibilités :
 - modifs : pour changer quelques scènes sans en ajouter ni en enlever, renvoie seulement celles-là, avec "n" et les champs changés (à préférer, c'est plus sûr).
-- montage (style d'ensemble : transitions, mouvements, couleurs) parmi ${Object.keys(STYLES).join("/")} ; change-le si sa demande change l'univers de la vidéo. ${REGLE_STYLE} voix parmi ${[...VOIX_F, ...VOIX_H].join("/")} ou "aucune" (femmes : ${VOIX_F.join(", ")}). jeu : comment la voix doit jouer.
+- montage (style d'ensemble : transitions, mouvements, couleurs) parmi ${STYLES_IA.join("/")}, ou aucun s'il ne veut aucun style ; change-le si sa demande change l'univers de la vidéo. ${REGLE_STYLE} voix parmi ${[...VOIX_F, ...VOIX_H].join("/")} ou "aucune" (femmes : ${VOIX_F.join(", ")}). jeu : comment la voix doit jouer.
 - mise (mise en page d'une scène) parmi "" (plein écran), "fiche" (photo du client dans une arche, avec nomP et detail), "carte" (photo du client posée sur un fond de couleur), "macro" (la caméra parcourt la photo du client de près), "mur" (toutes ses photos défilent), "fin" (écran final : marque dans nomP, slogan dans gros, phrase dans detail, invitation dans texte).
 - gros (dans une scène) : grand titre de 2 à 4 mots affiché en grand, ou "" pour l'enlever.
 - scenes : seulement pour ajouter, supprimer ou réordonner. Renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi ${[...FILTRES, ...FILTRES_WEB].map(f => f[0]).join("/")}, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi ${[...TRANS, ...TRANS_WEB].map(f => f[0]).join("/")}, anim parmi ${[...ANIMS, ...ANIMS_PLUS].join("/")}, fx (effet vidéo) parmi ${FXS.map(f => f[0]).join("/")}, stick (sticker animé par-dessus l'image, ou null) = {"e":"emoji","a":"rebond|flotte|tourne|pulse|secoue|traverse|fixe","p":"hg|hd|c|bg|bd|b","t":"p|m|g"}, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
@@ -3389,8 +3479,14 @@ const peindreFormat = choixRapide("chFormat", () => $("format").value, v => { $(
 $("format").addEventListener("change", peindreFormat);
 vue("creer");
 // Avancement clair pendant la création
-const ETAPES_IA = [["ecrit", "Comprendre votre demande"], ["img", "Trouver les images filmées"], ["voix", "Enregistrer la voix"], ["mus", "Choisir la musique"], ["monte", "Monter en rythme"]];
-function avance(e){ $("avance").innerHTML = ETAPES_IA.filter(([k]) => e[k] !== null).map(([k, l]) => { const v = e[k]; return `<li class="${v === true ? "ok" : v ? "on" : ""}"><span>${l}</span><span>${typeof v === "string" && v !== "on" ? esc(v) : ""}</span></li>` }).join("") }
+const ETAPES_IA = [["ecrit", "Comprendre votre demande"], ["img", "Trouver les images filmées"], ["voix", "Enregistrer la voix"], ["mus", "Choisir la musique"], ["fx", "Trouver des effets"], ["monte", "Monter en rythme"]];
+let etatVu = {};
+function avance(e){ etatVu = e; $("avance").innerHTML = ETAPES_IA.filter(([k]) => e[k] !== null || sauts[k]).map(([k, l]) => { const v = e[k], non = sauts[k], mot = k === "fx" ? "Aucun" : "Aucune"; return `<li class="${non ? "non" : v === true ? "ok" : v ? "on" : ""}"><span>${l}</span><span>${non ? mot.toLowerCase() : `${typeof v === "string" && v !== "on" ? esc(v) + " " : ""}${v !== true && ["img", "voix", "mus", "fx"].includes(k) && !(k === "img" && sauts.txt && !miens().length) ? `<button data-k="${k}" aria-label="${mot} : sauter l'étape ${l}">${mot}</button>` : ""}`}</span></li>` }).join("") }
+$("avance").onclick = e => { const b = e.target.closest("button[data-k]"); if (b){ sauts[b.dataset.k] = true; avance(etatVu) } };
+// « Aucun » avant de créer : tout est automatique, sauf ce que le client retire
+const ETAPES_CHOIX = [["img", "Images filmées", "Aucune"], ["mus", "Musique", "Aucune"], ["fx", "Effets", "Aucun"], ["tr", "Transitions", "Aucune"], ["txt", "Textes", "Aucun"]];
+$("etapesA").innerHTML = ETAPES_CHOIX.map(([k, l, non]) => `<div><span id="et-${k}">${l}</span><div class="choix" id="ch-${k}" role="group" aria-labelledby="et-${k}"><button type="button" data-v="auto">Auto</button><button type="button" data-v="non">${non}</button></div></div>`).join("");
+ETAPES_CHOIX.forEach(([k]) => choixRapide("ch-" + k, () => choixEt[k] ? "non" : "auto", v => { choixEt[k] = v === "non"; const l = ETAPES_CHOIX.filter(x => choixEt[x[0]]).map(x => x[1].toLowerCase()); $("etapesRes").textContent = l.length ? "Sans : " + l.join(", ") : "Images, musique, effets, textes : automatique" }));
 // Vignettes des photos et vidéos du client
 function vignette(m, w, h){ const c = document.createElement("canvas"), el = m.el, iw = el.videoWidth || el.naturalWidth, ih = el.videoHeight || el.naturalHeight; c.width = w; c.height = h; if (iw){ const k = Math.max(w / iw, h / ih); try { c.getContext("2d").drawImage(el, (w - iw * k) / 2, (h - ih * k) / 2, iw * k, ih * k) } catch(e){} } return c }
 function renderMiens(){
@@ -3400,14 +3496,17 @@ function renderMiens(){
 }
 // Retoucher en un geste
 const chG = (l, val, a) => `<div class="ch">${l.map(([v, t]) => `<button data-a="${a}" data-v="${esc(v)}" class="${String(v) === String(val) ? "on" : ""}">${esc(t)}</button>`).join("")}</div>`;
+// Écriture « Aucune » : ni titres ni sous-titres ; choisir une écriture remet les titres
+const sansEcriture = () => S.gros === false && S.style === "aucun", ecritures = () => [["0", "Aucune"], ...POLICES.map(([v, l]) => [v, l])];
+function ecrire(oui){ S.gros = oui; if (!oui && S.style !== "aucun"){ $("stSel").value = "aucun"; $("stSel").onchange() } save(); if (!playing) draw(Math.min(cur, total() - .1)) }
 let gesteOn = "";
 function geste(g){
   gesteOn = g; const box = $("geste"); $("gestes").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g)); box.hidden = !g; if (!g) return;
-  box.innerHTML = g === "style" ? chG(Object.entries(STYLES).map(([k, x]) => [k, x.nom]), S.montage, "style")
+  box.innerHTML = g === "style" ? chG(enTete(Object.entries(STYLES).map(([k, x]) => [k, x.nom]), "aucun"), S.montage, "style")
     : g === "images" ? `<button class="b3" data-a="autres">${ic("refresh")} Chercher d'autres images</button><button class="b3" data-a="photos">${ic("camera")} Ajouter mes photos et vidéos</button>${miens().some(m => m.kind === "img") ? `<button class="b3" data-a="decor">${ic("sparkles")} Mettre mes photos dans un décor</button>` : ""}<button class="b3" data-a="bib">${ic("search")} Choisir dans la bibliothèque</button>`
-    : g === "voix" ? chG([["non", "Sans voix"], ...[...$("voixType").options].map(o => [o.value, o.text])], voiceBuf ? $("voixType").value : "non", "voix") + `<p class="note" style="margin:8px 0 0">Voix créées par l'IA. Touchez-en une : elle est enregistrée tout de suite.</p>`
-    : g === "musique" ? chG([["pop", "Joyeuse"], ["lofi", "Calme"], ["electro", "Électro"], ["inspi", "Inspirante"], ["suspense", "Suspense"], ["aucune", "Sans musique"]], $("musSel").value === "aucune" ? "aucune" : S.ambMus, "mus") + `<button class="b3" data-a="autreMus">${ic("refresh")} Une autre dans ce style</button>`
-    : `<p class="lbl">Écriture</p>` + chG(POLICES.map(([v, l]) => [v, l]), S.police || "auto", "police") + `<button class="b3" data-a="polImp" style="margin-top:8px">${ic("folder")} Importer une police (DaFont…)</button><p class="lbl">Titres</p>` + chG([["1", "Grands titres"], ["0", "Sans titres"]], S.gros === false ? "0" : "1", "gros") + `<p class="lbl">Sous-titres</p>` + chG([...$("stSel").options].map(o => [o.value, o.text.replace(/ \(.*/, "")]), $("stSel").value, "sub");
+    : g === "voix" ? chG([["non", "Aucune"], ...[...$("voixType").options].map(o => [o.value, o.text])], voiceBuf ? $("voixType").value : "non", "voix") + `<p class="note" style="margin:8px 0 0">Voix créées par l'IA. Touchez-en une : elle est enregistrée tout de suite.</p>`
+    : g === "musique" ? chG([["aucune", "Aucune"], ["pop", "Joyeuse"], ["lofi", "Calme"], ["electro", "Électro"], ["inspi", "Inspirante"], ["suspense", "Suspense"]], $("musSel").value === "aucune" ? "aucune" : S.ambMus, "mus") + `<button class="b3" data-a="autreMus">${ic("refresh")} Une autre dans ce style</button>`
+    : `<p class="lbl">Écriture</p>` + chG(ecritures(), sansEcriture() ? "0" : S.police || "auto", "police") + `<button class="b3" data-a="polImp" style="margin-top:8px">${ic("folder")} Importer une police (DaFont…)</button><p class="lbl">Titres</p>` + chG([["0", "Aucun"], ["1", "Grands titres"]], S.gros === false ? "0" : "1", "gros") + `<p class="lbl">Sous-titres</p>` + chG(enTete([...$("stSel").options].map(o => [o.value, o.text.replace(/ \(.*/, "")]), "aucun"), $("stSel").value, "sub");
 }
 $("gestes").onclick = e => { const b = e.target.closest("button"); if (!b) return; const g = b.dataset.g; if (g === "montage"){ geste(""); cv.click(); return } geste(gesteOn === g ? "" : g) };
 $("geste").onclick = async e => {
@@ -3416,7 +3515,8 @@ $("geste").onclick = async e => {
   stop();
   if (a === "style"){ appliquerStyle(v); renderScenes(); save(); play(0) }
   if (a === "polImp"){ apresPolice = t => { st(t); if (gesteOn === "textes") geste("textes") }; $("polIn").click(); return }
-  if (a === "police"){ st("Chargement de l'écriture…"); choisirPolice(v).then(() => { st(v === "auto" || policePretes[v] ? "" : "L'écriture n'a pas pu se charger."); if (!playing) draw(cur) }) }
+  if (a === "police" && v === "0"){ ecrire(false); geste("textes"); return }
+  if (a === "police"){ if (sansEcriture()) ecrire(true); st("Chargement de l'écriture…"); choisirPolice(v).then(() => { st(v === "auto" || policePretes[v] ? "" : "L'écriture n'a pas pu se charger."); if (!playing) draw(cur) }) }
   if (a === "gros"){ S.gros = v === "1"; save(); draw(Math.min(cur, total() - .1)) }
   if (a === "sub"){ $("stSel").value = v; $("stSel").onchange() }
   if (a === "mus" && v === "aucune"){ $("musSel").value = v; save() }
@@ -3516,7 +3616,7 @@ async function micEnregistrer(field, b, t, base){
 (() => {
   const F = $("fse"), stage = $("fseStage"), sh = $("fseSh"), phone = $("phone"), sc = $("fseSc"), inn = $("fseIn");
   const PX = 56;
-  let open = false, tool = "", rafU = 0, lastI = -1, cle = "", cleT = 0, msgT = 0, touche = false, libreJusque = 0, progJusque = 0;
+  let open = false, tool = "", vtChoisi = false, prise = null, glisse = 0, feuI = -1, rafU = 0, lastI = -1, cle = "", cleT = 0, msgT = 0, touche = false, libreJusque = 0, progJusque = 0;
   const EMOS = Object.keys(ANIMES).slice(0, 48);
   const IC_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>', IC_PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
   const tip = document.createElement("p"); tip.className = "fsTap"; tip.textContent = "Touchez l'image pour faire le montage"; phone.after(tip);
@@ -3555,9 +3655,9 @@ async function micEnregistrer(field, b, t, base){
   addEventListener("keydown", e => { if (e.key === "Escape" && open){ if (!sh.hidden) fermerSh(); else fermer() } });
 
   // Frise (timeline) : on la fait défiler pour se déplacer dans la vidéo
-  sc.addEventListener("touchstart", () => { touche = true; stop() }, {passive: true});
+  sc.addEventListener("touchstart", e => { if (e.target.closest(".fsePo")) return; touche = true; stop() }, {passive: true});
   sc.addEventListener("touchend", () => { touche = false; libreJusque = performance.now() + 900 }, {passive: true});
-  sc.addEventListener("pointerdown", e => { if (e.pointerType === "mouse"){ touche = true; stop() } });
+  sc.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && !e.target.closest(".fsePo")){ touche = true; stop() } });
   addEventListener("pointerup", () => { if (touche){ touche = false; libreJusque = performance.now() + 300 } });
   sc.addEventListener("wheel", () => { stop(); libreJusque = performance.now() + 300 }, {passive: true});
   sc.addEventListener("scroll", () => {
@@ -3566,13 +3666,31 @@ async function micEnregistrer(field, b, t, base){
     if (playing) stop();
     draw(Math.max(0, Math.min(total() - .01, sc.scrollLeft / PX)));
   }, {passive: true});
+  // Les deux poignées blanches de la scène choisie : tirer raccourcit ou rallonge le début ou la fin
+  inn.addEventListener("pointerdown", e => {
+    const h = e.target.closest(".fsePo"); if (!h) return; e.preventDefault(); stop();
+    const b = h.closest(".fseBl"), i = +b.dataset.i, s = S.scenes[i]; if (!s || s.kind) return; const m = media[s.id], vid = m && m.kind === "video", v = +s.vit || 1, D = vid && isFinite(m.el.duration) ? m.el.duration : 0, d0 = +s.duree || 1, off0 = +s.off || 0;
+    prise = {b, i, s, id: e.pointerId, g: h.classList.contains("g"), x0: e.clientX, d0, off0, v, vid, l0: parseFloat(b.style.left), w0: parseFloat(b.style.width), max: vid && D ? Math.max(d0, Math.min(15, (D - off0) / v)) : 15, d: d0, off: off0};
+    try { inn.setPointerCapture(e.pointerId) } catch(err){}
+  });
+  inn.addEventListener("pointermove", e => {
+    const p = prise; if (!p || e.pointerId !== p.id) return; const dx = (e.clientX - p.x0) / PX, borne = (x, a, z) => Math.max(a, Math.min(z, x));
+    if (p.g){ const k = borne(dx, Math.max(p.d0 - 15, p.vid ? -p.off0 / p.v : -15), p.d0 - .5); p.d = p.d0 - k; p.off = p.vid ? p.off0 + k * p.v : p.off0 } else p.d = borne(p.d0 + dx, .5, p.max);
+    p.d = Math.round(p.d * 10) / 10; p.off = Math.round(p.off * 100) / 100; const w = (p.d - p.d0) * PX; p.b.style.width = Math.max(20, p.w0 + w) + "px"; if (p.g) p.b.style.left = p.l0 - w + "px"; else inn.querySelectorAll(".fseBl.clip").forEach(y => { if (+y.dataset.i > p.i) y.style.transform = `translateX(${w}px)` });
+    p.s.duree = p.d; p.s.off = p.off; draw(p.g ? startOf(p.i) + .02 : startOf(p.i) + p.d - .05); msg((p.g ? "Début" : "Fin") + " de la scène : " + p.d.toFixed(1).replace(".", ",") + " s", 0);
+  });
+  const lacher = e => { const p = prise; if (!p || e.pointerId !== p.id) return; prise = null; glisse = performance.now(); if (p.d !== p.d0 || p.off !== p.off0){ p.s.poids = 0; renderScenes(); renderMeta(); save(); if (!sh.hidden && tool === "edit") outil("edit") } msg("", 0); cle = "" };
+  inn.addEventListener("pointerup", lacher); inn.addEventListener("pointercancel", lacher);
   inn.addEventListener("click", e => {
+    if (performance.now() - glisse < 350 || e.target.closest(".fsePo")) return;
     const b = e.target.closest("[data-i],[data-k]"); if (!b) return;
     if (b.dataset.k === "add"){ ajouter(); return }
     if (b.dataset.k === "son"){ outil("son"); return }
     if (b.dataset.k === "txt"){ voir(+b.dataset.i); outil("txt"); return }
-    const i = +b.dataset.i; voir(i); outil("edit");
+    // Un panneau ouvert reste le même : il passe à la scène touchée
+    const i = +b.dataset.i; if (i !== curI()) voir(i); else stop(); outil(!sh.hidden && PAR_SCENE.includes(tool) ? tool : "edit");
   });
+  const PAR_SCENE = ["edit", "txt", "fx", "sup", "flt", "son"];
   function ajouter(){ $("add").click(); const i = S.scenes.findLastIndex(x => !x.kind); cle = ""; voir(i); renderScenes(); msg("Scène ajoutée") }
 
   // Image de la scène dans la frise, comme une pellicule
@@ -3586,7 +3704,7 @@ async function micEnregistrer(field, b, t, base){
     S.scenes.forEach((s, i) => {
       const c = s.couleurs || PAL[0], x = pad + startOf(i) * PX, w = Math.max(20, (+s.duree || 1) * PX - 3);
       const lab = s.kind ? (s.kind === "intro" ? "Ouverture" : "Fin") : (s.texte || "Scène " + numDe(i));
-      h += `<div class="fseBl clip" data-i="${i}" style="left:${x}px;width:${w}px;background:${film(s, w) || `linear-gradient(135deg,${esc(c[0])},${esc(c[1] || c[0])})`}"><em>${media[s.id] ? (media[s.id].kind === "video" ? ic("video") : ic("photo")) : esc(s.emoji || "")}</em><span>${esc(lab)}</span></div>`;
+      h += `<div class="fseBl clip" data-i="${i}" style="left:${x}px;width:${w}px;background:${film(s, w) || `linear-gradient(135deg,${esc(c[0])},${esc(c[1] || c[0])})`}"><em>${media[s.id] ? (media[s.id].kind === "video" ? ic("video") : ic("photo")) : esc(s.emoji || "")}</em><span>${esc(lab)}</span>${s.kind ? "" : `<i class="fsePo g"></i><i class="fsePo d"></i>`}</div>`;
     });
     h += `<button class="fseAdd" data-k="add" aria-label="Ajouter une scène" style="left:${pad + T * PX + 6}px"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>`;
     h += `<div class="fseTr" style="top:98px">` + (mt ? `<div class="fseBl mus" data-k="son" style="left:${pad}px;width:${T * PX - 3}px"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg> ${esc(mt.replace(/\s*\((générée|fichier)\)/, ""))}</div>` : `<div class="fseBl none" data-k="son" style="left:${pad}px;width:${Math.min(T * PX, 220)}px"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg> Ajouter une musique</div>`) + `</div>`;
@@ -3604,8 +3722,8 @@ async function micEnregistrer(field, b, t, base){
     $("fsePP").innerHTML = playing ? IC_PAUSE : IC_PLAY; $("fsePP").setAttribute("aria-label", playing ? "Pause" : "Lecture");
     $("fseUndo").disabled = $("undo").disabled;
     $("fseTitre").textContent = S.titre || "";
-    F.classList.toggle("shOn", !sh.hidden);
-    if (!sh.hidden || F.classList.contains("solo")){ rafU = requestAnimationFrame(boucle); return }
+    F.classList.toggle("shOn", !sh.hidden); const enBib = !sh.hidden && tool === "bib"; F.classList.toggle("bibOn", enBib);
+    if (enBib || prise || F.classList.contains("solo")){ rafU = requestAnimationFrame(boucle); return }
     if (now - cleT > 250){
       cleT = now;
       const k = JSON.stringify([S.scenes.map(s => [s.id, s.duree, s.texte, s.couleurs, s.emoji, s.kind, !!media[s.id]]), $("musSel").value, musInfo && musInfo.url, voiceBuf && voiceBuf.duration, sc.clientWidth]);
@@ -3614,16 +3732,18 @@ async function micEnregistrer(field, b, t, base){
     if (!touche && now > libreJusque){ const x = Math.round(cur * PX); if (Math.abs(sc.scrollLeft - x) > 1){ progJusque = now + 120; sc.scrollLeft = x } }
     const i = curI();
     if (i !== lastI){ lastI = i; inn.querySelectorAll(".fseBl.clip").forEach(b => b.classList.toggle("on", +b.dataset.i === i)) }
+    // La bande a défilé jusqu'à une autre scène : le panneau ouvert la suit
+    if (!sh.hidden && PAR_SCENE.includes(tool) && !playing && !touche && now > libreJusque - 600 && i >= 0 && i !== feuI && !S.scenes[i].kind && !sh.querySelector("button[disabled]")){ const y = sh.scrollTop; outil(tool); sh.scrollTop = y }
     rafU = requestAnimationFrame(boucle);
   }
 
   // Panneaux d'outils
-  function fermerSh(){ try { pre.pause() } catch(e){} sh.hidden = true; sh.innerHTML = ""; tool = ""; F.classList.remove("shOn"); [...$("fseTools").children].forEach(b => b.classList.remove("on")); cle = "" }
+  function fermerSh(){ try { pre.pause() } catch(e){} feuI = -1; F.classList.remove("bibOn"); sh.hidden = true; sh.innerHTML = ""; tool = ""; F.classList.remove("shOn"); [...$("fseTools").children].forEach(b => b.classList.remove("on")); cle = "" }
   const chips = (list, val, a, cls) => `<div class="ch${cls ? " " + cls : ""}">${list.map(([v, l, i]) => `<button data-a="${a}" data-v="${esc(v)}" class="${String(val) === String(v) ? "on" : ""}">${i ? ic(i) + " " : ""}${esc(l)}</button>`).join("")}</div>`;
   // Stickers montrés avec le dessin moderne de Google, et non celui de l'appareil
   const imgs = (list, val, a) => `<div class="ch emo">${list.map(([v, l]) => `<button data-a="${a}" data-v="${esc(v)}" class="${val === v ? "on" : ""}">${v ? `<img alt="${esc(l)}" loading="lazy" src="${NOTO}${animId(v)}/emoji.svg">` : esc(l)}</button>`).join("")}</div>`;
   let toutesT = false;
-  function feuille(titre, html){ sh.innerHTML = `<div class="hd"><b>${esc(titre)}</b><button data-a="ok">OK</button></div>` + html; sh.hidden = false; F.classList.add("shOn") }
+  function feuille(titre, html){ sh.innerHTML = `<div class="hd"><b>${esc(titre)}</b><button data-a="ok">OK</button></div>` + html; sh.hidden = false; feuI = curI(); F.classList.add("shOn"); F.classList.toggle("bibOn", tool === "bib") }
   function outil(t){
     stop(); tool = t; F.classList.remove("solo");
     [...$("fseTools").children].forEach(b => b.classList.toggle("on", b.dataset.t === t));
@@ -3634,26 +3754,26 @@ async function micEnregistrer(field, b, t, base){
     if (t === "edit"){
       const m = media[s.id];
       const vd = m && m.kind === "video" && m.el.duration ? m.el.duration : 0;
-      feuille("Modifier · " + scT, `<div class="fseOut"><button data-a="cut"><b><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg></b>Couper</button><button data-a="dup"><b><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></b>Dupliquer</button><button data-a="mvG"><b><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></b>Avancer</button><button data-a="mvD"><b><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></b>Reculer</button><button data-a="del"><b><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></b>Supprimer</button><button data-a="add"><b><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></b>Ajouter</button></div>`
+      feuille("Modifier · " + scT, `<p class="nt" style="margin:0 0 8px">Faites glisser la bande : la ligne blanche montre où couper. Tirez les bords blancs de la scène pour la raccourcir.</p><div class="fseOut"><button data-a="cut"><b><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg></b>Couper ici</button><button data-a="cutG"><b><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></b>Enlever avant</button><button data-a="cutD"><b><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></b>Enlever après</button><button data-a="dup"><b><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></b>Dupliquer</button><button data-a="mvG"><b><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></b>Avancer</button><button data-a="mvD"><b><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></b>Reculer</button><button data-a="del"><b><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></b>Supprimer</button><button data-a="add"><b><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></b>Ajouter</button></div>`
         + `<div class="lb">Durée : <span id="fseDurV">${(+s.duree).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseDur" min=".5" max="15" step=".1" value="${+s.duree}" aria-label="Durée de la scène">`
         + (vd ? `<div class="lb">Début du clip : <span id="fseOffV">${(+s.off || 0).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseOff" min="0" max="${Math.max(0, vd - .3).toFixed(1)}" step=".1" value="${+s.off || 0}" aria-label="Début du clip">` : "")
         + (vd ? `<div class="lb">Vitesse</div>` + chips([[.5, "Ralenti ×0,5"], [.75, "×0,75"], [1, "Normale"], [1.5, "×1,5"], [2, "Accéléré ×2"]], +s.vit || 1, "vit") : "")
-        + (m ? `<div class="lb">Mouvement de caméra</div>` + chips(MVS, s.mv, "mv") + `<div class="lb">Cadrage</div>` + chips([["auto", "Automatique"], ["plein", "Plein écran"], ["entier", "Image entière"]], s.cadre || "auto", "cadre") : "")
+        + (m ? `<div class="lb">Mouvement de caméra</div>` + chips(enTete(MVS, "fixe"), s.mv, "mv") + `<div class="lb">Cadrage</div>` + chips([["auto", "Automatique"], ["plein", "Plein écran"], ["entier", "Image entière"]], s.cadre || "auto", "cadre") : "")
         + `<div class="lb">Mise en page</div>` + chips(MISES.filter(x => !x[0] || x[0] === "fin" || x[0] === "titre" || (["fiche", "carte", "macro"].includes(x[0]) ? m && !m.stock : miens().length > 1)), s.mise || "", "mise") + (s.mise === "fiche" || s.mise === "fin" ? `<div class="ch"><input id="fseNom" maxlength="40" value="${esc(s.nomP || "")}" placeholder="${s.mise === "fin" ? "Votre marque" : "Nom du produit"}" aria-label="Nom" style="flex:1;min-width:0"><input id="fseDet" maxlength="60" value="${esc(s.detail || "")}" placeholder="Détail" aria-label="Détail" style="flex:1;min-width:0"></div>` : "")
-        + (m && m.kind === "img" ? `<div class="lb">Outils photo</div><div class="ch"><button data-a="pDet" class="${m.det ? "on" : ""}">${ic("cut")} Enlever le fond</button><button data-a="pNet" class="${m.net ? "on" : ""}">${ic("sun")} Améliorer la photo</button>${m.orig ? `<button data-a="pOrig">${ic("undo")} Photo d'origine</button>` : ""}<button data-a="pPy" data-v="restaurer" class="${m.restaurer ? "on" : ""}">${ic("refresh")} Restaurer une vieille photo</button><button data-a="pPy" data-v="agrandir" class="${m.agrandir ? "on" : ""}">${ic("photo")} Agrandir</button></div><div class="lb">Transformer la photo</div>` + chips(ARTS, m.art, "pPy") + `<div class="lb">Placer devant un décor filmé</div>` + chips(DECORS.map(([n, q]) => [q, n]), m.decor && m.decor.clip && m.decor.clip.q, "pDec") + `<div class="ch"><input id="fseDec" maxlength="60" placeholder="Autre décor, ex. plage au coucher du soleil" aria-label="Autre décor" style="flex:1;min-width:0"><button data-a="pDecL">Placer</button></div>` : "")
-        + (studio.actif && !s.kind ? `<div class="lb">Création par IA, payante</div><textarea id="fseSt" maxlength="1000" rows="2" aria-label="Décrire l'image ou le mouvement" placeholder="Ex. une mannequin porte cette robe et défile dans une abbaye">${esc(stTexte)}</textarea><div class="ch"><button data-a="stGo" data-v="image">${ic("photo")} Créer l'image</button>${m && m.kind === "img" ? studio.modeles.filter(x => x.type === "video").map(x => `<button data-a="stGo" data-v="${esc(x.id)}">${ic("play")} Animer : ${esc(x.nom)}</button>`).join("") : ""}</div><p class="nt">Le prix s'affiche avant de payer. La photo de la scène est envoyée à fal.ai pour cette création.</p>` : "")
+        + (m && m.kind === "img" ? `<div class="lb">Outils photo</div><div class="ch"><button data-a="pDet" class="${m.det ? "on" : ""}">${ic("cut")} Enlever le fond</button><button data-a="pNet" class="${m.net ? "on" : ""}">${ic("sun")} Améliorer la photo</button>${m.orig ? `<button data-a="pOrig">${ic("undo")} Photo d'origine</button>` : ""}<button data-a="pPy" data-v="restaurer" class="${m.restaurer ? "on" : ""}">${ic("refresh")} Restaurer une vieille photo</button><button data-a="pPy" data-v="agrandir" class="${m.agrandir ? "on" : ""}">${ic("photo")} Agrandir</button></div><div class="lb">Transformer la photo</div>` + chips([["", "Aucune"], ...ARTS], m.art || "", "pPy") + `<div class="lb">Placer devant un décor filmé</div>` + chips([["", "Aucun"], ...DECORS.map(([n, q]) => [q, n])], m.decor && m.decor.clip && m.decor.clip.q || "", "pDec") + `<div class="ch"><input id="fseDec" maxlength="60" placeholder="Autre décor, ex. plage au coucher du soleil" aria-label="Autre décor" style="flex:1;min-width:0"><button data-a="pDecL">Placer</button></div>` : "")
+        + (studio.actif && !s.kind ? `<div class="lb">Création par IA, payante</div><textarea id="fseSt" maxlength="1000" rows="2" aria-label="Décrire l'image ou le mouvement" placeholder="Ex. la vapeur monte du plat, la caméra avance doucement">${esc(stTexte)}</textarea><div class="ch"><button data-a="stGo" data-v="image">${ic("photo")} Créer l'image</button>${m && m.kind === "img" ? studio.modeles.filter(x => x.type === "video").map(x => `<button data-a="stGo" data-v="${esc(x.id)}">${ic("play")} Animer : ${esc(x.nom)}</button>`).join("") : ""}</div><p class="nt">Le prix s'affiche avant de payer. La photo de la scène est envoyée à fal.ai pour cette création.</p>` : "")
         + `<div class="lb">Image de la scène</div><button class="big" data-a="bibV"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher un clip ou une photo</button><div class="ch" style="margin-top:8px"><button data-a="clip"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg> ${s.clip ? "Autre clip au hasard" : "Clip au hasard"}</button><button data-a="photo"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Photo au hasard</button><button data-a="mien"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma photo ou vidéo</button>${m ? `<button data-a="rm">Retirer l'image</button>` : ""}</div>`);
       const rd = sh.querySelector("#fseDur"); rd.oninput = () => { s.poids = 0; s.duree = Math.round(+rd.value * 10) / 10; sh.querySelector("#fseDurV").textContent = s.duree.toFixed(1) + " s"; save(); draw(Math.min(cur, startOf(i) + s.duree - .05)) }; rd.onchange = () => { renderScenes(); cle = "" };
       for (const [id, k] of [["#fseNom", "nomP"], ["#fseDet", "detail"]]){ const o = sh.querySelector(id); if (o) o.oninput = () => { s[k] = o.value; save(); draw(vueDe(i)) } }
       const ro = sh.querySelector("#fseOff"); if (ro) ro.oninput = () => { s.off = Math.round(+ro.value * 10) / 10; sh.querySelector("#fseOffV").textContent = s.off.toFixed(1) + " s"; m.el.currentTime = s.off; m.el.onseeked = () => { m.el.onseeked = null; draw(startOf(i) + .05) }; save() };
     } else if (t === "son"){
-      const opts = [...$("musSel").options].map(o => [o.value, o.text.replace(/\s*\(générée\)/, "")]);
-      const vt = [...$("voixType").options].map(o => [o.value, o.text]);
+      const opts = enTete([...$("musSel").options].map(o => [o.value, o.text.replace(/\s*\(générée\)/, "")]), "aucune");
+      const vt = [["non", "Aucune"], ...[...$("voixType").options].map(o => [o.value, o.text])];
       const ext = $("musSel").value === "web" && musBuf && musBuf.duration > total() + 1;
       let h = `<button class="big" data-a="bibM"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher une musique ou un son</button>`
         + (ext ? `<div class="lb">Extrait utilisé : <span id="fseExtV">${mmss(+S.musOff || 0)} → ${mmss((+S.musOff || 0) + total())}</span> (sur ${mmss(musBuf.duration)})</div><input type="range" class="fseRg" id="fseExt" min="0" max="${Math.max(0, musBuf.duration - total()).toFixed(1)}" step=".5" value="${+S.musOff || 0}" aria-label="Début de l'extrait"><button class="sec" data-a="extOk"><svg class="ic" aria-hidden="true"><use href="#i-head"/></svg> Écouter la vidéo avec cet extrait</button>` : "")
         + `<div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> Une autre vraie musique au hasard</button>${$("musSel").value === "web" && musBuf ? `<button class="sec" data-a="musNet">${ic("mic")} ${brut.has(musBuf) ? "Remettre la voix de la chanson" : "Retirer la voix de la chanson"}</button>` : ""}`
-        + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button><button class="sec" data-a="voixNet">${ic("wave")} ${brut.has(voiceBuf) ? "Remettre la voix d'origine" : "Nettoyer la voix (bruit de fond)"}</button><button class="sec" data-a="voixPy">${ic("wave")} Nettoyage en profondeur</button><button class="sec" data-a="ouie">${ic("file")} Écrire les sous-titres depuis la voix</button>` : ""}<button class="sec" data-a="vMoi"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
+        + `<div class="lb">Voix off IA</div>` + chips(vt, voiceBuf || vtChoisi ? $("voixType").value : "non", "vt") + `<button class="big" data-a="vIA"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button><button class="sec" data-a="voixNet">${ic("wave")} ${brut.has(voiceBuf) ? "Remettre la voix d'origine" : "Nettoyer la voix (bruit de fond)"}</button><button class="sec" data-a="voixPy">${ic("wave")} Nettoyage en profondeur</button><button class="sec" data-a="ouie">${ic("file")} Écrire les sous-titres depuis la voix</button>` : ""}<button class="sec" data-a="vMoi"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
       if (s && !k) h += `<div class="lb">Effet sonore · ${esc(scT)}</div>` + chips(s.sonInfo ? [...SONS, [s.son, (s.sonInfo.titre || "Son choisi").slice(0, 24), "wave"]] : SONS, s.son, "son") + `<button class="sec" data-a="bibX"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher un effet sonore</button>`;
       if (studio.actif) h += `<div class="lb">Création par IA, payante</div><textarea id="fseSt" maxlength="1000" rows="2" aria-label="Décrire la musique" placeholder="Ex. musique de défilé, élégante et rythmée">${esc(stTexte)}</textarea><div class="ch"><button data-a="stGo" data-v="musique">${ic("music")} Créer la musique (ElevenLabs)</button><button data-a="stGo" data-v="voix">${ic("mic")} Voix ElevenLabs</button></div>`;
       feuille("Son", h);
@@ -3662,11 +3782,11 @@ async function micEnregistrer(field, b, t, base){
       feuille("Texte · " + scT, `<div class="lb">Grand titre</div><textarea id="fseGros" rows="1" style="min-height:48px" aria-label="Grand titre de la scène" placeholder="2 à 4 mots">${esc(s.gros || "")}</textarea><div class="lb">Sous-titre</div><textarea id="fseTxt" aria-label="Texte de la scène">${esc(s.texte || "")}</textarea><div class="lb">Couleurs de la scène</div><div class="ch">${PAL.map((c, j) => `<button data-a="col" data-v="${j}" aria-label="Couleurs ${j + 1}" style="width:40px;height:40px;padding:0;background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join("")}</div>`);
       const tg = sh.querySelector("#fseGros"); tg.oninput = () => { s.gros = tg.value.slice(0, 60); if (s.gros) S.gros = true; save(); draw(vueDe(i)) };
       const ta = sh.querySelector("#fseTxt"); attachMic(ta); ta.oninput = () => { s.texte = ta.value; save(); draw(cur) };
-      sh.insertAdjacentHTML("beforeend", `<div class="lb">Écriture de toute la vidéo</div>` + chips(POLICES.map(([v, l]) => [v, l]), S.police || "auto", "police") + `<button class="sec" data-a="polImp">${ic("folder")} Importer une police (DaFont…)</button><p class="nt">Vérifiez sur le site de la police que sa licence permet votre usage.</p>`);
+      sh.insertAdjacentHTML("beforeend", `<div class="lb">Écriture de toute la vidéo</div>` + chips(ecritures(), sansEcriture() ? "0" : S.police || "auto", "police") + `<button class="sec" data-a="polImp">${ic("folder")} Importer une police (DaFont…)</button><p class="nt">Vérifiez sur le site de la police que sa licence permet votre usage.</p>`);
     } else if (t === "fx"){
-      let h = `<div class="lb">Effet vidéo</div>` + chips(FXS, s.fx || "aucun", "vfx") + `<div class="lb">Effet animé du web, par-dessus l'image</div>` + (s.sur ? `<div class="ch"><button data-a="surX">${ic("x")} Retirer l'effet</button><button data-a="bibF">${ic("search")} En choisir un autre</button></div>` : `<button class="big" data-a="bibF">${ic("search")} Choisir : neige, feu, étincelles, lumières</button>`) + `<div class="lb">Transition à l'arrivée de cette scène</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Transitions du web</div>` + chips(toutesT ? [...TRANS_WEB, ...TRANS_TOUTES.filter(n => !TRANS_WEB.some(x => x[0] === "w:" + n)).map(n => ["w:" + n, nomTrans("w:" + n)])] : [...TRANS_WEB, ...(estWeb(s.trans) && !TRANS_WEB.some(x => x[0] === s.trans) ? [[s.trans, nomTrans(s.trans)]] : [])], s.trans, "tr") + (toutesT ? "" : `<button class="sec" data-a="trT">Voir les ${TRANS_TOUTES.length} transitions</button>`) + `<div class="lb">Animation du texte</div>` + chips([...ANIMS, ...ANIMS_PLUS].map(a => [a, ANIM_NOMS[a] || a]), s.anim, "anim");
+      let h = `<div class="lb">Effet vidéo</div>` + chips(FXS, s.fx || "aucun", "vfx") + `<div class="lb">Effet animé du web, par-dessus l'image</div>` + `<div class="ch"><button data-a="surX" class="${s.sur ? "" : "on"}">Aucun</button>${s.sur ? `<button class="on">${esc(s.sur.titre || "Effet choisi")}</button>` : ""}<button data-a="bibF">${ic("search")} ${s.sur ? "En choisir un autre" : "Choisir : neige, feu, étincelles, lumières"}</button></div>` + `<div class="lb">Transition à l'arrivée de cette scène</div>` + chips(enTete(TRANS, "coupe"), s.trans, "tr") + `<div class="lb">Transitions du web</div>` + chips(toutesT ? [...TRANS_WEB, ...TRANS_TOUTES.filter(n => !TRANS_WEB.some(x => x[0] === "w:" + n)).map(n => ["w:" + n, nomTrans("w:" + n)])] : [...TRANS_WEB, ...(estWeb(s.trans) && !TRANS_WEB.some(x => x[0] === s.trans) ? [[s.trans, nomTrans(s.trans)]] : [])], s.trans, "tr") + (toutesT ? "" : `<button class="sec" data-a="trT">Voir les ${TRANS_TOUTES.length} transitions</button>`) + `<div class="lb">Animation du texte</div>` + chips(enTete([...ANIMS, ...ANIMS_PLUS].map(a => [a, ANIM_NOMS[a] || a]), "aucune"), s.anim, "anim");
       if (media[s.id] && !media[s.id].det) h = `<div class="lb">Filtres de visage et de fond</div>` + chips(ARS, s.ar || "", "ar") + h;
-      if (!media[s.id]) h += `<div class="lb">Fond animé</div>` + chips(FONDS, s.fond, "fond");
+      if (!media[s.id]) h += `<div class="lb">Fond animé</div>` + chips(enTete(FONDS, "uni"), s.fond, "fond");
       feuille("Effets · " + scT, h);
     } else if (t === "sup"){
       const st = s.stick || {};
@@ -3676,7 +3796,7 @@ async function micEnregistrer(field, b, t, base){
           + `<div class="lb">Taille</div>` + chips([["p", "Petit"], ["m", "Moyen"], ["g", "Grand"]], st.t || "m", "stkT") : "")
         + `<div class="lb">Icône du fond animé</div>` + imgs([["", "Aucune"], ...EMOS.slice(0, 16).map(e => [e, e])], s.emoji || "", "emo") + `<button class="sec" data-a="mien"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Mettre ma photo ou ma vidéo</button>`);
     } else if (t === "sub"){
-      feuille("Légendes (sous-titres)", chips([...$("stSel").options].map(o => [o.value, o.text]), $("stSel").value, "sub"));
+      feuille("Légendes (sous-titres)", chips(enTete([...$("stSel").options].map(o => [o.value, o.text]), "aucun"), $("stSel").value, "sub"));
     } else if (t === "flt"){
       feuille("Filtres · " + scT, chips(FILTRES, s.filtre || "aucun", "flt") + `<div class="lb">Filtres du web</div>` + chips(FILTRES_WEB, s.filtre || "aucun", "flt") + `<button class="sec" data-a="fltAll">Appliquer ce filtre à toutes les scènes</button>`);
     } else if (t === "fmt"){
@@ -3902,7 +4022,7 @@ async function micEnregistrer(field, b, t, base){
         s.stick = {a: "rebond", p: "hd", t: "m", ...(s.stick || {}), e: x.e || "·", w: x.e ? undefined : stickerPropre({u: x.url, n: x.titre, s: x.source, l: x.licence, credit: x.credit})};
         maj(i); outil("sup"); msg("Sticker ajouté à la scène " + numDe(i));
       } else if (bib.type === "effets" && media[s.id]){
-        await blobUrl(x.url, 120000); s.sur = {url: x.url, id: String(x.id || ""), auteur: String(x.auteur || ""), source: String(x.source || ""), page: String(x.page || "")};
+        await blobUrl(x.url, 120000); s.sur = {url: x.url, id: String(x.id || ""), auteur: String(x.auteur || ""), source: String(x.source || ""), page: String(x.page || ""), titre: String(x.titre || "").slice(0, 40)};
         maj(i); msg("Effet posé par-dessus la scène " + numDe(i), 3000);
       } else if (bib.type === "sfx"){
         const key = "w:" + x.id; sfxBuf[key] = await decodeBlob(await dl(x.url, 45000)); sfxInfo[key] = x;
@@ -3926,7 +4046,8 @@ async function micEnregistrer(field, b, t, base){
     if (bib.creer && (a === "ok" || a === "bibPan")){ panier = bib.sel.slice(); bib.sel = []; fermer(); renderMiens(); $("genStat").textContent = panier.length ? (panier.length > 1 ? panier.length + " médias choisis : ils seront tous" : "1 média choisi : il sera") + " dans la vidéo. Décrivez votre idée, puis créez." : ""; return }
     if (a === "ok"){ fermerSh(); renderScenes(); return }
     if (a === "bibM"){ biblio("music"); return }
-    if (a === "police"){ msg("Chargement de l'écriture…", 0); await choisirPolice(v); msg(S.police === "auto" || policePretes[S.police] ? "Écriture changée" : "L'écriture n'a pas pu se charger."); re(); return }
+    if (a === "police" && v === "0"){ ecrire(false); re(); return }
+    if (a === "police"){ if (sansEcriture()) ecrire(true); msg("Chargement de l'écriture…", 0); await choisirPolice(v); msg(S.police === "auto" || policePretes[S.police] ? "Écriture changée" : "L'écriture n'a pas pu se charger."); re(); return }
     if (a === "lotImp"){
       $("lotIn").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f || !S.scenes.includes(s)) return; try { const w = await importerLottie(f); s.stick = {a: "fixe", p: "c", t: "g", ...(s.stick || {}), e: "·", w}; maj(S.scenes.indexOf(s)); if (!sh.hidden && tool === "sup") re(); msg("Animation ajoutée. Elle sera à remettre si vous fermez la page.", 4500) } catch(err){ msg("Ce fichier n'est pas une animation Lottie lisible. Téléchargez le format « Lottie JSON » ou « dotLottie ».", 5000) } };
       $("lotIn").click(); return;
@@ -3968,15 +4089,17 @@ async function micEnregistrer(field, b, t, base){
     if (a === "musW"){ msg("Recherche d'une autre musique…", 0); b.disabled = true; musBuf = null; $("musSel").value = "web"; const ok = await musiqueWeb(S.musiqueMots, guessMusic(S.musique || "")); if (!ok){ $("musSel").value = guessMusic(S.musique || ""); msg("Pas d'autre musique trouvée, musique Klip-IA gardée.") } else msg("Nouvelle musique ✓"); re(); return }
     if (a === "fmt"){ $("format").value = v; setFormat(); save(); re(); return }
     if (a === "sub"){ $("stSel").value = v; $("stSel").onchange(); re(); return }
-    if (a === "vt"){ $("voixType").value = v; re(); return }
+    if (a === "vt" && v === "non"){ vtChoisi = false; voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Aucune voix."; cle = ""; re(); return }
+    if (a === "vt"){ vtChoisi = true; $("voixType").value = v; re(); return }
     if (a === "vIA"){ b.disabled = true; msg("L'IA enregistre la voix…", 0); const ok = await voixIA(); msg(ok ? "Voix off prête ✓" : $("voiceName").textContent, 4000); renderScenes(); re(); return }
-    if (a === "vRm"){ voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Voix retirée."; re(); return }
+    if (a === "vRm"){ vtChoisi = false; voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Voix retirée."; re(); return }
     if (a === "vMoi"){ $("voiceIn").click(); return }
     if (a === "add"){ ajouter(); re(); return }
     if (a === "iaS"){ sh.querySelector("#fseIa").value = b.textContent; return }
     if (a === "iaScr"){ const ta = sh.querySelector("#fseIa"), stt = sh.querySelector("#fseIaSt"); b.disabled = true; const ok = await executerScript(ta.value, t => { if (stt) stt.textContent = t }); b.disabled = false; if (ok){ cle = ""; lastI = -1; fermerSh(); draw(0) } return }
     if (a === "iaGo"){ const ta = sh.querySelector("#fseIa"), q = ta.value.trim(); if (!q){ ta.focus(); return } $("askQ").value = q; b.disabled = true; const st = sh.querySelector("#fseIaSt"); const t = setInterval(() => { if (st) st.textContent = $("askStat").textContent }, 300); try { await $("askGo").onclick() } finally { clearInterval(t); if (st) st.textContent = $("askStat").textContent; b.disabled = false; ta.value = ""; cle = "" } return }
     if (!s || s.kind) return;
+    if ((a === "pPy" || a === "pDec") && !v){ const m = media[s.id]; if (m && (a === "pPy" ? m.art : m.decor)){ sansOutils(s); maj(i); re(); msg("Photo d'origine remise") } return }
     if (a === "emo"){ s.emoji = v; maj(); re() }
     else if (a === "stk"){ s.stick = v ? {...(s.stick || {a: "rebond", p: "hd", t: "m"}), e: v, w: undefined} : null; maj(i); re() }
     else if (a === "stkA" || a === "stkP" || a === "stkT"){ if (s.stick){ s.stick[{stkA: "a", stkP: "p", stkT: "t"}[a]] = v; maj(i); re() } }
@@ -3991,10 +4114,14 @@ async function micEnregistrer(field, b, t, base){
       s.ar = v; const j = S.scenes.indexOf(s); if (j >= 0){ save(); maj(j); if (!sh.hidden && tool === "fx" && curI() === j) re() } msg(v ? "Filtre posé. Sans visage à l'écran, l'image reste normale." : "Filtre retiré", 3500);
     }
     else if (a === "vfx"){ s.fx = v; maj(i); re() }
+    else if (a === "cutG" || a === "cutD"){
+      const lt = cur - startOf(i), d = +s.duree || 1, avant = a === "cutG", reste = avant ? d - lt : lt; if (reste < .3 || d - reste < .1){ msg("Placez la ligne blanche dans la scène, à l'endroit voulu", 3500); return }
+      if (avant) s.off = Math.round(((+s.off || 0) + lt * (+s.vit || 1)) * 100) / 100; s.duree = Math.round(reste * 10) / 10; s.poids = 0; maj(); draw(avant ? startOf(i) + .02 : startOf(i) + s.duree - .05); re(); msg(avant ? "Le début de la scène est enlevé" : "La fin de la scène est enlevée");
+    }
     else if (a === "cut"){
-      const lt = cur - startOf(i), d = +s.duree || 1;
+      const lt = cur - startOf(i), d = +s.duree || 1, src = Math.round(((+s.off || 0) + lt * (+s.vit || 1)) * 100) / 100;
       if (lt < .3 || d - lt < .3){ msg("Placez la ligne blanche à l'endroit où couper (dans la scène)", 3500); return }
-      const c = JSON.parse(JSON.stringify(s)); c.id = rid(); c.duree = Math.round((d - lt) * 10) / 10; c.off = Math.round(((+s.off || 0) + lt) * 10) / 10; c.trans = "fondu";
+      const c = JSON.parse(JSON.stringify(s)); c.id = rid(); c.duree = Math.round((d - lt) * 10) / 10; c.off = src; c.trans = "coupe"; c.gros = ""; c.son = "aucun"; c.poids = s.poids = 0;
       s.duree = Math.round(lt * 10) / 10; if (media[s.id]) media[c.id] = media[s.id];
       S.scenes.splice(i + 1, 0, c); maj(); draw(startOf(i + 1) + .05); re(); msg("Scène coupée en deux ✓");
     }

@@ -79,7 +79,9 @@ OpenAI arrête ce jour-là les modèles de voix utilisés par `klipia-voice` (`g
 
 Tests ajoutés : `parcours`, `lieu`, `produits`, `biblio`, `ecriture`, `consigne` (dossier `tests/`).
 
-Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs`, `node tests/sons.test.cjs`, `node tests/ateliers.test.cjs`, `node tests/studio.test.cjs`, `node tests/mannequins.test.cjs`, `node tests/trafic.test.cjs`, `node tests/consigne.test.cjs`, `node tests/categories.test.cjs`, `PHOTO=portrait.jpg node tests/visage.test.cjs` (Playwright requis)
+« Aucun » : chaque étape de la création (images, voix, musique, effets, transitions, textes) peut être retirée avant ou pendant la création, ou en l'écrivant dans la demande ; rien ne la remplace. L'étape « Trouver des effets » cherche des effets filmés sur fond noir (bibliothèque, sans demande d'IA en plus). Dans le montage, la bande reste visible avec un panneau ouvert : poignées, couper, enlever avant ou après.
+
+Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/etapes.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs`, `node tests/sons.test.cjs`, `node tests/ateliers.test.cjs`, `node tests/studio.test.cjs`, `node tests/mannequins.test.cjs`, `node tests/trafic.test.cjs`, `node tests/consigne.test.cjs`, `node tests/categories.test.cjs`, `PHOTO=portrait.jpg node tests/visage.test.cjs` (Playwright requis)
 
 ## Collections du web
 
