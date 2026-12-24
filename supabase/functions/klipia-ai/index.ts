@@ -20,8 +20,8 @@ Deno.serve(async (req) => {
   if (!prompt) return json(req, { error: "bad_request" }, 400);
   const w = await member(req);
   if (!w) return json(req, { error: "login_required" }, 401);
-  if (!(await hit(w, "ai", 80, 3000))) return json(req, { error: "rate_limited" }, 429);
-  const web = !!b?.web && (await hit(w, "web", 10, 300));
+  if (!(await hit(w, "ai", 40, 500))) return json(req, { error: "rate_limited" }, 429);
+  const web = !!b?.web && (await hit(w, "web", 5, 50));
   const body: any = {
     model: MODEL,
     max_tokens: Math.min(4000, Math.max(200, +b?.max || 2500)),

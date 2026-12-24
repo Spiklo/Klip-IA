@@ -8,7 +8,7 @@ Deno.serve(async (req) => {
   if (!key) return json(req, { error: "not_configured" }, 503);
   const w = await member(req);
   if (!w) return json(req, { error: "login_required" }, 401);
-  if (!(await hit(w, "ecoute", 60, 2000))) return json(req, { error: "rate_limited" }, 429);
+  if (!(await hit(w, "ecoute", 30, 200))) return json(req, { error: "rate_limited" }, 429);
   const lang = (new URL(req.url).searchParams.get("lang") || "fr").slice(0, 2);
   const type = req.headers.get("content-type") || "audio/mp4";
   const buf = await req.arrayBuffer();
