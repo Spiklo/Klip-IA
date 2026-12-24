@@ -767,10 +767,10 @@ function choisir(items, min, used){
   const ok = items.filter(x => (x.score || 0) >= min && !used.has(x.url) && !used.has(x.id));
   if (!ok.length) return null;
   const frais = ok.filter(x => !vus.includes(x.id)), best = Math.max(...ok.map(x => x.score || 0)), pool = frais.length && (frais[0].score || 0) >= best - .2 ? frais : ok;
-  const top = pool[0].score || 0, proches = pool.filter(x => (x.score || 0) >= top - .2).slice(0, 5);
+  const top = pool[0].score || 0, pres = pool.filter(x => (x.score || 0) >= top - .2), autres = pres.filter(x => !x.auteur || !used.has("@" + x.auteur)), proches = (autres.length ? autres : pres).slice(0, 5); // un autre auteur d'abord : le même filme souvent deux fois le même plan
   return proches[Math.floor(Math.random() * proches.length)];
 }
-const usedSet = sc => { const u = new Set(); S.scenes.forEach(x => { if (x !== sc && x.clip){ u.add(x.clip.url); if (x.clip.id) u.add(x.clip.id) } }); return u };
+const usedSet = sc => { const u = new Set(); S.scenes.forEach(x => { if (x !== sc && x.clip){ u.add(x.clip.url); if (x.clip.id) u.add(x.clip.id); if (x.clip.auteur) u.add("@" + x.clip.auteur) } }); return u };
 function loadClip(sc){
   return (async () => {
     if (!sc.clip || !/^https:\/\//.test(sc.clip.url || "")) throw {code: "none"};

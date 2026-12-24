@@ -18,7 +18,7 @@ const photos = n => Array.from({ length: n }, (_, i) => ({ name: i + ".png", mim
       if (u.includes("supabase-js")) return r.fulfill({ contentType: "text/javascript", body: faux });
       if (u.includes("/klipia-ai")) { prompts.push(JSON.parse(r.request().postData()).prompt); await new Promise(f => setTimeout(f, delai)); return r.fulfill({ headers: cors, json: { text: JSON.stringify(reponse) } }) }
       if (u.includes("proxy=")) return r.fulfill({ headers: cors, contentType: "image/png", body: png });
-      if (u.includes("/klipia-media")) { const q = new URL(u).searchParams; recherches.push(q.get("q")); return r.fulfill({ headers: cors, json: { items: q.get("type") === "photos" ? [{ id: "s" + recherches.length, url: `https://cdn.pixabay.com/${recherches.length}.png`, source: "Pixabay", score: 1 }] : [] } }) }
+      if (u.includes("/klipia-media")) { const q = new URL(u).searchParams; recherches.push(q.get("q")); return r.fulfill({ headers: cors, json: { items: q.get("type") === "photos" ? [{ id: "memeAuteur" + recherches.length, url: `https://cdn.pixabay.com/meme${recherches.length}.png`, source: "Pixabay", auteur: "Léa", score: 1 }, { id: "s" + recherches.length, url: `https://cdn.pixabay.com/${recherches.length}.png`, source: "Pixabay", auteur: "a" + recherches.length, score: 1 }] : [] } }) }
       return r.abort();
     });
     await p.goto(page0); await p.waitForFunction(() => /Connecté/.test(document.getElementById("aiState").textContent));
@@ -35,6 +35,7 @@ const photos = n => Array.from({ length: n }, (_, i) => ({ name: i + ".png", mim
   reponse = { titre: "Istanbul", sujet: "Istanbul", reponse: "Voilà", scenes: scenes(5) };
   await p.setInputFiles("#medMulti", photos(2)); await p.fill("#sujet", "Istanbul"); await clic(p, "gen"); await fini(p);
   assert.deepEqual(await etat(p), ["client", "client", "banque", "banque", "banque"]);
+  assert.ok((await p.textContent("#credits")).split("Léa").length <= 2, "un même auteur n'est pas repris s'il y a d'autres choix");
   assert.match(prompts.at(-1), /fournit 2 photo/); assert.match(await p.textContent("#genStat"), /vos 2 photo/);
   // Seconde génération, puis demande qui réécrit tout et réclame des clips partout : les photos restent
   await clic(p, "gen"); await fini(p); assert.equal((await etat(p)).filter(x => x === "client").length, 2);
