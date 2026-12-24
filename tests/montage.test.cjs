@@ -67,7 +67,7 @@ const musique = wav(40, .5), voix = wav(13, 0);
   s = await projet(); assert.ok(Math.abs(s.scenes.reduce((a, x) => a + x.duree, 0) - 15) < .2); assert.match(prompts.at(-1), /IL N'EN VEUT PAS/);
 
   // Un geste change le style ; une petite modification ne touche que la scène demandée
-  await clic('#gestes [data-g="style"]'); await clic('#geste [data-v="cinema"]'); assert.equal((await projet()).scenes[0].filtre, "tealo"); await photo("5-style", 760);
+  await clic('#gestes [data-g="style"]'); await clic('#geste [data-v="cinema"]'); { const f = (await projet()).scenes.filter(x => x.clip).map(x => x.filtre); assert.ok(f.length && f.every(x => x === "tealo")) } await photo("5-style", 760);
   const avant = (await projet()).scenes; reponse = { reponse: "Titre changé.", modifs: [{ n: 1, gros: "PRINTEMPS" }] };
   await p.evaluate(() => { document.getElementById("askQ").value = "Mets PRINTEMPS en grand sur la scène 2" }); await clic("#askGo"); await fini();
   const apres = (await projet()).scenes; assert.equal(apres[1].gros, "PRINTEMPS"); assert.equal(apres.length, avant.length); assert.equal(apres[2].texte, avant[2].texte); assert.equal(voixDem.length, nv);
