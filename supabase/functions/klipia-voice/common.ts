@@ -31,6 +31,14 @@ export async function hit(w: string, kind: string, maxWho: number, maxAll: numbe
   } catch (e) { console.error("compteur_panne", kind, String(e)) }
   return false;
 }
+// Rend une demande quand le service n'a rien livré : un échec ne compte pas dans la limite du jour. Dix fois par jour au plus si l'échec a quand même coûté
+export async function rendre(w: string, kinds: string[], coute = false) {
+  const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  try {
+    if (coute && !(await hit(w, "rendu", 10, 100))) return;
+    for (const k of kinds) await fetch(url + "/rest/v1/rpc/klipia_rendre", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: JSON.stringify({ p_who: w, p_kind: k }), signal: AbortSignal.timeout(5000) });
+  } catch (_) {}
+}
 export const json = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
 

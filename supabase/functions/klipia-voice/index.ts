@@ -1,4 +1,4 @@
-import { cors, hit, json, member, evt } from "./common.ts";
+import { cors, hit, json, member, evt, rendre } from "./common.ts";
 const VOICES = ["marin", "coral", "shimmer", "sage", "nova", "cedar", "ash", "onyx", "echo", "verse"];
 const clean = (v?: string) => (v || "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
 Deno.serve(async (req) => {
@@ -20,10 +20,11 @@ Deno.serve(async (req) => {
     body: JSON.stringify(model === "tts-1"
       ? { model, voice: ({ verse: "echo", cedar: "ash", marin: "nova" } as Record<string, string>)[voice] || voice, input: text, response_format: "mp3" }
       : { model, voice, input: text, response_format: "mp3", instructions: "Voix off de vidéo courte pour les réseaux sociaux, naturelle, claire et chaleureuse, dans la langue du texte. " + style }),
-  });
+  }).catch(() => new Response("{}", { status: 503 }));
   let r = await call("gpt-4o-mini-tts");
   if (!r.ok && (r.status === 400 || r.status === 404)) r = await call("tts-1");
   if (!r.ok) {
+    await rendre(w, ["voice"]);
     let m = ""; try { m = JSON.stringify(await r.json()).slice(0, 300) } catch { }
     console.log("openai_error", r.status, m, "keylen=" + key.length);
     if (r.status === 429) {

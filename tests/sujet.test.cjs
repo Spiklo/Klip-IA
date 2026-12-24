@@ -12,6 +12,7 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
     const u = r.request().url(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
     if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: cors });
     if (u.includes("supabase-js")) return r.fulfill({ contentType: "text/javascript", body: faux });
+    if (u.includes("/klipia-ai") && /correcteur professionnel/.test(r.request().postData())) return r.fulfill({ headers: cors, json: { text: "{\"textes\":{}}" } });
     if (u.includes("/klipia-ai")) {
       const q = JSON.parse(r.request().postData()).prompt; prompts.push(q);
       if (q.startsWith("Propose 3 idées")) return r.fulfill({ headers: cors, json: { text: JSON.stringify({ items: [1, 2, 3, 4].map(i => ({ titre: "Idée " + i, idee: "<img src=x> phrase" })) }) } });

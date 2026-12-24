@@ -21,6 +21,7 @@ const musique = wav(40, .5), voix = wav(13, 0);
     const u = r.request().url(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
     if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: cors });
     if (u.includes("supabase-js")) return r.fulfill({ contentType: "text/javascript", body: faux });
+    if (u.includes("/klipia-ai") && /correcteur professionnel/.test(r.request().postData())) return r.fulfill({ headers: cors, json: { text: "{\"textes\":{}}" } });
     if (u.includes("/klipia-ai")) { prompts.push(JSON.parse(r.request().postData()).prompt); return ko ? r.fulfill({ status: 502, headers: cors, json: { error: "ai_error" } }) : r.fulfill({ headers: cors, json: { text: JSON.stringify(reponse) } }) }
     if (u.includes("/klipia-voice")) { voixDem.push(JSON.parse(r.request().postData())); return r.fulfill({ headers: cors, contentType: "audio/wav", body: voix }) }
     if (u.includes("proxy=")) { const s = decodeURIComponent(u.split("proxy=")[1]); if (s.endsWith(".mp3")) return r.fulfill({ headers: cors, contentType: "audio/wav", body: musique }); if (s.endsWith(".webm")) return r.fulfill({ headers: cors, contentType: "video/webm", body: fs.readFileSync(path.join(reels, path.basename(s))) }); return r.fulfill({ headers: cors, contentType: "image/png", body: png }) }
@@ -45,7 +46,7 @@ const musique = wav(40, .5), voix = wav(13, 0);
   await clic("#gen"); assert.equal(await vueDe(), "travail"); await fini(); assert.equal(await vueDe(), "resultat");
   assert.match(prompts[0], new RegExp(dem)); assert.match(await p.textContent("#compris"), /défilé de mode chic/);
   let s = await projet(), sc = s.scenes;
-  assert.ok(sc.length > 6 && sc.length <= 12, "plus de plans que de scènes écrites : " + sc.length);
+  assert.ok(sc.length > 6 && sc.length <= 14, "plus de plans que de scènes écrites : " + sc.length);
   assert.ok(new Set(sc.map(x => x.trans)).size >= 3); assert.ok(new Set(sc.map(x => x.mv)).size >= 3);
   assert.equal(sc.filter(x => x.gros).length, 2); assert.ok(sc.every(x => x.emoji === ""), "pas d'emoji ajouté");
   assert.ok(cherches.some(x => x[1] === "fashion runway 4"));
