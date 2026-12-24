@@ -3724,7 +3724,8 @@ async function micEnregistrer(field, b, t, base){
     const page = (bib.parcourir ? bib.page : 0) + 1, j = ++bib.j; bib.parcourir = true;
     const more = sh.querySelector('[data-a="bibMore"]'); if (more){ more.disabled = true; more.textContent = "Chargement…" } else if (!bib.items.length) r.innerHTML = `<p class="nt">Chargement des plus populaires…</p>`;
     try {
-      const res = await fetch(API + "/klipia-media?parcourir=1&type=" + ty + "&orientation=" + oriNow() + "&page=" + page, {headers: await authH()});
+      const lire = async () => fetch(API + "/klipia-media?parcourir=1&type=" + ty + "&orientation=" + oriNow() + "&page=" + page, {headers: await authH()});
+      let res = await lire(); if (res.status === 502){ await new Promise(ok => setTimeout(ok, 1200)); if (j !== bib.j) return; res = await lire() } // banque momentanément indisponible : un second essai
       let d = {}; try { d = await res.json() } catch(e){}
       if (!res.ok) throw {code: d.error};
       if (tool !== "bib" || j !== bib.j) return;
