@@ -16,6 +16,7 @@ const photos = n => Array.from({ length: n }, (_, i) => ({ name: i + ".png", mim
       const u = r.request().url(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
       if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: cors });
       if (u.includes("supabase-js")) return r.fulfill({ contentType: "text/javascript", body: faux });
+      if (u.includes("/klipia-ai") && /correcteur professionnel/.test(r.request().postData())) return r.fulfill({ headers: cors, json: { text: "{\"textes\":{}}" } });
       if (u.includes("/klipia-ai")) { prompts.push(JSON.parse(r.request().postData()).prompt); await new Promise(f => setTimeout(f, delai)); return r.fulfill({ headers: cors, json: { text: JSON.stringify(reponse) } }) }
       if (u.includes("proxy=")) return r.fulfill({ headers: cors, contentType: "image/png", body: png });
       if (u.includes("/klipia-media")) { const q = new URL(u).searchParams; recherches.push(q.get("q")); return r.fulfill({ headers: cors, json: { items: q.get("type") === "photos" ? [{ id: "memeAuteur" + recherches.length, url: `https://cdn.pixabay.com/meme${recherches.length}.png`, source: "Pixabay", auteur: "Léa", score: 1 }, { id: "s" + recherches.length, url: `https://cdn.pixabay.com/${recherches.length}.png`, source: "Pixabay", auteur: "a" + recherches.length, score: 1 }] : [] } }) }

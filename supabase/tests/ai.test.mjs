@@ -2,7 +2,7 @@
 // L'IA est simulée : aucun appel payant.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-let serveur, envoye, compteur = true;
+let serveur, envoye, compteur = true, rendus = [], panne = 0, texte = "{\"a\":1}";
 const env = { SUPABASE_URL: "http://sb", SUPABASE_SERVICE_ROLE_KEY: "s", ANTHROPIC_API_KEY: "a" };
 globalThis.Deno = { env: { get: k => env[k] }, serve: f => { serveur = f } };
 console.log = () => {};
@@ -11,7 +11,9 @@ globalThis.fetch = async (a, o = {}) => {
   if (u.includes("/auth/v1/user")) return Response.json({ id: "m1" });
   if (u.includes("klipia_members")) return Response.json([{ id: "m1" }]);
   if (u.includes("klipia_hit")) return Response.json(compteur);
-  envoye = JSON.parse(o.body); return Response.json({ stop_reason: "end_turn", usage: { output_tokens: 9 }, content: [{ type: "thinking", thinking: "" }, { type: "text", text: "{\"a\":1}" }] });
+  if (u.includes("klipia_rendre")) { rendus.push(JSON.parse(o.body).p_kind); return Response.json(null) }
+  if (panne === "reseau") throw new Error("coupé"); if (panne) return Response.json({ error: { type: "overloaded_error" } }, { status: panne });
+  envoye = JSON.parse(o.body); return Response.json({ stop_reason: "end_turn", usage: { output_tokens: 9 }, content: [{ type: "thinking", thinking: "" }, { type: "text", text: texte }] });
 };
 await import("../functions/klipia-ai/index.ts");
 test("la réflexion du modèle a sa propre marge : la réponse n'est plus coupée", async () => {
@@ -29,4 +31,11 @@ test("limite du jour atteinte : le client l'apprend, l'IA n'est pas appelée", a
   compteur = false; envoye = null;
   const r = await serveur(new Request("http://x/", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify({ prompt: "x" }) }));
   compteur = true; assert.equal(r.status, 429); assert.deepEqual(await r.json(), { error: "day_limit" }); assert.equal(envoye, null);
+});
+
+test("une demande qui échoue est rendue au client, une demande réussie est comptée", async () => {
+  const lancer = o => serveur(new Request("http://x/", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify({ prompt: "x", json: true, ...o }) }));
+  rendus = []; assert.equal((await lancer({})).status, 200); assert.deepEqual(rendus, []);
+  for (const p of [529, 429, 500, "reseau"]) { panne = p; rendus = []; assert.ok((await lancer({ photos: ["/9j/AAAA"] })).status >= 429); assert.deepEqual(rendus, ["ai", "ai-photos"], String(p)) } panne = 0;
+  for (const t of ["", "{\"a\":"]) { texte = t; rendus = []; await lancer({}); assert.deepEqual(rendus, ["ai"]) } texte = "{\"a\":1}";
 });

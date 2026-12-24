@@ -12,6 +12,7 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
     const u = r.request().url(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
     if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: cors });
     if (u.includes("supabase-js")) return r.fulfill({ contentType: "text/javascript", body: faux });
+    if (u.includes("/klipia-ai") && /correcteur professionnel/.test(r.request().postData())) return r.fulfill({ headers: cors, json: { text: "{\"textes\":{}}" } });
     if (u.includes("/klipia-ai")) {
       const q = JSON.parse(r.request().postData()).prompt; prompts.push(q);
       if (q.startsWith("Propose 3 idées")) return r.fulfill({ headers: cors, json: { text: JSON.stringify({ items: [1, 2, 3, 4].map(i => ({ titre: "Idée " + i, idee: "<img src=x> phrase" })) }) } });
@@ -65,7 +66,7 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
 
   // Bibliothèque : 7 familles, thèmes sans traduction, « Voir plus », recherche libre
   biblioPleine = true; medias.length = 0;
-  const nb = sel => p.locator("#fseSh " + sel).count(), attendre = (sel, x) => p.waitForFunction(([a, b]) => document.querySelectorAll("#fseSh " + a).length === b, [sel, x], { timeout: 8000 });
+  const nb = sel => p.locator("#fseSh " + sel).count(), attendre = (sel, x) => p.waitForFunction(([a, b]) => document.querySelectorAll(a.split(",").map(y => "#fseSh " + y).join(",")).length === b, [sel === '[data-a="bibU"]' ? sel + ',[data-a="bibC"]' : sel, x], { timeout: 8000 });
   assert.equal(await p.locator("#cats button").count(), 7); assert.equal(await p.locator("#subOn").count(), 0);
   await p.evaluate(() => document.querySelector('#cats button[data-k="images"]').click());
   await attendre('[data-a="bibU"]', 60); assert.equal(medias.at(-1).parcourir, "1"); assert.equal(medias.at(-1).type, "images");
