@@ -67,6 +67,8 @@ Pour changer une limite dans le code : modifier les nombres de l'appel `hit(...)
 
 **Bibliothèque** : on coche jusqu'à 20 vidéos, photos ou images, avant la création (« Choisir dans la bibliothèque ») ou dans le montage (ajouter des scènes, ou remplacer celles en place).
 
+**iPhone qui s'éteint** : l'écran reste allumé pendant la création (Wake Lock) ; une demande à l'IA ou à la voix coupée par l'écran éteint repart une fois au retour (`tenace`, test `ecran`).
+
 **Demandes ratées** : si l'IA ou la voix ne livre rien, la demande est rendue au compteur du jour (`klipia_rendre`), 10 fois par jour au plus quand l'échec a quand même coûté.
 
 **Exporter** : la vidéo finie s'ouvre dans la feuille de partage de l'appareil (Photos ou Fichiers), sinon elle est téléchargée.
