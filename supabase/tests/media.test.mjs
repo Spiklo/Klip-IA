@@ -2,7 +2,7 @@
 // Aucune vraie banque n'est appelée : toutes les réponses sont simulées.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-let serveur, urls = [], cache, droits, pixabayKO, inatKO;
+let serveur, urls = [], cache, droits, pixabayKO, inatKO, iconifyKO;
 const env = { SUPABASE_URL: "http://sb", SUPABASE_SERVICE_ROLE_KEY: "s", PIXABAY_API_KEY: "p", FREESOUND_API_KEY: "f", ANTHROPIC_API_KEY: "a" };
 globalThis.Deno = { env: { get: k => env[k] }, serve: f => { serveur = f } };
 console.log = () => {};
@@ -16,6 +16,7 @@ globalThis.fetch = async (a, o = {}) => {
   if (u.includes("pixabay.com/api/videos")) return pixabayKO ? new Response("", { status: 400 }) : Response.json({ hits: Array.from({ length: 60 }, (_, i) => ({ id: i, duration: 9, tags: "beach", videos: { medium: { url: `https://cdn.pixabay.com/v${i}.mp4`, width: 9, height: 16 } } })) });
   if (u.includes("pixabay.com/api/")) { const t = new URL(u).searchParams.get("image_type"); return Response.json({ hits: Array.from({ length: 3 }, (_, i) => ({ id: t + i, largeImageURL: `https://pixabay.com/get/${t}${i}.png`, tags: "beach" })) }) }
   if (u.includes("freesound.org")) return Response.json({ results: Array.from({ length: 60 }, (_, i) => ({ id: i, name: "whoosh", duration: 2, previews: { "preview-hq-mp3": `https://cdn.freesound.org/${i}.mp3` } })) });
+  if (u.includes("api.iconify.design")) return iconifyKO ? new Response("", { status: 500 }) : Response.json({ icons: ["fluent-emoji:birthday-cake", "twemoji:cake", "noto:raised-hand", "noto:raised-hand-dark-skin-tone", "noto:horizontal-traffic-light", "openmoji:cake", "noto:x\"><script>"], total: 7 });
   if (u.includes("api.artic.edu")) return Response.json({ data: [
     { id: 1, title: "The Beach", image_id: "aa-1", is_public_domain: true, artwork_type_title: "Painting", term_titles: ["beach"] },
     { id: 2, title: "Protected", image_id: "aa-2", is_public_domain: false, artwork_type_title: "Painting" },
@@ -28,7 +29,7 @@ globalThis.fetch = async (a, o = {}) => {
 await import("../functions/klipia-media/index.ts");
 const appel = async qs => { const r = await serveur(new Request("http://x/?" + qs, { headers: { authorization: "Bearer t" } })); return { s: r.status, d: await r.json() } };
 const vers = h => urls.filter(u => u.includes(h));
-beforeEach(() => { urls = []; cache = []; droits = true; pixabayKO = false; inatKO = false });
+beforeEach(() => { urls = []; cache = []; droits = true; pixabayKO = false; inatKO = false; iconifyKO = false });
 
 test("vidéos : 60 résultats par page et la page demandée est transmise", async () => {
   const { s, d } = await appel("q=beach&type=videos&tr=0&n=150&page=3");
@@ -81,4 +82,14 @@ test("le relais accepte les nouvelles banques et refuse les autres adresses", as
   assert.equal(await px("https://www.artic.edu/iiif/2/aa-1/full/843,/0/default.jpg"), 200);
   assert.equal(await px("https://inaturalist-open-data.s3.amazonaws.com/photos/1/large.jpg"), 200);
   assert.equal(await px("https://www.artic.edu/autre"), 403); assert.equal(await px("https://autre.s3.amazonaws.com/photos/1/large.jpg"), 403);
+});
+
+test("stickers : collections autorisées seulement, un seul dessin par couleur de peau, crédit signalé", async () => {
+  const { s, d } = await appel("q=cake&type=stickers&tr=0&n=150&page=2");
+  assert.equal(s, 200); assert.deepEqual(d.items.map(x => x.id).sort(), ["icfluent-emoji:birthday-cake", "icnoto:horizontal-traffic-light", "icnoto:raised-hand", "ictwemoji:cake"]);
+  assert.equal(d.items.find(x => x.id === "ictwemoji:cake").credit, true); assert.equal(d.items.find(x => x.id === "icfluent-emoji:birthday-cake").credit, false);
+  assert.match(vers("iconify")[0], /start=120/); assert.equal(vers("pixabay").length + vers("openverse").length + vers("klipia_partages").length, 0);
+});
+test("stickers : collection en panne, erreur claire et rien en cache", async () => {
+  iconifyKO = true; const { s } = await appel("q=cake&type=stickers&tr=0"); assert.equal(s, 502); assert.equal(cache.length, 0);
 });

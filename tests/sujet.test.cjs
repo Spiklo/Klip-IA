@@ -63,10 +63,10 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
   await p.evaluate(() => document.querySelector("#tl button").click()); await fini("gen");
   assert.match(prompts.at(-1), /<<<\nIdée 1 \(bijoux faits main\)/);
 
-  // Bibliothèque : 6 familles, thèmes sans traduction, « Voir plus », recherche libre
+  // Bibliothèque : 7 familles, thèmes sans traduction, « Voir plus », recherche libre
   biblioPleine = true; medias.length = 0;
   const nb = sel => p.locator("#fseSh " + sel).count(), attendre = (sel, x) => p.waitForFunction(([a, b]) => document.querySelectorAll("#fseSh " + a).length === b, [sel, x], { timeout: 8000 });
-  assert.equal(await p.locator("#cats button").count(), 6); assert.equal(await p.locator("#subOn").count(), 0);
+  assert.equal(await p.locator("#cats button").count(), 7); assert.equal(await p.locator("#subOn").count(), 0);
   await p.evaluate(() => document.querySelector('#cats button[data-k="images"]').click());
   await attendre('[data-a="bibU"]', 60); assert.equal(medias.at(-1).parcourir, "1"); assert.equal(medias.at(-1).type, "images");
   await clicSh('[data-a="bibMore"]'); await attendre('[data-a="bibU"]', 120); assert.equal(medias.at(-1).page, "2");

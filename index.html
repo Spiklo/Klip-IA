@@ -340,6 +340,7 @@ body.fsOn{overflow:hidden}
 .fseBibG button{position:relative;border:0;padding:0;border-radius:10px;overflow:hidden;aspect-ratio:9/14;background:#ffffff12}
 .fseBibG img{width:100%;height:100%;object-fit:cover;display:block}
 .fseBibG span{position:absolute;left:4px;bottom:4px;background:#000a;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:600}
+.fseBibG.stk{grid-template-columns:repeat(4,1fr)}.fseBibG.stk button{aspect-ratio:1;padding:10px}.fseBibG.stk img{object-fit:contain}.fseSh .ch.emo img{width:32px;height:32px;display:block}
 .fseBibG button:disabled{opacity:.5}
 .fseBibG .ph{position:absolute;inset:0;display:grid;place-items:center;align-content:center;font-style:normal;font-size:12px;padding:6px;text-align:center;line-height:1.3}
 .fseBibA .sig{flex:none;border:0;background:none;color:#ffffff80;font-size:16px;width:30px;min-height:36px}
@@ -739,11 +740,11 @@ const tts = "speechSynthesis" in window ? {speak: async txt => { speechSynthesis
 // ===== Styles de montage : transitions, mouvements, couleurs et sons cohérents entre eux =====
 const STYLES = {
   naturel:   {nom: "Naturel", plan: 2.8, trans: ["fondu", "fondu", "glisse"], mv: ["avance", "droite", "recule", "gauche"], filtre: "aucun", fx: ["aucun"], sons: ["aucun", "aucun", "whoosh"], anim: "monte"},
-  energique: {nom: "Énergique", plan: 1.9, trans: ["zoom", "pousse", "flash", "glisse", "tourne"], mv: ["avance", "gauche", "recule", "droite", "haut"], filtre: "contraste", fx: ["aucun", "zoomcoup", "aucun", "aucun"], sons: ["whoosh", "aucun", "pop"], anim: "rebond"},
-  cinema:    {nom: "Cinéma", plan: 3.2, trans: ["fondu", "noir", "fondu"], mv: ["avance", "gauche", "recule", "droite"], filtre: "tealo", fx: ["bandes"], sons: ["aucun", "aucun", "aucun", "boum"], anim: "fondu"},
-  chic:      {nom: "Chic", plan: 2.5, trans: ["fondu", "rideau", "blanc", "fondu"], mv: ["recule", "gauche", "avance", "haut"], filtre: "fade", fx: ["aucun"], sons: ["aucun"], anim: "fondu"},
-  doux:      {nom: "Doux", plan: 3, trans: ["fondu", "cercle", "fondu"], mv: ["avance", "droite", "recule"], filtre: "chaud", fx: ["aucun", "aucun", "lumiere"], sons: ["aucun"], anim: "monte"},
-  retro:     {nom: "Rétro", plan: 2.2, trans: ["glitch", "flash", "glitch", "pousse"], mv: ["avance", "droite", "recule"], filtre: "vintage", fx: ["vhs", "aucun", "grain"], sons: ["clic", "aucun"], anim: "pop"}
+  energique: {nom: "Énergique", plan: 1.9, trans: ["zoom", "w:WhipPan", "flash", "w:CrossZoom", "glisse", "w:GlitchDisplace"], mv: ["avance", "gauche", "recule", "droite", "haut"], filtre: "contraste", fx: ["aucun", "zoomcoup", "aucun", "aucun"], sons: ["whoosh", "aucun", "pop"], anim: "rebond"},
+  cinema:    {nom: "Cinéma", plan: 3.2, trans: ["fondu", "w:Dreamy", "noir", "w:LightWipe"], mv: ["avance", "gauche", "recule", "droite"], filtre: "tealo", fx: ["bandes"], sons: ["aucun", "aucun", "aucun", "boum"], anim: "fondu"},
+  chic:      {nom: "Chic", plan: 2.5, trans: ["fondu", "w:LightWipe", "blanc", "w:Dreamy"], mv: ["recule", "gauche", "avance", "haut"], filtre: "fade", fx: ["aucun"], sons: ["aucun"], anim: "fondu"},
+  doux:      {nom: "Doux", plan: 3, trans: ["fondu", "w:Dreamy", "cercle", "w:GoldenHour"], mv: ["avance", "droite", "recule"], filtre: "chaud", fx: ["aucun", "aucun", "lumiere"], sons: ["aucun"], anim: "monte"},
+  retro:     {nom: "Rétro", plan: 2.2, trans: ["glitch", "w:VhsTracking", "flash", "w:FilmStrip"], mv: ["avance", "droite", "recule"], filtre: "vintage", fx: ["vhs", "aucun", "grain"], sons: ["clic", "aucun"], anim: "pop"}
 };
 function appliquerStyle(k){
   const y = STYLES[k] ? k : "naturel", m = STYLES[y], de = (l, i) => l[i % l.length]; S.montage = y;
@@ -805,7 +806,7 @@ const proxied = u => API + "/klipia-media?proxy=" + encodeURIComponent(u);
 // Téléchargement complet d'un fichier avant de l'utiliser
 async function dl(url, ms){
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 90000);
-  try { const r = await fetch(proxied(url), {signal: ctl.signal}); if (!r.ok) throw {code: "dl"}; const b = await r.blob(); if (!b.size) throw {code: "dl"}; return b }
+  try { const r = await fetch(/^https:\/\/upload\.wikimedia\.org\//.test(url) ? url : proxied(url), {signal: ctl.signal}); if (!r.ok) throw {code: "dl"}; const b = await r.blob(); if (!b.size) throw {code: "dl"}; return b }
   finally { clearTimeout(t) }
 }
 const blobs = {};
@@ -992,7 +993,140 @@ function fond(type, W, H, lt){
     for (let k = 0; k < 5; k++){ const r = ((lt * .35 + k / 5) % 1) * Math.max(W, H) * .8; cx.beginPath(); cx.arc(W / 2, H / 2, r, 0, 7); cx.stroke() }
   }
 }
+// ===== Collections du web : transitions, filtres, stickers et effets chargés à la demande depuis les serveurs publics =====
+// Rien n'est copié : si une collection ne répond pas, la vidéo garde un rendu simple au lieu de se bloquer.
+const NPM = "https://cdn.jsdelivr.net/npm/", GL_TRANS = NPM + "gl-transitions@3.9.0/transitions/", CSS_FILTRES = NPM + "instagram.css@0.1.4/dist/instagram.min.css";
+const NOTO = "https://fonts.gstatic.com/s/e/notoemoji/latest/", LOTTIE = NPM + "lottie-web@5.13.0/build/player/lottie_canvas.min.js", LOTTIE_SRI = "sha384-3LBuFyFTexsHoEu7xO8dS9hDnhINbyRRPdOwhioZgtMMuwtlit9ucigLBe/SiImI";
+const estWeb = v => /^w:[\w-]{1,40}$/.test(v || "");
+const redessiner = () => { if (!playing && S.scenes && S.scenes.length) draw(cur) };
+async function duWeb(u, type){ const r = await fetch(u, {signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined}); if (!r.ok) throw r.status; return r[type]() }
+// Dessine sur un canevas caché, avec les mêmes fonctions que l'écran
+const caches = [];
+function hors(k, f){
+  const c = caches[k] || (caches[k] = document.createElement("canvas")), o = c.o || (c.o = c.getContext("2d")), avant = cx;
+  if (c.width !== cv.width || c.height !== cv.height){ c.width = cv.width; c.height = cv.height }
+  o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = "source-over"; o.clearRect(0, 0, c.width, c.height);
+  cx = o; try { f() } finally { cx = avant } return c;
+}
+// Carte graphique (WebGL) : un petit programme par transition, plus un pour les filtres
+let gl = null, glc = null, glKO = false; let progs = {}, texs = [];
+function glPret(){
+  if (gl) return true; if (glKO) return false;
+  glc = document.createElement("canvas"); gl = glc.getContext("webgl", {alpha: false, antialias: false, depth: false});
+  if (!gl){ glKO = true; return false }
+  glc.addEventListener("webglcontextlost", () => { gl = null; progs = {}; texs = [] });
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); return true;
+}
+function programme(cle, frag){
+  if (cle in progs) return progs[cle];
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x }, p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 _uv;void main(){_uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}")); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, frag));
+  gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p);
+  return progs[cle] = gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+}
+function rendreGL(p, images, regler){
+  const W = images[0].width, H = images[0].height; if (glc.width !== W || glc.height !== H){ glc.width = W; glc.height = H }
+  gl.viewport(0, 0, W, H); gl.useProgram(p); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  images.forEach((im, k) => {
+    gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, texs[k] || (texs[k] = gl.createTexture())); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+    for (const [n, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, v);
+  });
+  regler(n => gl.getUniformLocation(p, n)); gl.drawArrays(gl.TRIANGLES, 0, 3); return glc;
+}
+// Transitions : GL Transitions (licence MIT)
+const glsl = {};
+function chargerTrans(n){ if (!(n in glsl)){ glsl[n] = ""; duWeb(GL_TRANS + encodeURIComponent(n) + ".glsl", "text").then(t => { glsl[n] = t; redessiner() }).catch(() => setTimeout(() => delete glsl[n], 30000)) } return glsl[n] }
+function transWeb(id, i, p, nd){
+  const n = id.slice(2), src = chargerTrans(n); if (!src || !glPret()) return false;
+  // Les réglages de chaque transition sont écrits en commentaire (« // = 4 ») : ils deviennent des constantes
+  const pr = programme("t:" + n, "precision highp float;varying vec2 _uv;uniform sampler2D from,to;uniform float progress,ratio;vec4 getFromColor(vec2 u){return texture2D(from,u);}vec4 getToColor(vec2 u){return texture2D(to,u);}\n" + src.replace(/uniform\s+(\w+)\s+(\w+)\s*;\s*\/\/\s*=\s*([^\n;]+);?/g, (m, t, v, x) => "const " + t + " " + v + " = " + (t === "float" && /^-?\d+\s*$/.test(x) ? x.trim() + ".0" : x) + ";") + "\nvoid main(){gl_FragColor=vec4(transition(_uv).rgb,1.);}");
+  if (!pr) return false;
+  const a = hors(1, () => cx.drawImage(cv, 0, 0)), b = hors(2, () => paintScene(i + 1, 0, nd, 1));
+  try { cx.drawImage(rendreGL(pr, [a, b], u => { gl.uniform1i(u("from"), 0); gl.uniform1i(u("to"), 1); gl.uniform1f(u("progress"), p); gl.uniform1f(u("ratio"), cv.width / cv.height) }), 0, 0) } catch(e){ return false }
+  return true;
+}
+// Filtres : Instagram.css (licence MIT). Chaque règle CSS est traduite en calcul de couleurs, car Safari n'applique pas les filtres CSS aux canevas
+let filtresWeb = null;
+function chargerFiltres(){
+  if (filtresWeb) return; filtresWeb = {};
+  duWeb(CSS_FILTRES, "text").then(css => { filtresWeb = lireFiltres(css); redessiner() }).catch(() => setTimeout(() => filtresWeb = null, 30000));
+}
+function matriceCss(f, x){
+  const v = /deg$/.test(x) ? parseFloat(x) * Math.PI / 180 : /%$/.test(x) ? parseFloat(x) / 100 : parseFloat(x), L = [.2126, .7152, .0722], id = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  const vers = (m, q) => id.map((y, k) => y * (1 - q) + m[k] * q), gris = [...L, ...L, ...L];
+  if (f === "brightness") return [id.map(y => y * v), 0];
+  if (f === "contrast") return [id.map(y => y * v), .5 - .5 * v];
+  if (f === "saturate") return [vers(gris, 1 - v), 0];
+  if (f === "grayscale") return [vers(gris, Math.min(1, v)), 0];
+  if (f === "sepia") return [vers([.393, .769, .189, .349, .686, .168, .272, .534, .131], Math.min(1, v)), 0];
+  if (f === "hue-rotate"){ const c = Math.cos(v), s = Math.sin(v); return [[.213 + c * .787 - s * .213, .715 - c * .715 - s * .715, .072 - c * .072 + s * .928, .213 - c * .213 + s * .143, .715 + c * .285 + s * .14, .072 - c * .072 - s * .283, .213 - c * .213 - s * .787, .715 - c * .715 + s * .715, .072 + c * .928 + s * .072], 0] }
+  return null;
+}
+function lireFiltres(css){
+  const out = {};
+  for (const [, n, avant, r] of css.matchAll(/\.filter-([\w-]+?)(::before)?\{([^}]*)\}/g)){
+    const f = out[n] || (out[n] = {m: [], voile: null});
+    if (!avant){ const l = (r.match(/(?:^|;)filter:([^;]+)/) || [])[1] || ""; f.m = [...l.matchAll(/([\w-]+)\(([^)]+)\)/g)].map(x => matriceCss(x[1], x[2])).filter(Boolean).slice(0, 6) }
+    else { const bg = (r.match(/background:([^;]+)/) || [])[1] || "", cols = [...bg.matchAll(/rgba?\([^)]+\)|transparent|#[0-9a-f]{3,8}/gi)].map(x => x[0]); if (cols.length) f.voile = {cols, rond: /radial/.test(bg), op: (r.match(/mix-blend-mode:([\w-]+)/) || [])[1] || "source-over"} }
+  }
+  return out;
+}
+function filtreWeb(id, W, H){
+  chargerFiltres(); const f = filtresWeb && filtresWeb[id.slice(2)]; if (!f) return;
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1;
+  if (f.m.length && glPret()){
+    const pr = programme("filtre", "precision mediump float;varying vec2 _uv;uniform sampler2D im;uniform mat3 M[6];uniform float O[6];uniform int N;void main(){vec3 c=texture2D(im,_uv).rgb;for(int i=0;i<6;i++){if(i>=N)break;c=clamp(c*M[i]+O[i],0.,1.);}gl_FragColor=vec4(c,1.);}");
+    if (pr) try { cx.drawImage(rendreGL(pr, [cx.canvas], u => { gl.uniform1i(u("im"), 0); gl.uniform1i(u("N"), f.m.length); f.m.forEach(([m, o], k) => { gl.uniformMatrix3fv(u("M[" + k + "]"), false, m); gl.uniform1f(u("O[" + k + "]"), o) }) }), 0, 0) } catch(e){}
+  }
+  if (f.voile){
+    const v = f.voile, g = v.rond ? cx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) / 2) : cx.createLinearGradient(0, 0, 0, H);
+    v.cols.forEach((c, k) => g.addColorStop(v.cols.length > 1 ? k / (v.cols.length - 1) : 0, c === "transparent" ? "rgba(0,0,0,0)" : c)); cx.globalCompositeOperation = v.op; cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  }
+  cx.restore();
+}
+// Stickers animés : Noto Animated Emoji de Google (CC BY 4.0), lus par lottie-web (MIT)
+const ANIMES = Object.fromEntries("🔥=1f525 ✨=2728 🎉=1f389 ❤️=2764_fe0f 😂=1f602 😍=1f60d 🤩=1f929 😎=1f60e 🥳=1f973 🤯=1f92f 😱=1f631 🥰=1f970 😘=1f618 😭=1f62d 😡=1f621 🤔=1f914 🙄=1f644 😴=1f634 🤣=1f923 😊=1f60a 😇=1f607 🤗=1f917 🤑=1f911 🥺=1f97a 😜=1f61c 🤪=1f92a 👍=1f44d 👎=1f44e 👏=1f44f 🙌=1f64c 🙏=1f64f 💪=1f4aa 👋=1f44b 👌=1f44c ✌️=270c_fe0f 🤞=1f91e 👀=1f440 💯=1f4af ⭐=2b50 🌟=1f31f 💫=1f4ab ⚡=26a1 💥=1f4a5 🚀=1f680 🏆=1f3c6 🥇=1f947 🎁=1f381 🎂=1f382 🎈=1f388 🎊=1f38a 💎=1f48e 💸=1f4b8 💡=1f4a1 🎯=1f3af ⏰=23f0 ⏳=23f3 🔔=1f514 📣=1f4e3 🎶=1f3b6 🎸=1f3b8 📸=1f4f8 🎬=1f3ac ✅=2705 ❌=274c ❓=2753 ❗=2757 ⚠️=26a0_fe0f 💔=1f494 💕=1f495 💖=1f496 💘=1f498 💙=1f499 💚=1f49a 💛=1f49b 💜=1f49c 🖤=1f5a4 🧡=1f9e1 🤍=1f90d 🌈=1f308 ❄️=2744_fe0f 🌊=1f30a 🌸=1f338 🌹=1f339 🌱=1f331 🍀=1f340 🌍=1f30d 🎃=1f383 👻=1f47b 🎆=1f386 🍾=1f37e 🥂=1f942 🍿=1f37f ☕=2615 🍕=1f355 🍔=1f354 🍦=1f366 🍓=1f353 🐱=1f431 🦄=1f984 🦋=1f98b 🐝=1f41d 🦊=1f98a 🐼=1f43c ✈️=2708_fe0f 🚗=1f697 ⚽=26bd 🏀=1f3c0 💃=1f483 👑=1f451 📈=1f4c8 🛒=1f6d2 🤝=1f91d 🫶=1faf6 🤖=1f916 💩=1f4a9 👽=1f47d 🙈=1f648".split(" ").map(x => x.split("=")));
+const animId = e => ANIMES[e] || ANIMES[String(e || "").replace(/\uFE0F/g, "")] || "";
+let lottiePret = null; const stk = {};
+const chargerLottie = () => lottiePret || (lottiePret = new Promise((ok, ko) => { const s = document.createElement("script"); s.src = LOTTIE; s.integrity = LOTTIE_SRI; s.crossOrigin = "anonymous"; s.onload = () => ok(window.lottie); s.onerror = () => { lottiePret = null; ko() }; document.head.appendChild(s) }));
+// Renvoie l'image du sticker à l'instant lt, ou null tant qu'il n'est pas arrivé
+function imageSticker(st, lt){
+  const anim = st.w ? "" : animId(st.e), u = st.w ? st.w.u : anim ? NOTO + anim + "/lottie.json" : ""; if (!u) return null;
+  let x = stk[u];
+  if (!x){
+    x = stk[u] = {}; const rate = () => setTimeout(() => delete stk[u], 30000);
+    if (anim) Promise.all([chargerLottie(), duWeb(u, "json")]).then(([l, data]) => {
+      const c = document.createElement("canvas"); c.width = c.height = 320;
+      x.an = l.loadAnimation({renderer: "canvas", loop: false, autoplay: false, animationData: data, rendererSettings: {context: c.getContext("2d"), clearCanvas: true}}); x.c = c; redessiner();
+    }).catch(rate);
+    else duWeb(u, "blob").then(b => { const im = new Image(); im.onload = () => { x.c = im; redessiner() }; im.onerror = rate; im.src = URL.createObjectURL(b) }).catch(rate);
+  }
+  if (x.an) try { x.an.goToAndStop(lt * 1000 % (x.an.getDuration() * 1000), false) } catch(e){ return null }
+  return x.c || null;
+}
+const WEB_STK = /^https:\/\/api\.iconify\.design\/[\w-]+\/[\w-]+\.svg\?height=\d+$/;
+const stickerPropre = w => w && WEB_STK.test(w.u || "") ? {u: w.u, n: String(w.n || "").slice(0, 60), s: String(w.s || "").slice(0, 40), l: String(w.l || "").slice(0, 20), credit: !!w.credit} : undefined;
+// Effet animé du web posé par-dessus l'image : le noir devient transparent
+const sur = {};
+function effetSur(s){
+  if (!s.sur) return null; const k = s.id, u = s.sur.url; let x = sur[k];
+  if (!x || x.u !== u){
+    if (x && x.el) x.el.pause(); x = sur[k] = {u};
+    blobUrl(u, 120000).then(b => { const v = document.createElement("video"); v.muted = v.loop = v.playsInline = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.onloadeddata = () => { x.el = v; if (playing) syncVideos(at(cur).i); redessiner() }; v.src = b; v.load() }).catch(() => setTimeout(() => { if (sur[k] === x) delete sur[k] }, 30000));
+  }
+  return x.el || null;
+}
+function peindreSur(s, lt, W, H){
+  const v = effetSur(s); if (!v || !v.videoWidth) return; const r = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r;
+  cx.save(); cx.globalAlpha = Math.min(1, lt / .25 + .2); cx.globalCompositeOperation = "screen"; try { cx.drawImage(v, (W - w) / 2, (H - h) / 2, w, h) } catch(e){} cx.restore();
+}
+const TRANS_WEB = [["w:WhipPan", "Panoramique éclair"],["w:CrossZoom", "Zoom traversant"],["w:GlitchDisplace", "Glitch numérique"],["w:FilmBurn", "Pellicule brûlée"],["w:LightWipe", "Balayage de lumière"],["w:LensFlare", "Reflet d’objectif"],["w:Cube", "Cube 3D"],["w:BookFlip", "Page de livre"],["w:InvertedPageCurl", "Page qui tourne"],["w:PaperTear", "Papier déchiré"],["w:Shatter", "Verre brisé"],["w:Ripple", "Onde"],["w:WaterDrop", "Goutte d’eau"],["w:InkBleed", "Encre"],["w:SmokeDissolve", "Fumée"],["w:FlameWipe", "Flammes"],["w:HeartWipe", "Cœur"],["w:StarWipe", "Étoile"],["w:Kaleidoscope", "Kaléidoscope"],["w:Pixelize", "Pixels"],["w:Mosaic", "Mosaïque"],["w:Honeycomb", "Nid d’abeille"],["w:Swirl", "Tourbillon"],["w:Vortex", "Vortex"],["w:WarpSpeed", "Vitesse lumière"],["w:SpeedLines", "Lignes de vitesse"],["w:CameraShake", "Caméra secouée"],["w:Snapshot", "Photo prise"],["w:PhotoDevelop", "Photo révélée"],["w:BokehDissolve", "Bokeh"],["w:Dreamy", "Rêve"],["w:GoldenHour", "Heure dorée"],["w:ScratchOff", "Ticket à gratter"],["w:Puzzle", "Puzzle"],["w:CurtainRise", "Lever de rideau"],["w:FilmStrip", "Bande de film"],["w:VhsTracking", "Cassette VHS"],["w:TvTurnOff", "Télé éteinte"],["w:Halftone", "Points de BD"],["w:ComicPanels", "Cases de BD"],["w:BrushWipe", "Coup de pinceau"],["w:WatercolorDissolve", "Aquarelle"],["w:NeonTrails", "Traînées néon"],["w:Hologram", "Hologramme"],["w:LiquidFill", "Liquide"],["w:Shockwave", "Onde de choc"],["w:Sparkler", "Cierge magique"],["w:PetalGust", "Pétales au vent"]];
+const TRANS_TOUTES = "Accordion AccretionDisk AirShow Alike Anaglyph Anodize ApertureWipe ArcLeaps Arcing ArrowWipe Ascii Atom BadBytes BandWipe BeadUp BentRays BillowWipe Bite BlackLight Bleach BlockCover BlockSlide BloomDissolve Blossom Blueprint BokehDissolve BookFlip Bottleneck Bounce BowTie BowTieHorizontal BoxClose Braid BrickCollapse BrushWipe Buffering Bullseyes Bumpers BurnThrough ButterflyFlight ButterflyWaveScrawler CameraShake Capsules Captcha CardDeal CardStunt CardSwipe CellDissolve Centrifuge Champagne CheckerWave Chessboard Choppy Chrysanthemum CircleBurst CircleIris CircleOpen CirclePacking Clapperboard Cleave ClockWipe Cloisonne Clothesline CloudBanks CloudDive Coalesce CodeRain CoinSettle ColorCoords ColorDistance ColorFields ColorPanelWipe ColorPhase ColorPowder ColorWrap Comb ComicPanels Condensation CorePunch CornerPin Crankshaft Craze CrazyParametricFun CropCircles CrossProcess CrossWarp CrossZoom Crosshatch Crumple CryoJets Cube CubistSplit Curdle CurtainRise Curtains CurvedWipe CylinderRoll Cymatics DamBreak DarkAdapt DefocusBlur Deinterleave Denoise DiamondWipe DiffuseDissolve Directional DirectionalEased DirectionalScaled DirectionalWarp DirectionalWipe DiscCascade Disintegrate DisplacementMap DitherDissolve DominoFall Donut DoomMelt Doorway DotMatrix Downburst Drape Dreamy DreamyZoom Drench DropHop Dunk DuotoneFade EchoSlide EdgeGlow EmptySlot EqualizerWipe EuclidSquares EyeBlink FacetedGlass Fade FadeColor FadeGrayscale Faint FallOver FalseReflection FieldReversal Filament FilmBurn FilmDissolve FilmLeader FilmStrip Fisheye FiveTriangles FlameJets FlameWipe FlashFade FlowDissolve FlowerWipe Flutter FlyEye FoilBalloon Fold FoldedInk ForceField FrostWipe FullHouse Funnel FurShake GalacticYear Gallery Gape Gels GeometricCollage Girih GlassPills GlassRelief Gliders GlintDissolve GlitchBands GlitchDisplace GlitchFlicker GlitchMemories GlitterDissolve Globe GlowDissolve GoldenAngle GoldenHour GoldenSpiral GooeyWipe GravityLens GreaseSpots GridFlip Grisaille Halftone HandPlane HandPrints Headlong HeartWipe HeatHaze HeatShrink HerringboneFold Hexagonalize Highlighter HilbertWipe HingedSquares Hologram HoneyDrip Honeycomb HoneycombFill HorizontalClose HorizontalHold HorizontalOpen HsvFade HueDepth HyperbolicMosaic IceFerns ImpactFrames Inchworm InkBleed InsetWipe InsideCube InterlaceWipe InvertedPageCurl IrisFold Jackhammer JacobsLadder JacquardWeave JetStreams Kaleidoscope KeyholeWipe KickSnare KineticStripes Kite Knead Kolam Ladle LaserClean LavaLamp LayoutGrid LeafWipe LedWall LeftRight LensFlare LensPush LensWipe Lichen LichtenbergBurn LightRays LightStreaks LightWipe LightningFlash LightningRift LineFeed Linkup LiquidFill LissajousTiles LuminanceMelt Luminol MarbleRace MarblingDissolve MeltedCrayons Merger MicroBrickCascade Minesweeper MoireWipe Morph Mosaic MotionDrift MultiplyBlend Multitude NailPolish NeonTrails Neurons Nightfall NoiseDissolve OffsetPrint Orizome Oscilloscope OutlineCrumble OutlineFill OutlineTear Overexposure PaintBucket PaintDissolve PaperFold PaperLayers PaperPlane PaperTear ParallaxPush ParallaxSlices PenroseWipe Perforate PerlinDissolve PetalGust PhotoDevelop Photocopy Physarum PinchLift Pinwheel PixelStretch Pixelize PlasmaDissolve PlasmaGlobe PlusWipe PointCharges Pointillism PolkaDotsCurtain PopIn PosterPaste Pound PowerKaleido PrimaryLights Primitives Prisms ProgressiveLoad ProjectorThrow Pupil Puzzle PuzzleCube QuadTurn QuadtreeBlocks Quicksilver RadarSweep RadialWipe RainPuddle RainbowLanes RandomSquares Reassemble Rebound Recast RectangleCover RectangleIris ReededGlass Reentry Reflow Refraction Resurface Revolve RibbonTwist RingSpin RingsWipe Ripple RodCoils Rolls RotateScaleFade RotateScaleVanish RoughToFine Runway SandDrift SandThrough Sandblast SawtoothWipe ScratchOff ScreenPrintWipe ScrollWaves SequinStroke ShadowPlay ShardPush Shatter Shoal Shockwave ShoreWash Shred ShutterWipe Simmer SimpleFlip SimpleZoom SimpleZoomOut SketchDissolve SkiTracks SkyLanterns SlashSplit SlideAwayRight SlideProjector Slides SlidingGrid Slipstream SlitScan SlitStretch SlitThread SlotReels SmokeDissolve SnakeBlockWipe Snap Snapshot SnowballFight Snowflake Soak SoapDrop SoapFilm Somersault SourceSink SparkCurtain Sparkler SpectralTrails Spectrum SpeedLines Sphere SpinningTop SpiralBlockWipe SpiralLines SpiralWipe SplatterWipe SplitDiopter SplitFlap SplitSlideInHorizontal SplitSlideInOutHorizontal SplitSlideInOutVertical SplitSlideInVertical SplitSlideOutHorizontal SplitSlideOutVertical SpotlightWipe SquaresWipe Squeeze StarTrails StarWipe StaticFade StaticWipe Steamroll StereoViewer StickySplit StippleDissolve StopMotion Stratify Streamgraph StretchSlide StripDatamoshGlitch StrobeToss Subdivide SunDisc Supergraphic Swap Swell Swim Swirl Tableau TangentMotionBlur ThreeInks TidalBands TigerEye TileBlast TileConveyor TileRings TileShuffle TilesWave Tinsel Toggles TonalHills ToneBurst TopBottom Torsion Treemap Trellis TriangleFlip TripleMatch TruchetWipe Tumble Tunnel TvLostSignal TvRoll TvStatic TvTurnOff TwinDragons Umbrella Unbox Undercover Undulate UndulatingBurnOut Unstack Unstir Vaporize Venn VerticalClose VerticalOpen VhsTracking Viewfinder ViscousFingers Vortex WallFlyby WarpSpeed WaterDrop WaterWindow WatercolorDissolve WaterfallWipe WaveTessellate WaveWipe WedgeWipe WhipPan WhipSpin WhipTilt Whirl Whirlwind Whittle Wind WindowBlinds WindowSlices Woodcut Wormhole Wrench XorSquares XorWipe ZoomInCircles ZoomInOut ZoomWipeLeft ZoomWipeRight".split(" ");
+const FILTRES_WEB = "1977 aden amaro ashby brannan brooklyn charmes clarendon crema dogpatch earlybird gingham ginza hefe helena hudson inkwell juno kelvin lark lofi ludwig maven mayfair moon nashville perpetua poprocket reyes rise sierra skyline slumber stinson sutro toaster valencia vesper walden willow xpro-ii".split(" ").map(n => ["w:" + n, n === "1977" ? "1977" : n[0].toUpperCase() + n.slice(1)]);
+const nomTrans = id => (TRANS_WEB.find(x => x[0] === id) || [])[1] || id.slice(2).replace(/([a-z])([A-Z])/g, "$1 $2");
 function filtre(f, W, H){
+  if (estWeb(f)) return filtreWeb(f, W, H);
   if (!f || f === "aucun") return;
   const a = cx.globalAlpha;
   const fx = (op, col, al) => { cx.globalCompositeOperation = op; cx.globalAlpha = a * al; cx.fillStyle = col; cx.fillRect(0, 0, W, H) };
@@ -1064,6 +1198,7 @@ function grosTitre(s, lt, d, W, H, bas){
 }
 function paintScene(i, lt, d, alpha){
   const s = S.scenes[i]; if (!s) return;
+  if (estWeb(s.filtre) && cx !== (caches[0] || {}).o){ const c0 = hors(0, () => { paintScene(i, lt, d, 1) }); cx.globalAlpha = alpha; cx.drawImage(c0, 0, 0); cx.globalAlpha = 1; return }
   const W = cv.width, H = cv.height, c = (s.couleurs || PAL[0]);
   cx.globalAlpha = alpha;
   const g = cx.createLinearGradient(0, 0, W, H); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
@@ -1101,7 +1236,7 @@ function paintScene(i, lt, d, alpha){
     const ex = big ? W / 2 : (land ? W * .52 : W * .82), ey = big ? H * (land ? .28 : .3) - bounce : (land ? H * .2 : H * .14) - bounce;
     cx.save(); cx.translate(ex, ey); cx.scale(sc2, sc2); cx.rotate(Math.sin(lt * 2.2) * .12);
     cx.font = `${es}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle";
-    cx.shadowColor = "#0004"; cx.shadowBlur = es * .15; cx.fillText(s.emoji, 0, 0); cx.restore();
+    cx.shadowColor = "#0004"; cx.shadowBlur = es * .15; const im = imageSticker({e: s.emoji}, lt); if (im) cx.drawImage(im, -es * .6, -es * .6, es * 1.2, es * 1.2); else cx.fillText(s.emoji, 0, 0); cx.restore();
   }
   if (!m){ const a0 = cx.globalAlpha;
     for (let k = 0; k < 14; k++){ const tw = Math.max(0, Math.sin(lt * 3 + k * 1.7)); if (tw < .5) continue; const x = rnd(k + i * 13) * W, y = rnd(k * 3 + i * 7 + 1) * H, r = W * .012 * tw;
@@ -1185,6 +1320,8 @@ function stickerScene(s, lt, d, W, H){
   if (a === "secoue") r = Math.sin(lt * 18) * .18;
   if (a === "traverse"){ x = -base + (lt / d) * (W + base * 2) }
   cx.save(); cx.globalAlpha = 1; cx.translate(x, y); cx.rotate(r); cx.scale(z, z);
+  const im = imageSticker(st, lt); if (im){ const c = base * 1.35, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = c / Math.max(iw, ih); cx.drawImage(im, -iw * k / 2, -ih * k / 2, iw * k, ih * k); cx.restore(); return }
+  if (st.w){ cx.restore(); return }
   cx.font = `${Math.round(base)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.shadowColor = "#0006"; cx.shadowBlur = base * .12;
   cx.fillText(st.e, 0, 0); cx.restore();
 }
@@ -1247,10 +1384,11 @@ function fxScene(s, lt, d, W, H, avant){
   cx.restore();
 }
 function paintAll(i, lt, d){
-  { const s0 = S.scenes[i], W0 = cv.width, H0 = cv.height; cx.save(); if (s0 && !s0.kind) fxScene(s0, lt, d, W0, H0, true); paintScene(i, lt, d, 1); cx.restore(); if (s0 && !s0.kind) fxScene(s0, lt, d, W0, H0, false) }
-  const tr = .45, n = S.scenes[i + 1];
+  { const s0 = S.scenes[i], W0 = cv.width, H0 = cv.height; cx.save(); if (s0 && !s0.kind) fxScene(s0, lt, d, W0, H0, true); paintScene(i, lt, d, 1); cx.restore(); if (s0 && s0.sur) peindreSur(s0, lt, W0, H0); if (s0 && !s0.kind) fxScene(s0, lt, d, W0, H0, false) }
+  const n = S.scenes[i + 1], tr = n && !n.kind && estWeb(n.trans) ? Math.min(.8, d * .45) : .45;
   if (!(d - lt < tr && n)) return;
   const p = 1 - (d - lt) / tr, e = ease(p), W = cv.width, H = cv.height, ty = n.kind ? "fondu" : (n.trans || "fondu"), nd = +n.duree || 1;
+  if (estWeb(ty) && transWeb(ty, i, p, nd)) return;
   cx.save();
   if (ty === "glisse"){ cx.translate((1 - e) * W, 0); paintScene(i + 1, 0, nd, 1) }
   else if (ty === "zoom"){ const z = 1.35 - .35 * e; cx.translate(W / 2, H / 2); cx.scale(z, z); cx.translate(-W / 2, -H / 2); paintScene(i + 1, 0, nd, e) }
@@ -1285,6 +1423,7 @@ function syncVideos(i){
   const cale = (s, m) => { const o = +s.off || 0, du = m.el.duration || 0, v = du ? Math.min(o, Math.max(0, du - .2)) : o; if (Math.abs(m.el.currentTime - v) > .12) m.el.currentTime = v; m.el.playbackRate = Math.max(.25, Math.min(3, +s.vit || 1)) };
   const m0 = S.scenes[i] && media[S.scenes[i].id];
   S.scenes.forEach(s => { const m = media[s.id]; if (m && m.kind === "video" && !(playing && m0 && m.el === m0.el)) m.el.pause() });
+  S.scenes.forEach((s, k) => { const x = s.sur && sur[s.id]; if (x && x.el){ if (playing && k === i) x.el.play().catch(() => {}); else x.el.pause() } });
   if (!playing) return;
   if (m0 && m0.kind === "video"){ cale(S.scenes[i], m0); m0.el.play().catch(() => {}) }
   const s1 = S.scenes[i + 1], m1 = s1 && media[s1.id]; if (m1 && m1.kind === "video" && (!m0 || m1.el !== m0.el)) cale(s1, m1);
@@ -1402,12 +1541,12 @@ function renderScenes(){
     <button class="mini" data-k="x" style="flex:0" aria-label="Supprimer la scène ${i + 1}"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
    </div>
    <div class="row" style="flex-wrap:nowrap">
-    <select data-k="g" class="mini" aria-label="Filtre scène ${i + 1}">${FILTRES.map(([v, l]) => `<option value="${v}" ${s.filtre === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <select data-k="g" class="mini" aria-label="Filtre scène ${i + 1}">${[...FILTRES, ...FILTRES_WEB].map(([v, l]) => `<option value="${v}" ${s.filtre === v ? "selected" : ""}>${l}</option>`).join("")}</select>
     <select data-k="s" class="mini" aria-label="Effet sonore scène ${i + 1}">${SONS.map(([v, l]) => `<option value="${v}" ${s.son === v ? "selected" : ""}>${l}</option>`).join("")}</select>
    </div>
    <div class="row" style="flex-wrap:nowrap">
     <input type="text" data-k="e" class="mini" value="${esc(s.emoji || "")}" maxlength="4" aria-label="Icône scène ${i + 1}" style="flex:0 0 56px;text-align:center;font-size:18px">
-    <select data-k="tr" class="mini" aria-label="Transition scène ${i + 1}">${TRANS.map(([v, l]) => `<option value="${v}" ${s.trans === v ? "selected" : ""}>Transition : ${l}</option>`).join("")}</select>
+    <select data-k="tr" class="mini" aria-label="Transition scène ${i + 1}">${[...TRANS, ...TRANS_WEB, ...(estWeb(s.trans) && !TRANS_WEB.some(x => x[0] === s.trans) ? [[s.trans, nomTrans(s.trans)]] : [])].map(([v, l]) => `<option value="${v}" ${s.trans === v ? "selected" : ""}>Transition : ${l}</option>`).join("")}</select>
     ${media[s.id] ? `<button class="mini" data-k="rm">Retirer le média</button>` : `<button class="mini" data-k="ia"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Photo réelle</button>`}
    </div>
    ${media[s.id] ? "" : `<select data-k="f" class="mini" aria-label="Fond animé scène ${i + 1}">${FONDS.map(([v, l]) => `<option value="${v}" ${s.fond === v ? "selected" : ""}>Fond : ${l}</option>`).join("")}</select>`}
@@ -1532,11 +1671,13 @@ function renderMeta(){
   $("tags").innerHTML = (S.hashtags || []).map(h => `<span class="tag">${esc(h)}</span>`).join("");
   $("musique").textContent = S.musique ? "Ambiance musicale conseillée : " + S.musique : "";
   $("voText").textContent = S.voixoff ? "Texte à lire : « " + S.voixoff + " »" : "";
-  const cr = [...new Set((S.scenes || []).filter(s => s.clip && s.clip.auteur).map(s => s.clip.auteur + " (" + s.clip.source + ")"))];
+  const cr = [...new Set((S.scenes || []).filter(s => s.clip && s.clip.auteur).map(s => s.clip.auteur + " (" + s.clip.source + ")").concat((S.scenes || []).filter(s => s.sur && s.sur.auteur).map(s => s.sur.auteur + " (" + s.sur.source + ")")))];
   let txt = cr.length ? "Clips et photos : " + cr.join(", ") + ". Mention facultative, mais appréciée." : "";
   const au = [...new Map([musInfo && $("musSel").value === "web" ? musInfo : null, ...Object.values(sfxInfo)].filter(Boolean).map(x => [x.url, x])).values()];
   const oblig = au.filter(x => x.credit), libres = au.filter(x => !x.credit && x.auteur);
   if (oblig.length) txt += " Crédit à ajouter dans votre publication : " + oblig.map(x => "« " + (x.titre || "son") + " » par " + (x.auteur || "auteur inconnu") + " (" + x.licence + ", " + x.source + ")").join(" ; ") + ".";
+  const im = [...new Set((S.scenes || []).flatMap(s => [s.clip && s.clip.credit ? "« " + (s.clip.titre || "vidéo") + " » par " + (s.clip.auteur || "auteur inconnu") + " (" + s.clip.licence + ", " + s.clip.source + ")" : "", s.stick && s.stick.w && s.stick.w.credit ? "stickers " + s.stick.w.s + " (" + s.stick.w.l + ")" : "", (s.stick && !s.stick.w && animId(s.stick.e)) || (s.emoji && animId(s.emoji)) ? "stickers animés Google Noto (CC BY 4.0)" : ""]).filter(Boolean))];
+  if (im.length) txt += " Crédit à ajouter dans votre publication : " + im.join(" ; ") + ".";
   if (libres.length) txt += " Sons et musique : " + [...new Set(libres.map(x => x.auteur + " (" + x.source + ")"))].join(", ") + ".";
   $("credits").textContent = txt.trim();
 }
@@ -1565,18 +1706,19 @@ function load(){ try { const v = JSON.parse(localStorage.getItem("klipia.projet"
 function guessMusic(txt){ const t = String(txt).toLowerCase(); return /lo-?fi|calme|doux|chill|zen/.test(t) ? "lofi" : /électro|electro|techno|house/.test(t) ? "electro" : /inspir|épique|emotion|émouv|cinéma/.test(t) ? "inspi" : /suspense|myst|tension|sombre/.test(t) ? "suspense" : "pop" }
 
 function setProject(p){
-  S = p; S.scenes = (S.scenes || []).filter(s => !s.kind).map((s, i) => ({id: s.id || rid(), texte: String(s.texte || ""), duree: Math.max(.5, Math.min(15, Math.round((+s.duree || 3) * 100) / 100)), off: Math.max(0, +s.off || 0), gros: String(s.gros || "").slice(0, 60), mv: MVS.some(f => f[0] === s.mv) ? s.mv : MVS[i % 4][0], cadre: ["plein", "entier"].includes(s.cadre) ? s.cadre : "auto", vit: Math.max(.25, Math.min(3, +s.vit || 1)), grp: +s.grp || 0, poids: +s.poids > 0 ? +s.poids : 0, stick: s.stick && typeof s.stick.e === "string" && s.stick.e ? {e: [...s.stick.e].slice(0, 4).join(""), a: String(s.stick.a || "rebond").slice(0, 10), p: String(s.stick.p || "hd").slice(0, 3), t: String(s.stick.t || "m").slice(0, 1)} : null, fx: FXS.some(f => f[0] === s.fx) ? s.fx : "aucun", sonInfo: s.sonInfo && /^https:\/\//.test(s.sonInfo.url || "") ? s.sonInfo : null,
+  S = p; S.scenes = (S.scenes || []).filter(s => !s.kind).map((s, i) => ({id: s.id || rid(), texte: String(s.texte || ""), duree: Math.max(.5, Math.min(15, Math.round((+s.duree || 3) * 100) / 100)), off: Math.max(0, +s.off || 0), gros: String(s.gros || "").slice(0, 60), mv: MVS.some(f => f[0] === s.mv) ? s.mv : MVS[i % 4][0], cadre: ["plein", "entier"].includes(s.cadre) ? s.cadre : "auto", vit: Math.max(.25, Math.min(3, +s.vit || 1)), grp: +s.grp || 0, poids: +s.poids > 0 ? +s.poids : 0, stick: s.stick && typeof s.stick.e === "string" && s.stick.e ? {e: [...s.stick.e].slice(0, 4).join(""), a: String(s.stick.a || "rebond").slice(0, 10), p: String(s.stick.p || "hd").slice(0, 3), t: String(s.stick.t || "m").slice(0, 1), w: stickerPropre(s.stick.w)} : null, sur: s.sur && /^https:\/\//.test(s.sur.url || "") ? s.sur : null, fx: FXS.some(f => f[0] === s.fx) ? s.fx : "aucun", sonInfo: s.sonInfo && /^https:\/\//.test(s.sonInfo.url || "") ? s.sonInfo : null,
     couleurs: Array.isArray(s.couleurs) && s.couleurs.length === 2 && s.couleurs.every(isHex) ? s.couleurs : PAL[i % PAL.length],
     fond: FONDS.some(f => f[0] === s.fond) ? s.fond : FONDS[i % 5][0],
-    filtre: FILTRES.some(f => f[0] === s.filtre) ? s.filtre : "aucun",
+    filtre: FILTRES.some(f => f[0] === s.filtre) || estWeb(s.filtre) ? s.filtre : "aucun",
     son: SONS.some(f => f[0] === s.son) || (s.sonInfo && s.son === "w:" + s.sonInfo.id) ? s.son : (i === 0 ? "pop" : "whoosh"),
     emoji: typeof s.emoji === "string" && s.emoji.trim() ? [...s.emoji.trim()].slice(0, 4).join("") : "",
-    trans: TRANS.some(f => f[0] === s.trans) ? s.trans : TRANS[i % 4][0],
+    trans: TRANS.some(f => f[0] === s.trans) || estWeb(s.trans) ? s.trans : TRANS[i % 4][0],
     anim: ANIMS.includes(s.anim) || ANIMS_PLUS.includes(s.anim) ? s.anim : ANIMS[i % 3],
     visuel: typeof s.visuel === "string" ? s.visuel.slice(0, 80) : "",
     clip: s.clip && /^https:\/\//.test(s.clip.url || "") ? s.clip : null,
     svg: typeof s.svg === "string" ? cleanSvg(s.svg) : ""}));
   S.scenes.forEach(loadIllu);
+  S.scenes.forEach(x => { if (estWeb(x.trans)) chargerTrans(x.trans.slice(2)); if (estWeb(x.filtre)) chargerFiltres(); if (x.stick) imageSticker(x.stick, 0); if (x.sur) effetSur(x) });
   S.scenes.forEach(x => { if (x.sonInfo && !sfxBuf[x.son]) dl(x.sonInfo.url, 45000).then(decodeBlob).then(b => { sfxBuf[x.son] = b; sfxInfo[x.son] = x.sonInfo }).catch(() => {}) });
   if (!S.scenes.length) S = localScript($("sujet").value.trim() || "Votre idée ici", 30);
   if (!["classique","karaoke","neon","encadre","majuscules","aucun"].includes(S.style)) S.style = subsOn() ? (lastSub || "karaoke") : "aucun";
@@ -1642,7 +1784,7 @@ Voix de femme : ${VOIX_F.join(", ")}. Voix d'homme : ${VOIX_H.join(", ")}. 6 à 
 
 // ===== Prompt, script ou JSON → vidéo (l'IA lit le contenu ; aucun code n'est exécuté) =====
 function schemaKlip(sec){
-  return `{"titre":"titre court","format":"916 (vertical) | 11 (carré) | 169 (paysage)","sousTitres":"karaoke|classique|neon|encadre|majuscules|aucun","scenes":[{"texte":"sous-titre de 10 mots max","duree":3,"couleurs":["#rrggbb","#rrggbb"],"fond":"bulles|vagues|confettis|etoiles|cercles|uni","filtre":"${FILTRES.map(f => f[0]).join("|")}","son":"aucun|whoosh|pop|ding|clic|boum","trans":"${TRANS.map(f => f[0]).join("|")}","anim":"${[...ANIMS, ...ANIMS_PLUS].join("|")}","fx":"${FXS.map(f => f[0]).join("|")}","stick":null,"emoji":"🎬","visuel":"2 à 4 mots-clés EN ANGLAIS d'un plan vidéo réel filmé (sujet principal en premier, concret, différent à chaque scène)"}],"voixoff":"texte lu en voix off (environ ${Math.round(sec * 2.3)} mots) ou chaîne vide si aucune voix demandée","description":"1 à 2 phrases","hashtags":["#..."],"musique":"style conseillé","musiqueMots":"2 à 4 mots-clés EN ANGLAIS (genre, ambiance, instruments) pour une musique libre"}`;
+  return `{"titre":"titre court","format":"916 (vertical) | 11 (carré) | 169 (paysage)","sousTitres":"karaoke|classique|neon|encadre|majuscules|aucun","scenes":[{"texte":"sous-titre de 10 mots max","duree":3,"couleurs":["#rrggbb","#rrggbb"],"fond":"bulles|vagues|confettis|etoiles|cercles|uni","filtre":"${[...FILTRES, ...FILTRES_WEB].map(f => f[0]).join("|")}","son":"aucun|whoosh|pop|ding|clic|boum","trans":"${[...TRANS, ...TRANS_WEB].map(f => f[0]).join("|")}","anim":"${[...ANIMS, ...ANIMS_PLUS].join("|")}","fx":"${FXS.map(f => f[0]).join("|")}","stick":null,"emoji":"🎬","visuel":"2 à 4 mots-clés EN ANGLAIS d'un plan vidéo réel filmé (sujet principal en premier, concret, différent à chaque scène)"}],"voixoff":"texte lu en voix off (environ ${Math.round(sec * 2.3)} mots) ou chaîne vide si aucune voix demandée","description":"1 à 2 phrases","hashtags":["#..."],"musique":"style conseillé","musiqueMots":"2 à 4 mots-clés EN ANGLAIS (genre, ambiance, instruments) pour une musique libre"}`;
 }
 async function executerScript(txt, st){
   txt = String(txt || "").trim().slice(0, 8000);
@@ -1950,7 +2092,7 @@ $("refresh").onclick = async () => {
 };
 
 // ===== Bibliothèque gratuite =====
-const CATS = [["videos","video","Vidéos","Clips filmés"],["effets","sparkles","Effets animés","Neige, feu, confettis"],["photos","photo","Photos","Lieux, métiers, produits"],["images","shapes","Images","Dessins et illustrations"],["music","music","Musiques","Toutes les ambiances"],["sfx","wave","Sons","Bruitages et effets"]];
+const CATS = [["videos","video","Vidéos","Clips filmés"],["effets","sparkles","Effets animés","Neige, feu, confettis"],["stickers","smile","Stickers","Animés et dessinés"],["photos","photo","Photos","Lieux, métiers, produits"],["images","shapes","Images","Dessins et illustrations"],["music","music","Musiques","Toutes les ambiances"],["sfx","wave","Sons","Bruitages et effets"]];
 const LIB = [
   {cat:"video", nom:"Pixabay Vidéos", desc:"Des milliers de clips HD et 4K : nature, villes, personnes, métiers.", licence:"Gratuit, usage commercial, sans attribution", url:"https://pixabay.com/videos/"},
   {cat:"video", nom:"Pexels Vidéos", desc:"Clips de qualité pro, très bons en format vertical.", licence:"Gratuit, sans attribution", url:"https://www.pexels.com/videos/"},
@@ -2191,7 +2333,7 @@ Sinon exécute exactement sa demande, sans toucher au reste. Il compte les scèn
 - modifs : pour changer quelques scènes sans en ajouter ni en enlever, renvoie seulement celles-là, avec "n" et les champs changés (à préférer, c'est plus sûr).
 - montage (style d'ensemble : transitions, mouvements, couleurs) parmi ${Object.keys(STYLES).join("/")}. voix parmi ${[...VOIX_F, ...VOIX_H].join("/")} ou "aucune" (femmes : ${VOIX_F.join(", ")}). jeu : comment la voix doit jouer.
 - gros (dans une scène) : grand titre de 2 à 4 mots affiché en grand, ou "" pour l'enlever.
-- scenes : seulement pour ajouter, supprimer ou réordonner. Renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi ${FILTRES.map(f => f[0]).join("/")}, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi ${TRANS.map(f => f[0]).join("/")}, anim parmi ${[...ANIMS, ...ANIMS_PLUS].join("/")}, fx (effet vidéo) parmi ${FXS.map(f => f[0]).join("/")}, stick (sticker animé par-dessus l'image, ou null) = {"e":"emoji","a":"rebond|flotte|tourne|pulse|secoue|traverse|fixe","p":"hg|hd|c|bg|bd|b","t":"p|m|g"}, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
+- scenes : seulement pour ajouter, supprimer ou réordonner. Renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi ${[...FILTRES, ...FILTRES_WEB].map(f => f[0]).join("/")}, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi ${[...TRANS, ...TRANS_WEB].map(f => f[0]).join("/")}, anim parmi ${[...ANIMS, ...ANIMS_PLUS].join("/")}, fx (effet vidéo) parmi ${FXS.map(f => f[0]).join("/")}, stick (sticker animé par-dessus l'image, ou null) = {"e":"emoji","a":"rebond|flotte|tourne|pulse|secoue|traverse|fixe","p":"hg|hd|c|bg|bd|b","t":"p|m|g"}, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
 - voixoff : le texte COMPLET que la voix off lira, naturel, dans la langue du projet, qui correspond aux scènes (environ 2,3 mots par seconde de vidéo). Renvoie-le seulement si le texte dit change ou si le client parle de voix, de narration ou d'explication.
 - sujet : le sujet complet de la vidéo après ta modification, en une phrase courte. Renvoie-le toujours.
 - musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules, aucun (aucun = pas de texte sur la vidéo). format parmi 916, 11, 169. titre, description, hashtags.
@@ -2405,7 +2547,7 @@ async function micEnregistrer(field, b, t, base){
   const F = $("fse"), stage = $("fseStage"), sh = $("fseSh"), phone = $("phone"), sc = $("fseSc"), inn = $("fseIn");
   const PX = 56;
   let open = false, tool = "", rafU = 0, lastI = -1, cle = "", cleT = 0, msgT = 0, touche = false, libreJusque = 0, progJusque = 0;
-  const EMOS = ["✨","🔥","🚀","💥","⭐","🎉","❤️","😍","😂","🤩","😎","👍","👉","🙌","👏","💯","✅","📍","🎯","💡","🛍️","🎁","💰","🏆","🌟","☀️","🌙","🌊","🌴","🌸","🍀","🍕","🥐","☕","🍰","💅","✂️","💪","🏠","🚗","✈️","📸","🎬","🎵","📢","⏰","📞","💬"];
+  const EMOS = Object.keys(ANIMES).slice(0, 48);
   const IC_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>', IC_PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
   const tip = document.createElement("span"); tip.className = "fsTap"; tip.textContent = "Toucher pour monter"; phone.appendChild(tip);
   const mmss = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") };
@@ -2509,6 +2651,9 @@ async function micEnregistrer(field, b, t, base){
   // Panneaux d'outils
   function fermerSh(){ try { pre.pause() } catch(e){} sh.hidden = true; sh.innerHTML = ""; tool = ""; F.classList.remove("shOn"); [...$("fseTools").children].forEach(b => b.classList.remove("on")); cle = "" }
   const chips = (list, val, a, cls) => `<div class="ch${cls ? " " + cls : ""}">${list.map(([v, l, i]) => `<button data-a="${a}" data-v="${esc(v)}" class="${String(val) === String(v) ? "on" : ""}">${i ? ic(i) + " " : ""}${esc(l)}</button>`).join("")}</div>`;
+  // Stickers montrés avec le dessin moderne de Google, et non celui de l'appareil
+  const imgs = (list, val, a) => `<div class="ch emo">${list.map(([v, l]) => `<button data-a="${a}" data-v="${esc(v)}" class="${val === v ? "on" : ""}">${v ? `<img alt="${esc(l)}" loading="lazy" src="${NOTO}${animId(v)}/emoji.svg">` : esc(l)}</button>`).join("")}</div>`;
+  let toutesT = false;
   function feuille(titre, html){ sh.innerHTML = `<div class="hd"><b>${esc(titre)}</b><button data-a="ok">OK</button></div>` + html; sh.hidden = false; F.classList.add("shOn") }
   function outil(t){
     stop(); tool = t; F.classList.remove("solo");
@@ -2544,20 +2689,20 @@ async function micEnregistrer(field, b, t, base){
       const tg = sh.querySelector("#fseGros"); tg.oninput = () => { s.gros = tg.value.slice(0, 60); if (s.gros) S.gros = true; save(); draw(vueDe(i)) };
       const ta = sh.querySelector("#fseTxt"); attachMic(ta); ta.oninput = () => { s.texte = ta.value; save(); draw(cur) };
     } else if (t === "fx"){
-      let h = `<div class="lb">Effet vidéo</div>` + chips(FXS, s.fx || "aucun", "vfx") + `<div class="lb">Transition vers la scène suivante</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Animation du texte</div>` + chips([...ANIMS, ...ANIMS_PLUS].map(a => [a, ANIM_NOMS[a] || a]), s.anim, "anim");
+      let h = `<div class="lb">Effet vidéo</div>` + chips(FXS, s.fx || "aucun", "vfx") + `<div class="lb">Effet animé du web, par-dessus l'image</div>` + (s.sur ? `<div class="ch"><button data-a="surX">${ic("x")} Retirer l'effet</button><button data-a="bibF">${ic("search")} En choisir un autre</button></div>` : `<button class="big" data-a="bibF">${ic("search")} Choisir : neige, feu, étincelles, lumières</button>`) + `<div class="lb">Transition à l'arrivée de cette scène</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Transitions du web</div>` + chips(toutesT ? [...TRANS_WEB, ...TRANS_TOUTES.filter(n => !TRANS_WEB.some(x => x[0] === "w:" + n)).map(n => ["w:" + n, nomTrans("w:" + n)])] : [...TRANS_WEB, ...(estWeb(s.trans) && !TRANS_WEB.some(x => x[0] === s.trans) ? [[s.trans, nomTrans(s.trans)]] : [])], s.trans, "tr") + (toutesT ? "" : `<button class="sec" data-a="trT">Voir les ${TRANS_TOUTES.length} transitions</button>`) + `<div class="lb">Animation du texte</div>` + chips([...ANIMS, ...ANIMS_PLUS].map(a => [a, ANIM_NOMS[a] || a]), s.anim, "anim");
       if (!media[s.id]) h += `<div class="lb">Fond animé</div>` + chips(FONDS, s.fond, "fond");
       feuille("Effets · " + scT, h);
     } else if (t === "sup"){
       const st = s.stick || {};
-      feuille("Superposition · " + scT, `<div class="lb">Sticker animé (par-dessus l'image)</div>` + chips([["", "Aucun"], ...EMOS.map(e => [e, e])], st.e || "", "stk", "emo")
+      feuille("Superposition · " + scT, `<div class="lb">Sticker animé (par-dessus l'image)</div>` + `<button class="big" data-a="bibK">${ic("search")} Chercher parmi des milliers de stickers</button>` + (st.w ? `<div class="ch" style="margin-top:8px"><button class="on">${esc(st.w.n || "Sticker choisi")}</button></div>` : "") + `<div style="height:8px"></div>` + imgs([["", "Aucun"], ...EMOS.map(e => [e, e])], st.w ? "-" : st.e || "", "stk")
         + (st.e ? `<div class="lb">Animation</div>` + chips([["rebond", "Rebond"], ["flotte", "Flotte"], ["tourne", "Tourne"], ["pulse", "Pulsation"], ["secoue", "Secoue"], ["traverse", "Traverse"], ["fixe", "Fixe"]], st.a || "rebond", "stkA")
           + `<div class="lb">Position</div>` + chips([["hg", "Haut gauche"], ["hd", "Haut droite"], ["c", "Centre"], ["bg", "Bas gauche"], ["bd", "Bas droite"], ["b", "Bas"]], st.p || "hd", "stkP")
           + `<div class="lb">Taille</div>` + chips([["p", "Petit"], ["m", "Moyen"], ["g", "Grand"]], st.t || "m", "stkT") : "")
-        + `<div class="lb">Icône du fond animé</div>` + chips([["", "Aucune"], ...EMOS.slice(0, 16).map(e => [e, e])], s.emoji || "", "emo", "emo") + `<button class="sec" data-a="mien"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Mettre ma photo ou ma vidéo</button>`);
+        + `<div class="lb">Icône du fond animé</div>` + imgs([["", "Aucune"], ...EMOS.slice(0, 16).map(e => [e, e])], s.emoji || "", "emo") + `<button class="sec" data-a="mien"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Mettre ma photo ou ma vidéo</button>`);
     } else if (t === "sub"){
       feuille("Légendes (sous-titres)", chips([...$("stSel").options].map(o => [o.value, o.text]), $("stSel").value, "sub"));
     } else if (t === "flt"){
-      feuille("Filtres · " + scT, chips(FILTRES, s.filtre || "aucun", "flt") + `<button class="sec" data-a="fltAll">Appliquer ce filtre à toutes les scènes</button>`);
+      feuille("Filtres · " + scT, chips(FILTRES, s.filtre || "aucun", "flt") + `<div class="lb">Filtres du web</div>` + chips(FILTRES_WEB, s.filtre || "aucun", "flt") + `<button class="sec" data-a="fltAll">Appliquer ce filtre à toutes les scènes</button>`);
     } else if (t === "fmt"){
       feuille("Format", chips([["916", "Vertical 9:16"], ["11", "Carré 1:1"], ["169", "Paysage 16:9"]], $("format").value, "fmt"));
     } else if (t === "ia"){
@@ -2574,6 +2719,7 @@ async function micEnregistrer(field, b, t, base){
   const TH_IMG = [["Nature", "nature"], ["Mer", "sea"], ["Montagne", "mountain"], ["Forêt", "forest"], ["Coucher de soleil", "sunset"], ["Ville", "city"], ["Voyage", "travel"], ["Animaux", "animals"], ["Cuisine", "food"], ["Boulangerie", "bakery"], ["Café", "coffee"], ["Fleurs", "flowers"], ["Famille", "family"], ["Enfants", "children"], ["Mariage", "wedding"], ["Fête", "party"], ["Noël", "christmas"], ["Sport", "sport"], ["Bureau", "office"], ["Artisan", "craftsman"], ["Coiffure", "hairdresser"], ["Beauté", "beauty"], ["Mode", "fashion"], ["Maison", "house"], ["Voiture", "car"], ["Technologie", "technology"], ["Santé", "health"], ["Argent", "money"], ["Espace", "space"], ["Istanbul", "istanbul"], ["Paris", "paris"]];
   const BIB_S = {
     videos: TH_IMG, photos: TH_IMG,
+    stickers: [["Animés", "@animes"], ["Cœurs", "heart"], ["Étoiles", "star"], ["Fête", "party"], ["Feu", "fire"], ["Flèches", "arrow"], ["Bravo", "hand"], ["Visages", "face"], ["Animaux", "cat"], ["Nourriture", "cake"], ["Fruits", "fruit"], ["Boissons", "drink"], ["Fleurs", "flower"], ["Météo", "sun"], ["Voyage", "airplane"], ["Voiture", "car"], ["Maison", "house"], ["Boutique", "shopping"], ["Argent", "money"], ["Sport", "ball"], ["Musique", "music"], ["Appareil photo", "camera"], ["Beauté", "lipstick"], ["Travail", "tool"], ["École", "book"], ["Santé", "health"], ["Noël", "christmas"], ["Cadeau", "gift"], ["Couronne", "crown"], ["Drapeaux", "flag"]],
     images: [["Fonds", "background"], ["Cœurs", "heart"], ["Étoiles", "stars"], ["Flèches", "arrow"], ["Cadres", "frame"], ["Bannières", "banner"], ["Fleurs", "flowers"], ["Animaux", "animals"], ["Personnages", "character"], ["Nourriture", "food"], ["Noël", "christmas"], ["Anniversaire", "birthday"], ["Mariage", "wedding"], ["Fête", "party"], ["Voyage", "travel"], ["Ville", "city"], ["Sport", "sport"], ["Musique", "music"], ["École", "school"], ["Bureau", "business"], ["Santé", "health"], ["Nature", "nature"], ["Espace", "space"], ["Aquarelle", "watercolor"]],
     effets: [["Particules", "particles"], ["Neige", "snow"], ["Feu", "fire"], ["Fumée", "smoke"], ["Confettis", "confetti"], ["Feux d'artifice", "fireworks"], ["Étincelles", "sparks"], ["Lumières", "lights"], ["Paillettes", "glitter"], ["Bulles", "bubbles"], ["Pluie", "rain"], ["Cœurs", "hearts"], ["Étoiles", "stars"], ["Galaxie", "galaxy"], ["Néon", "neon"], ["Dégradés", "gradient"], ["Abstrait", "abstract"], ["Tunnel", "tunnel"], ["Vagues", "waves"], ["Compte à rebours", "countdown"], ["Fond vert", "green screen"], ["Noël", "christmas"], ["Technologie", "technology"], ["Or", "gold"]],
     music: [["Joyeuse", "happy upbeat"], ["Calme", "calm ambient"], ["Lofi", "lofi"], ["Piano", "piano"], ["Guitare", "acoustic guitar"], ["Pop", "pop"], ["Électro", "electronic"], ["Danse", "dance"], ["Hip hop", "hip hop"], ["Rock", "rock"], ["Jazz", "jazz"], ["Cinéma", "cinematic"], ["Épique", "epic"], ["Émotion", "emotional"], ["Romantique", "romantic"], ["Orientale", "oriental"], ["Africaine", "african"], ["Latine", "latin"], ["Reggae", "reggae"], ["Classique", "classical"], ["Suspense", "suspense"], ["Drôle", "funny"], ["Été", "summer"], ["Noël", "christmas"], ["Entreprise", "corporate"], ["Détente", "relaxing"]],
@@ -2583,14 +2729,15 @@ async function micEnregistrer(field, b, t, base){
   const dureeT = x => x ? mmss(x) : "";
   function biblio(type, auto){
     stop(); tool = "bib"; bib.type = type; [...$("fseTools").children].forEach(b => b.classList.toggle("on", b.dataset.t === "bib"));
-    const ph = {music: "Ex. musique joyeuse pour boulangerie", sfx: "Ex. applaudissements, whoosh", videos: "Ex. pâtissier qui sort le pain du four", effets: "Ex. confettis dorés", photos: "Ex. croissants dorés", images: "Ex. dessin de gâteau"}[type];
+    const ph = {music: "Ex. musique joyeuse pour boulangerie", sfx: "Ex. applaudissements, whoosh", videos: "Ex. pâtissier qui sort le pain du four", effets: "Ex. confettis dorés", stickers: "Ex. gâteau, flèche, couronne", photos: "Ex. croissants dorés", images: "Ex. dessin de gâteau"}[type];
     feuille("Bibliothèque", `<div class="fseBibS"><input type="search" id="bibQ" enterkeyhint="search" placeholder="${esc(ph)}" value="${esc(bib.q)}" aria-label="Rechercher"><button data-a="bibGo" aria-label="Chercher"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button></div>`
       + chips(BIB_T, type, "bibT") + `<div class="lb">Thèmes</div><div class="ch defil">${BIB_S[type].map(([l, en]) => `<button data-a="bibS" data-v="${esc(en)}">${esc(l)}</button>`).join("")}</div><div id="bibSrcs"></div><div id="bibR"></div>`
-      + `<button class="sec" data-a="bibShare"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Partager un fichier avec la communauté</button><p class="nt">Sources : Communauté Klip-IA, Pixabay, Pexels, Freesound, Jamendo, ccMixter, NASA, Openverse (Flickr, Wikimedia…), iNaturalist, Art Institute of Chicago. Les crédits à citer s'affichent dans « Publication ».</p>`);
+      + `<button class="sec" data-a="bibShare"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Partager un fichier avec la communauté</button><p class="nt">Sources : Communauté Klip-IA, Pixabay, Pexels, Freesound, Jamendo, ccMixter, NASA, Openverse (Flickr, Wikimedia…), iNaturalist, Art Institute of Chicago, Wikimedia Commons, Iconify et Google Noto (stickers). Les crédits à citer s'affichent dans « Publication ».</p>`);
     const q = sh.querySelector("#bibQ"); attachMic(q);
     q.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); chercher() } });
     if (bib.items.length && bib.items._type === type) rendreBib();
     else if (auto === false) return;
+    else if (type === "stickers" && !bib.q) animes(sh.querySelector('[data-a="bibS"]'));
     else if (estSon(type)) theme(sh.querySelector('[data-a="bibS"]'));
     else if (!lienPixabay(bib.q)){ bib.items = []; bib.page = 0; bib.parcourir = false; parcourir() }
   }
@@ -2610,7 +2757,9 @@ async function micEnregistrer(field, b, t, base){
   }
   function ajouter(l, ty){ const vus = new Set(bib.items.map(x => x.url)); bib.items = [...bib.items, ...l.filter(x => !vus.has(x.url))]; bib.items._type = ty }
   // Un thème touché : recherche directe, sans traduction
-  function theme(b){ sh.querySelectorAll('[data-a="bibS"]').forEach(x => x.classList.toggle("on", x === b)); sh.querySelector("#bibQ").value = ""; bib.q = ""; lancer({q: b.dataset.v, en: true}) }
+  // Stickers animés de Google : liste vérifiée, aucune recherche à faire
+  function animes(b){ ++bib.j; sh.querySelectorAll('[data-a="bibS"]').forEach(x => x.classList.toggle("on", x === b)); bib.q = ""; bib.src = "Tout"; bib.en = ""; bib.parcourir = false; bib.fin = true; bib.items = []; ajouter(Object.entries(ANIMES).map(([e, c]) => ({id: "no" + c, url: NOTO + c + "/lottie.json", thumb: NOTO + c + "/emoji.svg", titre: e, source: "Animé", e})), "stickers"); rendreBib() }
+  function theme(b){ if (b.dataset.v === "@animes") return animes(b); sh.querySelectorAll('[data-a="bibS"]').forEach(x => x.classList.toggle("on", x === b)); sh.querySelector("#bibQ").value = ""; bib.q = ""; lancer({q: b.dataset.v, en: true}) }
   async function lancer(req){
     const r = sh.querySelector("#bibR"), ty = bib.type, j = ++bib.j; if (!r) return;
     pre.pause(); preK = -1; bib.src = "Tout"; bib.parcourir = false; bib.items = []; bib.req = req; r.innerHTML = `<p class="nt">Recherche dans les banques gratuites…</p>`; sh.querySelector("#bibSrcs").innerHTML = "";
@@ -2619,6 +2768,7 @@ async function micEnregistrer(field, b, t, base){
     if (tool !== "bib" || j !== bib.j) return;
     if (!req.en && lastMediaQ) bib.req = {q: lastMediaQ, en: true};
     ajouter(l, ty); bib.page = 1; bib.fin = !l.length; bib.en = req.en ? "" : lastMediaQ; rendreBib();
+    if (ty === "videos") commons(bib.req.q).then(c => { if (tool !== "bib" || j !== bib.j || bib.page > 1 || !c.length) return; ajouter(c, ty); rendreBib() }).catch(() => {});
   }
   async function suite(b){
     if (bib.parcourir) return parcourir();
@@ -2652,7 +2802,7 @@ async function micEnregistrer(field, b, t, base){
     if (estSon(bib.type)){
       r.innerHTML = list.map(([x, k]) => `<div class="fseBibA"><button data-a="bibP" data-k="${k}" aria-label="Écouter">${k === preK && !pre.paused ? ic("pause") : ic("play")}</button><div><b>${esc(x.titre || "Sans titre")}</b><small>${esc([x.auteur, x.source, bib.type === "music" && x.dur > total() + 5 ? "extrait " + Math.round(total()) + " s" : dureeT(x.dur), x.credit ? "crédit à citer" : "libre"].filter(Boolean).join(" · "))}</small></div>${x.pid ? `<button data-a="bibSig" data-k="${k}" class="sig" aria-label="Signaler"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></button>` : ""}<button data-a="bibU" data-k="${k}">Utiliser</button></div>`).join("") + plus;
     } else {
-      r.innerHTML = (bib.parcourir ? `<div class="lb"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg> Les plus populaires</div>` : "") + `<div class="fseBibG">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média">${x.poster || x.thumb || estImg(bib.type) ? `<img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}">` : `<em class="ph"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg><br>${esc((x.titre || "").slice(0, 40))}</em>`}<span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>` + plus;
+      r.innerHTML = (bib.parcourir ? `<div class="lb"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg> Les plus populaires</div>` : "") + `<div class="fseBibG${bib.type === "stickers" ? " stk" : ""}">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média">${x.poster || x.thumb || estImg(bib.type) ? `<img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}">` : `<em class="ph"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg><br>${esc((x.titre || "").slice(0, 40))}</em>`}<span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>` + plus;
     }
   }
   // ===== Partage avec la communauté =====
@@ -2722,6 +2872,16 @@ async function micEnregistrer(field, b, t, base){
     pre.play().then(() => { b.innerHTML = ic("pause"); preT = setTimeout(() => { pre.pause(); b.innerHTML = ic("play") }, bib.type === "music" ? 15000 : 8000) }).catch(() => msg("Écoute impossible pour ce son"));
     pre.onended = () => { b.innerHTML = ic("play") };
   }
+  // Wikimedia Commons, interrogé directement depuis l'appareil : vidéos du domaine public, CC0 ou CC BY
+  async function commons(q){
+    const d = await duWeb("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({action: "query", format: "json", origin: "*", generator: "search", gsrnamespace: "6", gsrlimit: "30", gsrsearch: "filetype:video " + q, prop: "videoinfo", viprop: "url|size|extmetadata|derivatives", viurlwidth: "320"}), "json"), txt = h => { const t = new DOMParser().parseFromString(String(h || ""), "text/html"); return t.body.textContent.trim().slice(0, 80) };
+    return Object.values((d.query && d.query.pages) || {}).sort((a, b) => a.index - b.index).map(p => {
+      const v = (p.videoinfo || [])[0]; if (!v) return null; const m = v.extmetadata || {}, lic = txt(m.LicenseShortName && m.LicenseShortName.value), libre = /^(public domain|cc0|pdm?\b)/i.test(lic);
+      if (!libre && !/^cc by \d/i.test(lic)) return null; if (v.duration && v.duration > 180) return null;
+      const f = (v.derivatives || []).filter(x => /^https:\/\/upload\.wikimedia\.org\//.test(x.src || "") && x.height >= 360 && x.height <= 720 && /mp4|vp9|webm/i.test(x.type || "")).sort((a, b) => /mp4/i.test(b.type) - /mp4/i.test(a.type) || b.height - a.height)[0]; if (!f) return null;
+      return {id: "wm" + p.pageid, url: f.src, w: f.width, h: f.height, dur: v.duration || 0, poster: v.thumburl || "", titre: String(p.title || "").replace(/^File:|\.\w+$/g, ""), auteur: txt(m.Artist && m.Artist.value), page: v.descriptionurl || "", source: "Wikimedia", licence: lic, credit: !libre};
+    }).filter(Boolean);
+  }
   async function utiliser(k, b){
     const x = bib.items[k]; if (!x) return; pre.pause();
     const i = curI(), s = S.scenes[i];
@@ -2732,12 +2892,18 @@ async function micEnregistrer(field, b, t, base){
         musBuf = await decodeBlob(await dl(x.url, 120000)); musInfo = x; marquerVu(x.id); autoExtrait();
         $("musSel").value = "web"; $("musName").textContent = "Musique : « " + (x.titre || "sans titre") + " »" + (x.auteur ? " de " + x.auteur : "") + " (" + x.source + ", " + (x.licence || "libre") + ").";
         renderMeta(); cle = ""; msg("Extrait de " + Math.round(Math.min(musBuf.duration, total())) + " s ajouté ✓ (réglable dans Son)", 3500);
+      } else if (bib.type === "stickers"){
+        s.stick = {a: "rebond", p: "hd", t: "m", ...(s.stick || {}), e: x.e || "·", w: x.e ? undefined : stickerPropre({u: x.url, n: x.titre, s: x.source, l: x.licence, credit: x.credit})};
+        maj(i); outil("sup"); msg("Sticker ajouté à la scène " + numDe(i));
+      } else if (bib.type === "effets" && media[s.id]){
+        await blobUrl(x.url, 120000); s.sur = {url: x.url, id: String(x.id || ""), auteur: String(x.auteur || ""), source: String(x.source || ""), page: String(x.page || "")};
+        maj(i); msg("Effet posé par-dessus la scène " + numDe(i), 3000);
       } else if (bib.type === "sfx"){
         const key = "w:" + x.id; sfxBuf[key] = await decodeBlob(await dl(x.url, 45000)); sfxInfo[key] = x;
         s.son = key; s.sonInfo = {url: x.url, id: String(x.id), titre: String(x.titre || ""), auteur: String(x.auteur || ""), source: String(x.source || ""), licence: String(x.licence || ""), credit: !!x.credit};
         sfx(key); maj(); msg("Son ajouté à la scène " + numDe(i) + " ✓");
       } else {
-        s.clip = {url: x.url, id: String(x.id || ""), kind: estImg(bib.type) ? "photo" : "video", auteur: String(x.auteur || ""), source: String(x.source || ""), page: String(x.page || ""), q: bib.q};
+        s.clip = {url: x.url, id: String(x.id || ""), kind: estImg(bib.type) ? "photo" : "video", auteur: String(x.auteur || ""), source: String(x.source || ""), page: String(x.page || ""), licence: String(x.licence || ""), credit: !!x.credit, titre: String(x.titre || ""), q: bib.q};
         s.off = 0; s.svg = ""; delete illu[s.id]; delete media[s.id]; marquerVu(x.id);
         await loadClip(s); maj(i); msg((({photos: "Photo", images: "Image", effets: "Effet"})[bib.type] || "Clip") + " mis sur la scène " + numDe(i) + " ✓");
       }
@@ -2754,6 +2920,8 @@ async function micEnregistrer(field, b, t, base){
     if (a === "extOk"){ fermerSh(); play(0); return }
     if (a === "bibX"){ biblio("sfx"); return }
     if (a === "bibV"){ biblio("videos"); return }
+    if (a === "bibK" || a === "bibF"){ bib.items = []; bib.q = ""; biblio(a === "bibK" ? "stickers" : "effets"); return }
+    if (a === "trT"){ toutesT = true; const y = sh.scrollTop; re(); sh.scrollTop = y; return }
     if (a === "bibT"){ bib.items = []; bib.src = "Tout"; pre.pause(); const q0 = bib.q && !lienPixabay(bib.q) ? bib.q : ""; bib.q = q0; biblio(v, q0 ? false : undefined); if (q0) chercher(); return }
     if (a === "bibS"){ theme(b); return }
     if (a === "bibGo"){ chercher(); return }
@@ -2781,12 +2949,13 @@ async function micEnregistrer(field, b, t, base){
     if (a === "iaGo"){ const ta = sh.querySelector("#fseIa"), q = ta.value.trim(); if (!q){ ta.focus(); return } $("askQ").value = q; b.disabled = true; const st = sh.querySelector("#fseIaSt"); const t = setInterval(() => { if (st) st.textContent = $("askStat").textContent }, 300); try { await $("askGo").onclick() } finally { clearInterval(t); if (st) st.textContent = $("askStat").textContent; b.disabled = false; ta.value = ""; cle = "" } return }
     if (!s || s.kind) return;
     if (a === "emo"){ s.emoji = v; maj(); re() }
-    else if (a === "stk"){ s.stick = v ? {...(s.stick || {a: "rebond", p: "hd", t: "m"}), e: v} : null; maj(i); re() }
+    else if (a === "stk"){ s.stick = v ? {...(s.stick || {a: "rebond", p: "hd", t: "m"}), e: v, w: undefined} : null; maj(i); re() }
     else if (a === "stkA" || a === "stkP" || a === "stkT"){ if (s.stick){ s.stick[{stkA: "a", stkP: "p", stkT: "t"}[a]] = v; maj(i); re() } }
     else if (a === "col"){ s.couleurs = PAL[+v]; maj() }
-    else if (a === "tr"){ s.trans = v; maj(); re(); if (S.scenes[i + 1]) draw(startOf(i + 1) - .3) }
+    else if (a === "tr"){ s.trans = v; maj(); const y = sh.scrollTop; re(); sh.scrollTop = y; if (i > 0){ stop(); play(Math.max(0, startOf(i) - 1)) } }
     else if (a === "mv" || a === "cadre"){ s[a] = v; maj(i); re() }
     else if (a === "vit"){ s.vit = +v; maj(i); re() }
+    else if (a === "surX"){ s.sur = null; maj(i); re() }
     else if (a === "vfx"){ s.fx = v; maj(i); re() }
     else if (a === "cut"){
       const lt = cur - startOf(i), d = +s.duree || 1;
