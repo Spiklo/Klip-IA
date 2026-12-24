@@ -1,0 +1,33 @@
+// Lancer (Playwright requis) : node tests/mannequins.test.cjs [dossier du site]
+// Mannequins IA : total montré avant de payer, plans payés récupérables sans repayer. Tout est simulé, rien n'est dépensé.
+const { chromium } = require("playwright"), assert = require("node:assert/strict"), path = require("node:path"), fs = require("node:fs"), http = require("node:http");
+const site = path.resolve(process.argv[2] || path.join(__dirname, "..")), dos = process.env.CAPTURES;
+const faux = `window.supabase = { createClient: () => { const u = { id: "u1", email: "a@b.fr", user_metadata: {} }, q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { id: "u1" } }), upsert: async () => ({}), insert: async () => ({}) };
+  return { auth: { onAuthStateChange() {}, getSession: async () => ({ data: { session: { user: u, access_token: "t" } } }) }, from: () => q } } }`;
+(async () => {
+  const srv = http.createServer((q, r) => { try { const f = q.url.split("?")[0]; let d = fs.readFileSync(path.join(site, path.normalize(f).replace(/^\/$/, "/index.html"))); if (f === "/") d = String(d).replace("const PY = atelier(", "window.__e = c => eval(c); const PY = atelier("); r.end(d) } catch (e) { r.statusCode = 404; r.end() } }).listen(0);
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } }), recus = [], erreurs = []; let panne = false, actif = false; p.on("pageerror", e => erreurs.push(e.message));
+  const png = Buffer.from(await p.evaluate(() => { const c = document.createElement("canvas"); c.width = 72; c.height = 128; c.getContext("2d").fillRect(0, 0, 72, 128); return c.toDataURL("image/jpeg").split(",")[1] }), "base64");
+  await p.route(/^https:/, r => {
+    const u = r.request().url(), headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }; if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers });
+    if (u.includes("supabase-js")) return r.fulfill({ contentType: "text/javascript", body: faux }); if (!u.includes("klipia-studio")) return r.abort();
+    const d = JSON.parse(r.request().postData()); recus.push(d);
+    if (d.op === "etat") return r.fulfill({ headers, json: { actif, modeles: actif ? [{ id: "mannequin", nom: "Mannequin", type: "video", durees: [5] }] : [] } });
+    if (d.op === "prix") return r.fulfill({ headers, json: { prix: 30, duree: 5 } }); if (d.op === "lancer") return r.fulfill({ headers, json: { suivi: "a/b/requests/1234567" + recus.filter(x => x.op === "lancer").length } });
+    if (d.op === "suivre") return r.fulfill({ headers, json: { fini: true, echec: false } });
+    return panne ? r.fulfill({ status: 502, headers, json: { error: "studio_error" } }) : r.fulfill({ headers, contentType: "image/jpeg", body: png });
+  });
+  const e = f => p.evaluate(x => window.__e(x), f), clic = s => p.evaluate(x => document.querySelector(x).click(), s), dit = t => p.waitForFunction(x => new RegExp(x).test((document.getElementById("mannStat") || {}).textContent), t, { timeout: 30000 }), lances = () => recus.filter(x => x.op === "lancer"), poses = () => e("S.scenes.filter(x => x.mann && media[x.id] && media[x.id].el.naturalWidth === 72).length");
+  await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction(() => /Connecté/.test(document.getElementById("aiState").textContent)); await p.waitForTimeout(300);
+  await e(`(async () => { const c = toile(90, 160); c.getContext("2d").fillRect(0, 0, 90, 160); media[S.scenes[0].id] = {kind: "img", el: await enImage(c)}; vue("resultat") })()`);
+  assert.equal(await p.locator("#mannP").isVisible(), false, "rien de visible quand c'est fermé");
+  actif = true; await e("etatStudio()"); await p.waitForSelector("#mannP:not([hidden])"); await clic('#mannP [data-n="2"]'); await clic('#mannP [data-m="prix"]'); await p.waitForSelector('#mannP [data-m="payer"]');
+  assert.match(await p.textContent("#mannP"), /Payer 0,60/); assert.equal(lances().length, 0, "rien n'est lancé avant l'accord"); if (dos) await p.locator("#mannP").screenshot({ path: path.join(dos, "mannequins.png") });
+  panne = true; await clic('#mannP [data-m="payer"]'); await dit("2 non reçu"); assert.equal(lances().length, 2);
+  for (const l of lances()) { assert.equal(l.modele, "mannequin"); assert.equal(l.accord, 30); assert.match(l.prompt, /adult.*Image 1/s); assert.match(l.image, /^data:image\/jpeg/) }
+  assert.equal(await e("payes().length"), 2, "les plans payés sont gardés"); assert.equal(await e("miens().length"), 1, "la photo du client reste");
+  panne = false; await clic('#mannP [data-m="reprendre"]'); await dit("^2 plan"); assert.equal(lances().length, 2, "reprendre ne repaie pas"); await p.waitForTimeout(300); assert.equal(await poses(), 2);
+  assert.ok(await p.locator('#mannP [data-m="prix"]').count(), "le prix est redemandé la fois suivante"); assert.deepEqual(erreurs, []);
+  await b.close(); srv.close(); console.log("OK : mannequins IA, total accepté avant de payer, plans payés récupérables");
+})().catch(e => { console.error("ÉCHEC :", e); process.exit(1) });

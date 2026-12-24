@@ -51,7 +51,9 @@ Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fon
 
 **Polices** : Google Fonts, cinq polices Fontshare, et import d'un fichier ZIP, TTF, OTF ou WOFF (DaFont). La police importée reste sur l'appareil et n'est pas gardée après fermeture.
 
-**Création payante (`klipia-studio`), fermée par défaut** : Kling, Veo, Seedance, Luma, Pika, Hailuo, images et ElevenLabs par fal.ai. Rien n'est visible ni dépensé sans deux secrets Supabase : `FAL_KEY` et `STUDIO_MEMBRES` (identifiants des comptes autorisés, séparés par des virgules). Le prix est montré, puis accepté, avant chaque lancement. Limites par jour et par compte : 6 plans filmés, 20 images, 5 musiques, 10 voix. Avant d'ouvrir : ajouter fal.ai à la page de confidentialité, puis faire un essai réel (tous les tests actuels simulent fal.ai). Prix dans `index.ts`, à revérifier sur fal.ai.
+**Création payante (`klipia-studio`), fermée par défaut** : Kling, Veo, Seedance, Luma, Pika, Hailuo, images et ElevenLabs par fal.ai. Deux conditions pour l'ouvrir : le secret Supabase `FAL_KEY`, et l'identifiant du compte dans la table `klipia_cfg`, ligne `studio_membres` (séparés par des virgules, lisible par le serveur seulement). Pour fermer : vider cette ligne. Le prix est montré, puis accepté, avant chaque lancement. Limites par jour : 6 plans filmés, 20 images, 5 musiques, 10 voix.
+
+**Mannequins IA** : la photo d'un vêtement sert de référence à MiniMax H3 (`minimax/h3/reference-to-video`, 0,06 $ la seconde en 768P). Le total est accepté avant de payer ; les plans payés restent récupérables 7 jours.
 
 **Barre de lecture** : le petit cercle se glisse pour avancer ou reculer ; un toucher sur la barre et les flèches du clavier marchent aussi.
 
@@ -59,7 +61,7 @@ Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fon
 
 OpenAI arrête ce jour-là les modèles de voix utilisés par `klipia-voice` (`gpt-4o-mini-tts` et `tts-1`). Le remplaçant annoncé, `gpt-realtime-2.1-mini`, passe par une autre interface et coûte plus cher.
 
-Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs`, `node tests/sons.test.cjs`, `node tests/ateliers.test.cjs`, `node tests/studio.test.cjs`, `node tests/consigne.test.cjs`, `PHOTO=portrait.jpg node tests/visage.test.cjs` (Playwright requis)
+Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs`, `node tests/sons.test.cjs`, `node tests/ateliers.test.cjs`, `node tests/studio.test.cjs`, `node tests/mannequins.test.cjs`, `node tests/consigne.test.cjs`, `PHOTO=portrait.jpg node tests/visage.test.cjs` (Playwright requis)
 
 ## Collections du web
 
