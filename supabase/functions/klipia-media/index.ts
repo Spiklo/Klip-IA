@@ -32,6 +32,15 @@ async function cachePut(k: string, items: unknown){
   } catch (_) {}
 }
 
+// Trafic relayé : 500 Mo par jour et 4 Go sur 30 jours, sous les 5 Go gratuits de Supabase. Compteur en panne : refusé
+async function relais(octets: number): Promise<boolean> {
+  try {
+    const { url, key } = SB();
+    const r = await fetch(url + "/rest/v1/rpc/klipia_relais", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: JSON.stringify({ p_ko: Math.ceil(octets / 1000), p_max_jour: 500_000, p_max_mois: 4_000_000 }), signal: AbortSignal.timeout(5000) });
+    if (r.ok) return (await r.json()) === true; console.error("relais_panne", r.status);
+  } catch (e) { console.error("relais_panne", String(e)) }
+  return false;
+}
 // Types : videos (clips filmés), effets (animations), photos, images (dessins et illustrations), music, sfx
 const estVideo = (t: string) => t === "videos" || t === "effets";
 const PAR_PAGE = 60; // Pixabay donne au plus 500 résultats par recherche, soit 8 pages
@@ -264,7 +273,10 @@ Deno.serve(async (req) => {
   if (proxy){
     if (!OK_HOSTS.test(proxy)) return json(req, { error: "forbidden" }, 403);
     const h: Record<string, string> = {}; const rg = req.headers.get("range"); if (rg) h.range = rg;
-    const r = await fetch(proxy, { headers: h });
+    // Vidéo Pixabay : la version légère d'abord (environ trois fois moins de trafic), l'originale si elle n'existe pas
+    const leger = proxy.replace(/^(https:\/\/cdn\.pixabay\.com\/video\/.+)_(large|medium)\.mp4/, "$1_small.mp4");
+    let r = await fetch(leger, { headers: h }); if (!r.ok && leger !== proxy) { await r.body?.cancel(); r = await fetch(proxy, { headers: h }) }
+    if (r.ok && !(await relais(Number(r.headers.get("content-length")) || 5e6))) { await r.body?.cancel(); return json(req, { error: "trafic" }, 429) }
     const out = new Headers(cors(req));
     for (const k of ["content-type", "content-length", "content-range", "accept-ranges"]) { const v = r.headers.get(k); if (v) out.set(k, v) }
     out.set("Cache-Control", "public, max-age=86400");

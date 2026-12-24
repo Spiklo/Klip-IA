@@ -2,7 +2,7 @@
 // Aucune vraie banque n'est appelée : toutes les réponses sont simulées.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-let serveur, urls = [], cache, droits, pixabayKO, inatKO, iconifyKO;
+let serveur, relaisOk, relaisCorps, legerKO, urls = [], cache, droits, pixabayKO, inatKO, iconifyKO;
 const env = { SUPABASE_URL: "http://sb", SUPABASE_SERVICE_ROLE_KEY: "s", PIXABAY_API_KEY: "p", FREESOUND_API_KEY: "f", ANTHROPIC_API_KEY: "a" };
 globalThis.Deno = { env: { get: k => env[k] }, serve: f => { serveur = f } };
 console.log = () => {};
@@ -10,6 +10,8 @@ globalThis.fetch = async (a, o = {}) => {
   const u = String(a); urls.push(u);
   if (u.includes("/auth/v1/user")) return Response.json({ id: "m1" });
   if (u.includes("klipia_members")) return Response.json([{ id: "m1" }]);
+  if (u.includes("klipia_relais")) { relaisCorps = JSON.parse(o.body); return relaisOk === null ? new Response("", { status: 500 }) : Response.json(relaisOk) }
+  if (u.startsWith("https://cdn.pixabay.com/video/")) return legerKO && u.includes("_small") ? new Response("", { status: 404 }) : new Response("film", { headers: { "content-length": "4000001", "content-type": "video/mp4" } });
   if (u.includes("klipia_hit")) return Response.json(droits);
   if (u.includes("klipia_media_cache")) { if (o.method === "POST") cache.push(JSON.parse(o.body)); return Response.json([]) }
   if (u.includes("anthropic.com")) return Response.json({ content: [{ type: "text", text: "beach" }] });
@@ -29,7 +31,7 @@ globalThis.fetch = async (a, o = {}) => {
 await import("../functions/klipia-media/index.ts");
 const appel = async qs => { const r = await serveur(new Request("http://x/?" + qs, { headers: { authorization: "Bearer t" } })); return { s: r.status, d: await r.json() } };
 const vers = h => urls.filter(u => u.includes(h));
-beforeEach(() => { urls = []; cache = []; droits = true; pixabayKO = false; inatKO = false; iconifyKO = false });
+beforeEach(() => { relaisOk = true; relaisCorps = null; legerKO = false; urls = []; cache = []; droits = true; pixabayKO = false; inatKO = false; iconifyKO = false });
 
 test("vidéos : 60 résultats par page et la page demandée est transmise", async () => {
   const { s, d } = await appel("q=beach&type=videos&tr=0&n=150&page=3");
@@ -93,3 +95,10 @@ test("stickers : collections autorisées seulement, un seul dessin par couleur d
 test("stickers : collection en panne, erreur claire et rien en cache", async () => {
   iconifyKO = true; const { s } = await appel("q=cake&type=stickers&tr=0"); assert.equal(s, 502); assert.equal(cache.length, 0);
 });
+const film = "https://cdn.pixabay.com/video/2020/1/1/12-34_medium.mp4", relayer = u => serveur(new Request("http://x/?proxy=" + encodeURIComponent(u)));
+test("relais : version légère, trafic compté", async () => {
+  const r = await relayer(film); assert.equal(r.status, 200); assert.equal(await r.text(), "film");
+  assert.deepEqual(vers("cdn.pixabay.com"), [film.replace("_medium", "_small")]); assert.deepEqual(relaisCorps, { p_ko: 4001, p_max_jour: 500000, p_max_mois: 4000000 });
+});
+test("relais : l'originale si la version légère manque", async () => { legerKO = true; assert.equal((await relayer(film)).status, 200); assert.equal(vers("cdn.pixabay.com")[1], film) });
+test("relais : limite atteinte ou compteur en panne, refusé", async () => { for (relaisOk of [false, null]) assert.equal((await relayer(film)).status, 429) });

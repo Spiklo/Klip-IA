@@ -631,6 +631,7 @@ body.fsOn{overflow:hidden}
 <li><b>Vos fichiers restent chez vous.</b> Vos photos, vidéos et fichiers audio ne quittent pas votre appareil : la vidéo est fabriquée sur votre téléphone ou votre ordinateur. Deux exceptions, seulement si vous le demandez : le partage avec la communauté et la création payante par IA.</li>
 <li><b>Création payante par IA.</b> Réservée aux comptes autorisés. Quand vous acceptez le prix d'une création, la photo choisie et votre texte sont envoyés à fal.ai (États-Unis), qui fait travailler le modèle choisi (MiniMax, Kling, Google, ElevenLabs et autres). fal.ai garde le résultat au moins 7 jours, sous une adresse web difficile à deviner. N'envoyez pas la photo d'une personne sans son accord. Une vidéo réaliste créée par IA doit être signalée comme telle quand vous la publiez.</li>
 <li><b>Fonctions d'IA.</b> Le texte que vous saisissez est envoyé par le serveur de Klip-IA à l'IA Claude (Anthropic, États-Unis) pour produire la réponse, et le texte de la voix off à OpenAI (États-Unis) pour créer la voix, puis n'est pas conservé par Klip-IA. N'y saisissez pas d'informations personnelles sensibles.</li>
+<li><b>Images, vidéos et sons du web.</b> Votre appareil les télécharge directement sur les sites qui les proposent (Pixabay, Pexels, Wikimedia, Freesound, Jamendo, NASA et autres). Comme pour toute page web, ces sites voient votre adresse IP, mais ni vos photos ni votre texte de demande complet.</li>
 <li><b>Limite d'usage.</b> Pour éviter les abus, le serveur compte les demandes par jour à partir d'une empreinte chiffrée et irréversible de votre adresse IP, effacée régulièrement.</li>
 <li><b>Dons.</b> Le paiement se fait sur la page sécurisée de Stripe. Klip-IA ne voit jamais vos coordonnées bancaires.</li>
 <li>Pas de publicité, pas de revente de données, pas de cookies publicitaires ni de mesure d'audience.</li>
@@ -831,10 +832,17 @@ async function findMedia(q, type, n, o = {}){
   const l = Array.isArray(d.items) ? d.items : []; return o.libre || /\b(space|spac\w+|rockets?|planets?|earth|moon|mars|astronauts?|galax\w+|nebula|satellites?|nasa|solar|orbit|cosmos|univers\w*|stars?|shuttle|launch|aurora|telescope)\b/i.test(q) ? l : l.filter(x => x.source !== "NASA");
 }
 const proxied = u => API + "/klipia-media?proxy=" + encodeURIComponent(u);
+// La source d'abord, sans passer par le serveur (son trafic gratuit est limité). Un site qui refuse est retenu : il passe par le relais
+const refus = new Set();
+async function enDirect(url, signal){
+  let h = ""; try { h = new URL(url).hostname } catch(e){} if (!h || refus.has(h)) return null;
+  try { const r = await fetch(url, {signal, credentials: "omit", referrerPolicy: "origin"}); if (r.ok) return r } catch(e){ if (signal.aborted) throw e; refus.add(h) }
+  return null;
+}
 // Téléchargement complet d'un fichier avant de l'utiliser
 async function dl(url, ms){
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 90000);
-  try { const r = await fetch(/^https:\/\/upload\.wikimedia\.org\//.test(url) ? url : proxied(url), {signal: ctl.signal}); if (!r.ok) throw {code: "dl"}; const b = await r.blob(); if (!b.size) throw {code: "dl"}; return b }
+  try { let r = await enDirect(url, ctl.signal); if (!r) r = await fetch(proxied(url), {signal: ctl.signal}); if (!r.ok) throw {code: "dl"}; const b = await r.blob(); if (!b.size) throw {code: "dl"}; return b }
   finally { clearTimeout(t) }
 }
 const blobs = {};
