@@ -777,7 +777,7 @@ async function relire(textes, sujet, marque, max){
 ${JSON.stringify(Object.fromEntries(l))}
 >>>
 Demande du client : <<< ${String(sujet).slice(0, 1500)} >>>
-Corrige l'orthographe, les accords, les accents, la conjugaison, la ponctuation et les tournures maladroites ou incomplètes. Chaque "dit" et chaque phrase de "description" est une phrase entière et naturelle, qui se comprend à l'oreille. Un "detail" est un groupe de mots correct, avec ses mots de liaison. Garde le sens, le ton et l'ordre. N'ajoute aucune information, ne change ni nom, ni marque${marque ? ` (« ${marque} »)` : ""}, ni référence, ni nombre. Les noms et les nombres dits par la voix sont ceux de l'écran.${max && n > max ? ` L'ensemble des "dit" est trop long (${n} mots) : raccourcis-le à ${max} mots au plus, sans couper une phrase.` : ""}
+Corrige l'orthographe, les accords, les accents, la conjugaison, la ponctuation et les tournures maladroites ou incomplètes. Reprends chaque adjectif et chaque participe un par un : à quel nom se rapporte-t-il, ce nom est-il masculin ou féminin, singulier ou pluriel ? Supprime les répétitions lourdes. Chaque "dit" et chaque phrase de "description" est une phrase entière et naturelle, qui se comprend à l'oreille. Un "detail" est un groupe de mots correct, avec ses mots de liaison. Garde le sens, le ton et l'ordre. N'ajoute aucune information, ne change ni nom, ni marque${marque ? ` (« ${marque} »)` : ""}, ni référence, ni nombre. Les noms et les nombres dits par la voix sont ceux de l'écran.${max && n > max ? ` L'ensemble des "dit" est trop long (${n} mots) : raccourcis-le à ${max} mots au plus, sans couper une phrase.` : ""}
 Réponds uniquement avec ce JSON, les mêmes clés, et seulement les textes que tu changes : {"textes":{"cle":"texte corrigé"}}`);
   for (const [k, avant] of l){
     const t = String(d && d.textes && d.textes[k] || "").trim(), a = String(avant).trim(); if (!t || t === a || dictes.includes(a.toLowerCase())) continue;
@@ -927,13 +927,24 @@ function lienPixabay(txt){
   const se = path.match(/^search\/(.+)$/); if (se) return {type, q: se[1].replace(/[-+]/g, " "), page: +qs.get("pagi") || +qs.get("page") || 1};
   return {type, page: Math.max(1, Math.min(20, +qs.get("page") || +qs.get("pagi") || 1))};
 }
+async function commons(q){
+  const d = await duWeb("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({action: "query", format: "json", origin: "*", generator: "search", gsrnamespace: "6", gsrlimit: "30", gsrsearch: "filetype:video " + q, prop: "videoinfo", viprop: "url|size|extmetadata|derivatives", viurlwidth: "320"}), "json"), txt = (h, n = 80) => { const t = new DOMParser().parseFromString(String(h || ""), "text/html"); return t.body.textContent.trim().slice(0, n) };
+  return Object.values((d.query && d.query.pages) || {}).sort((a, b) => a.index - b.index).map(p => {
+    const v = (p.videoinfo || [])[0]; if (!v) return null; const m = v.extmetadata || {}, lic = txt(m.LicenseShortName && m.LicenseShortName.value), libre = /^(public domain|cc0|pdm?\b)/i.test(lic);
+    if (!libre && !/^cc by \d/i.test(lic)) return null; if (v.duration && v.duration > 180) return null;
+    const f = (v.derivatives || []).filter(x => /^https:\/\/upload\.wikimedia\.org\//.test(x.src || "") && x.height >= 360 && x.height <= 720 && /mp4|vp9|webm/i.test(x.type || "")).sort((a, b) => /mp4/i.test(b.type) - /mp4/i.test(a.type) || b.height - a.height)[0]; if (!f) return null;
+    return {id: "wm" + p.pageid, url: f.src, w: f.width, h: f.height, dur: v.duration || 0, poster: v.thumburl || "", titre: String(p.title || "").replace(/^File:|\.\w+$/g, ""), tags: (String(p.title || "").replace(/^File:|\.\w+$/g, "") + " " + txt(m.Categories && m.Categories.value, 200)).trim(), auteur: txt(m.Artist && m.Artist.value), page: v.descriptionurl || "", source: "Wikimedia", licence: lic, credit: !libre};
+  }).filter(Boolean);
+}
 async function findMedia(q, type, n, o = {}){
+  // Un lieu précis est rare dans les banques : Wikimedia Commons est interrogé en plus
+  const w = lieu && type === "videos" && nomme(q, lieu.noms) ? commons(q).catch(() => []) : [];
   const r = await fetch(API + "/klipia-media?q=" + encodeURIComponent(q) + "&type=" + type + "&orientation=" + oriNow() + "&n=" + (n || 20) + (o.page > 1 ? "&page=" + o.page : "") + (o.en ? "&tr=0" : ""), {headers: await authH()});
   let d = {}; try { d = await r.json() } catch(e){}
   if (!r.ok) throw {code: d.error || "media_error"};
   lastMediaQ = String(d.q || "");
   // La NASA répond à tout avec ses fusées : « runway » (podium) donnait une navette. Elle ne sert que pour l'espace et la Terre
-  const l = Array.isArray(d.items) ? d.items : []; return o.libre || /\b(space|spac\w+|rockets?|planets?|earth|moon|mars|astronauts?|galax\w+|nebula|satellites?|nasa|solar|orbit|cosmos|univers\w*|stars?|shuttle|launch|aurora|telescope)\b/i.test(q) ? l : l.filter(x => x.source !== "NASA");
+  const l = (Array.isArray(d.items) ? d.items : []).concat(await w); return o.libre || /\b(space|spac\w+|rockets?|planets?|earth|moon|mars|astronauts?|galax\w+|nebula|satellites?|nasa|solar|orbit|cosmos|univers\w*|stars?|shuttle|launch|aurora|telescope)\b/i.test(q) ? l : l.filter(x => x.source !== "NASA");
 }
 const proxied = u => API + "/klipia-media?proxy=" + encodeURIComponent(u);
 // La source d'abord, sans passer par le serveur (son trafic gratuit est limité). Un site qui refuse est retenu : il passe par le relais
@@ -992,29 +1003,35 @@ function pertinence(q, x){
   return m.filter(a).length / m.length * (a(m[0]) ? 1 : .4); // sans le sujet principal, le média est hors sujet
 }
 async function poserClip(sc, it, type, q){
-  sc.clip = {url: it.url, id: String(it.id || ""), kind: type === "photos" ? "photo" : "video", auteur: String(it.auteur || ""), source: String(it.source || ""), page: String(it.page || ""), q};
+  sc.clip = {url: it.url, id: String(it.id || ""), kind: type === "photos" ? "photo" : "video", auteur: String(it.auteur || ""), source: String(it.source || ""), page: String(it.page || ""), q, tags: String(it.tags || "").slice(0, 160), titre: String(it.titre || "").slice(0, 80), licence: String(it.licence || ""), credit: !!it.credit};
   marquerVu(it.id);
   delete media[sc.id];
   try { await loadClip(sc) } catch(e){ sc.clip = null; throw {code: "dl"} }
   save(); renderMeta();
 }
 // L'IA relit la demande du client et choisit, pour chaque plan, les vidéos qui la montrent vraiment ; elle peut toutes les refuser
-const permis = x => strict !== "tenue" || !AUTRE_TENUE.test(String(x.tags || "") + " " + String(x.titre || ""));
+// Un lieu réel nommé par le client : une image n'est gardée que si son titre ou ses étiquettes nomment ce lieu, et pas un homonyme (Algiers, à La Nouvelle-Orléans)
+let lieu = null, sansPhoto = false; // pendant la création et les ajouts de plans
+const plat = t => " " + String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim() + " ", nomme = (t, l) => { const x = plat(t); return (l || []).some(n => plat(n).length > 3 && x.includes(plat(n))) };
+const prouve = (x, q) => { if (!lieu || (!lieu.sujet && !nomme(q, lieu.noms))) return true; const t = [x.tags, x.titre, x.page].join(" "); return nomme(t, lieu.noms) && !nomme(t, lieu.autres) };
+const lirePlace = (l, sujet) => { const li = v => (Array.isArray(v) ? v : []).map(n => String(n || "").trim().slice(0, 40)).filter(Boolean).slice(0, 8), nom = String(l && l.nom || "").trim().slice(0, 60); if (!nom) return null; const noms = [...new Set([nom, ...li(l.noms)])]; return nomme(sujet, noms) ? {nom, noms, en: li(l.noms)[0] || nom, autres: li(l.autres).filter(n => !nomme(sujet, [n]) && !noms.some(m => nomme(n, [m]) && nomme(m, [n]))), sujet: l.sujet === true} : null };
+const SANS_PHOTO = /\b(0|z[ée]ro|aucune?s?|sans|pas (?:une seule|d['’e]))\s*(images?|photos?)\s+(fixes?|immobiles?)|\b(?:que des|uniquement (?:des|de)|seulement (?:des|de))\s+(?:vraies?\s+)?vid[ée]os\b|\b(?:sans|aucune)\s+photos?\b/i;
+const permis = (x, q = "") => prouve(x, q) && (strict !== "tenue" || !AUTRE_TENUE.test(String(x.tags || "") + " " + String(x.titre || "")));
 async function trier(sujet, list){
-  const cand = {}, tout = {}, general = [], cherche = async (q, type) => (await findMedia(q, type, 30, {en: true}).catch(() => [])).filter(x => x.url && x.tags && permis(x)).map(x => ({...x, type, s: pertinence(q, x)})).sort((a, b) => b.s - a.s);
-  const coller = (p, l, n) => l.filter(x => !Object.values(tout).some(y => y.url === x.url)).slice(0, n).map((x, k) => { const c = p + "abcdefghijkl"[k]; tout[c] = x; return c });
-  const res = await parLots(list, 4, async sc => { const q = sc.visuel || "", l = q ? await cherche(q, "videos") : []; return l.filter(x => x.s >= .5).length < 2 && q ? [...l.slice(0, 5), ...(await cherche(q, "photos")).slice(0, 4)] : l });
-  list.forEach((sc, i) => cand[i + 1] = coller(i + 1, res[i] || [], 8)); if (S.sujetEn) general.push(...coller("s", await cherche(S.sujetEn, "videos"), 12));
+  const cand = {}, tout = {}, general = [], cherche = async (q, type) => (await findMedia(q, type, 30, {en: true}).catch(() => [])).filter(x => x.url && x.tags && permis(x, q)).map(x => ({...x, type, s: pertinence(q, x)})).sort((a, b) => b.s - a.s);
+  const coller = (p, l, n) => l.filter(x => p !== "s" || !Object.values(tout).some(y => y.url === x.url)).slice(0, n).map((x, k) => { const c = p + "abcdefghijkl"[k]; tout[c] = x; return c });
+  const res = await parLots(list, 4, async sc => { const q = sc.visuel || "", l = q ? await cherche(q, "videos") : []; return l.filter(x => x.s >= .5).length < 2 && q && !sansPhoto ? [...l.slice(0, 5), ...(await cherche(q, "photos")).slice(0, 4)] : l });
+  list.forEach((sc, i) => cand[i + 1] = coller(i + 1, res[i] || [], 8)); if (S.sujetEn) general.push(...coller(lieu && lieu.sujet ? "l" : "s", await cherche(S.sujetEn, "videos"), 12));
   if (!Object.keys(tout).length) return null;
   const dire = l => l.map(c => c + " : " + motsEn(tout[c].tags).slice(0, 14).join(" ")).join("\n") || "(rien)";
   const p = await sample.json(`Un client a commandé cette vidéo :
 <<<
 ${String(sujet).slice(0, 3000)}
 >>>
-Voici, pour chaque plan, des vidéos de banque décrites par leurs mots-clés. Pour chaque plan, garde celles qui montrent vraiment ce que le client demande, la meilleure en premier. Sois sévère : refuse un autre sujet, un autre lieu, une autre action, ou un mot pris dans un autre sens (une piste d'avion n'est pas un podium de mode). Si le titre à l'écran nomme une chose visible, l'image doit la montrer : pas de robe noire sous « robe à fleurs ». Mieux vaut une liste vide qu'une image hors sujet.${strict ? " Le client présente SON produit avec ses propres photos : refuse toute image qui montre un autre produit du même genre, porté ou non. Accepte seulement un lieu, un décor ou une ambiance qu'il cite." : ""}
+Voici, pour chaque plan, des vidéos de banque décrites par leurs mots-clés. Pour chaque plan, garde celles qui montrent vraiment ce que le client demande, la meilleure en premier. Sois sévère : refuse un autre sujet, un autre lieu${lieu ? ` (« ${lieu.nom} » : jamais une autre ville ni un autre pays)` : ""}, une vue satellite ou une image d'archives s'il n'en demande pas, une autre action, ou un mot pris dans un autre sens (une piste d'avion n'est pas un podium de mode). Si le titre à l'écran nomme une chose visible, l'image doit la montrer : pas de robe noire sous « robe à fleurs ». Mieux vaut une liste vide qu'une image hors sujet.${strict ? " Le client présente SON produit avec ses propres photos : refuse toute image qui montre un autre produit du même genre, porté ou non. Accepte seulement un lieu, un décor ou une ambiance qu'il cite." : ""}
 ${list.map((sc, i) => `Plan ${i + 1}, « ${sc.dem || sc.texte || ""} »${sc.gros ? `, titre à l'écran « ${sc.gros} »` : ""}, cherché avec "${sc.visuel}" :\n${dire(cand[i + 1])}`).join("\n")}
-Vidéos générales sur le sujet :\n${dire(general)}
-Réponds uniquement avec ce JSON : {"choix":{"1":["1b","1a"],"2":[]},"general":["sa"]}`);
+Vidéos générales sur le sujet${lieu && lieu.sujet ? ` (dans "general", garde toutes celles qui montrent bien ${lieu.nom}, même déjà choisies plus haut)` : ""} :\n${dire(general)}
+Réponds uniquement avec ce JSON : {"choix":{"1":["1b","1a"],"2":[]},"general":["${lieu && lieu.sujet ? "la" : "sa"}"]}`);
   if (!p || !p.choix || typeof p.choix !== "object") return null;
   const lire = l => (Array.isArray(l) ? l : []).map(c => tout[String(c)]).filter(Boolean);
   return {plans: list.map((_, i) => lire(p.choix[i + 1])), general: lire(p.general)};
@@ -1023,12 +1040,12 @@ async function parLots(l, n, f){ const out = []; let k = 0; await Promise.all(Ar
 // Cherche un média vraiment lié à la demande ; essaie une recherche plus courte si besoin
 async function mediaPour(sc, q, type, loose, en = q === sc.visuel){
   const w = String(q || "").trim().split(/\s+/).filter(Boolean).slice(0, 4), utiles = w.filter(x => !VAGUES.has(x.toLowerCase())), ori = oriNow();
-  const chercher = async e => (await findMedia(e, type, 30, {en})).filter(permis).map(x => ({...x, score: (en ? pertinence(e, x) : x.score || 0) - (en && x.w && x.h && (ori === "portrait" ? x.w > x.h : ori === "landscape" && x.h > x.w) ? .1 : 0)})).sort((a, b) => b.score - a.score);
-  const u = usedSet(sc), l1 = w.length ? await chercher(w.join(" ")) : []; let l2 = [], it = choisir(l1, .85, u);
-  if (!it && utiles.length > 2){ l2 = await chercher(utiles.slice(0, 2).join(" ")); it = choisir(l2, .85, u) }
+  const chercher = async e => (await findMedia(e, type, 30, {en})).filter(x => permis(x, e)).map(x => ({...x, score: (en ? pertinence(e, x) : x.score || 0) - (en && x.w && x.h && (ori === "portrait" ? x.w > x.h : ori === "landscape" && x.h > x.w) ? .1 : 0)})).sort((a, b) => b.score - a.score);
+  const l1 = w.length ? await chercher(w.join(" ")) : []; let u = usedSet(sc), l2 = [], it = choisir(l1, .85, u);
+  if (!it && utiles.length > 2){ l2 = await chercher(utiles.slice(0, 2).join(" ")); u = usedSet(sc); it = choisir(l2, .85, u) }
   if (!it) it = choisir(l1, .5, u);
   if (!it && loose) it = choisir(l2.concat(l1), .23, u);
-  if (!it) throw {code: "empty"};
+  if (!it || (sansPhoto && type === "photos")) throw {code: "empty"};
   await poserClip(sc, it, type, q);
 }
 const clipPour = (sc, q, loose, en) => mediaPour(sc, q, "videos", loose, en);
@@ -1317,10 +1334,10 @@ const DECORS = [["Défilé", "fashion show runway"], ["Studio", "studio backgrou
 const errPhoto = e => e && e.code === "sujet" ? "Le sujet n'est pas assez net pour enlever le fond de cette photo." : e && e.code === "empty" ? "Aucun décor trouvé, essayez un autre mot." : e && e.code === "grande" ? "Cette photo est déjà assez grande." : e && e.code === "calcul" ? "Cette photo n'a pas pu être traitée, essayez-en une autre." : "L'outil n'a pas pu se charger, réessayez avec une bonne connexion.";
 // Un plan filmé trop long devient deux plans différents sur le même sujet
 async function couperLongs(){
-  const lim = Math.max(4.5, (STYLES[S.montage] || STYLES.naturel).plan * 1.6), l = S.fidele ? [] : S.scenes.filter(x => !x.kind && x.visuel && media[x.id] && media[x.id].stock && x.duree > lim).slice(0, Math.max(0, 20 - S.scenes.length));
+  const lim = Math.max(4.5, (STYLES[S.montage] || STYLES.naturel).plan * 1.6), l = S.fidele || (S.lieu && S.lieu.sujet) ? [] : S.scenes.filter(x => !x.kind && x.visuel && media[x.id] && media[x.id].stock && x.duree > lim).slice(0, Math.max(0, 20 - S.scenes.length));
   await Promise.all(l.map(async x => { const c = {...x, id: rid(), gros: "", texte: "", clip: null}; S.scenes.splice(S.scenes.indexOf(x) + 1, 0, c); let ok = false; for (const v of new Set([x.visuel, ...S.scenes.map(y => y.visuel)].filter(Boolean).slice(0, 6))){ c.visuel = v; if (ok = await clipPour(c, v).then(() => true, () => false)) break } if (!ok) return S.scenes.splice(S.scenes.indexOf(c), 1); x.duree = c.duree = x.duree / 2; x.poids = c.poids = x.poids / 2 }));
   // Encore trop long : le même plan continue en gros plan, sans nouvelle recherche qui pourrait sortir du sujet
-  for (const x of S.scenes.filter(x => !x.kind && !x.mise && !x.gp && media[x.id] && media[x.id].stock && x.duree > 3.4)){ if (S.scenes.length >= 24) break; x.duree /= 2; x.poids /= 2; const c = {...x, id: rid(), gros: "", texte: "", stick: null, son: "aucun", gp: true, off: (+x.off || 0) + x.duree, trans: "coupe"}; media[c.id] = media[x.id]; S.scenes.splice(S.scenes.indexOf(x) + 1, 0, c) }
+  for (const x of S.scenes.filter(x => !x.kind && !x.mise && !x.gp && media[x.id] && media[x.id].stock && x.duree > (S.lieu && S.lieu.sujet ? 5 : 3.4))){ if (S.scenes.length >= 24) break; x.duree /= 2; x.poids /= 2; const c = {...x, id: rid(), gros: "", texte: "", stick: null, son: "aucun", gp: true, off: (+x.off || 0) + x.duree, trans: "coupe"}; media[c.id] = media[x.id]; S.scenes.splice(S.scenes.indexOf(x) + 1, 0, c) }
 }
 
 // Musique réelle et effets sonores réels, téléchargés et prêts avant la lecture
@@ -1399,7 +1416,7 @@ async function musiqueWeb(mots, mood, demande){
     const used = new Set(musInfo ? [musInfo.url] : []);
     for (let k = 0; k < 3; k++){
       const libres = l.filter(x => !used.has(x.it.url)), pres = libres.filter(x => x.n >= libres[0].n - .15), frais = pres.filter(x => !vus.includes(x.it.id)), choix = frais.length ? frais : pres; if (!choix.length) break; const {it} = musExige ? libres[0] : choix[Math.floor(Math.random() * choix.length)]; used.add(it.url);
-      try { await poserMusique(it); musRepli = !p && bouts.length > 0; if (playing) startMusic(); return true } catch(e){}
+      try { await poserMusique(it); musRepli = musExige && !p && bouts.length > 0; if (playing) startMusic(); return true } catch(e){}
     }
   }
   musRepli = musExige; return false;
@@ -1843,6 +1860,21 @@ function paintDetoure(m, s, lt, d, W, H){
   if (!m.coupe){ const o = cx.createRadialGradient(0, 0, 0, 0, 0, 1); o.addColorStop(0, "#0008"); o.addColorStop(1, "#0000"); cx.save(); cx.translate(x, bas); cx.scale(w * r * .5, H * .022); cx.fillStyle = o; cx.fillRect(-1, -1, 2, 2); cx.restore() }
   try { cx.drawImage(el, x - w * r / 2, bas - h * r, w * r, h * r) } catch(e){}
 }
+// Un clip large recadré en hauteur garde son sujet à l'écran : la bande la plus nette et la plus détaillée de l'image (un minaret, une personne devant une foule floue), suivie doucement si elle bouge
+const visee = new Map(); let toileVisee = null;
+function viser(el, s, lt, part){
+  let v = visee.get(s.id); if (v && v.el === el && lt >= v.t && lt - v.t < .3) return v.x;
+  try {
+    const w = 160, h = 90, k = toileVisee || (toileVisee = toile(w, h)), g = k.getContext("2d", {willReadFrequently: true}); g.drawImage(el, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, L = new Float32Array(w * h), c = new Float32Array(w + 1);
+    for (let i = 0; i < L.length; i++) L[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11;
+    for (let x = 1; x < w - 1; x++){ let e = 0; for (let y = 4; y < h * .78; y++){ const i = y * w + x; e += Math.min(60, Math.abs(4 * L[i] - L[i - 1] - L[i + 1] - L[i - w] - L[i + w])) * (y < h * .66 ? 1 : .5) } c[x + 1] = c[x] + e } c[w] = c[w - 1];
+    // Bandes noires de chaque côté de certains clips : jamais montrées
+    const noir = x => { for (let y = 5; y < h - 5; y += 4) if (L[y * w + x] > 14) return false; return true }; let g0 = 0, d0 = w; while (g0 < w * .2 && noir(g0)) g0++; while (d0 > w * .8 && noir(d0 - 1)) d0--; if (g0) g0++; if (d0 < w) d0--;
+    const n = Math.max(8, Math.round(w * part)), som = a => { let t = 0; for (let x = a; x < a + n; x++) t += (c[x + 1] - c[x]) * (.55 + .45 * Math.sin(Math.PI * (x - a + .5) / n)); return t * (1 - .15 * Math.abs((a + n / 2) / w - .5)) }; let m = 0, b = 0; if (d0 - g0 < n){ g0 = 0; d0 = w } for (let a = g0; a + n <= d0; a++){ const e = som(a); if (e > m){ m = e; b = a } }
+    const cible = (b + n / 2) / w; if (!v || v.el !== el || lt < v.t || lt - v.t > 1.5) v = {el, x: cible, but: cible}; else { const a0 = Math.max(0, Math.min(w - n, Math.round(v.but * w - n / 2))); if (m > som(a0) * 1.06) v.but = cible; const p = .16 * (lt - v.t); v.x += Math.max(-p, Math.min(p, v.but - v.x)) } v.min = (g0 + n / 2) / w; v.max = (d0 - n / 2) / w; v.x = Math.max(v.min, Math.min(v.max, v.x));
+    v.t = lt; visee.set(s.id, v); return v.x;
+  } catch(e){ return .5 }
+}
 function paintScene(i, lt, d, alpha){
   const s = S.scenes[i]; if (!s) return;
   if (estWeb(s.filtre) && cx !== (caches[0] || {}).o){ const c0 = hors(0, () => { paintScene(i, lt, d, 1) }); cx.globalAlpha = alpha; cx.drawImage(c0, 0, 0); cx.globalAlpha = 1; return }
@@ -1863,7 +1895,9 @@ function paintScene(i, lt, d, alpha){
       const pose = r => { const w = iw * r, h = ih * r; try { cx.drawImage(el, (W - w) / 2 + px * Math.max(0, w - W) * .8, (H - h) / 2 + py * Math.max(0, h - H) * .8, w, h) } catch(e){} };
       if (parcours){ const r = H / ih, e = q * q * (3 - 2 * q), k = mv === "gauche" || mv === "recule" ? 1 - e : e; try { cx.drawImage(el, (W - iw * r) * k, 0, iw * r, H) } catch(e){} }
       else if (entier){ fondFlou(el, iw, ih, W, H); cx.save(); cx.shadowColor = "#0009"; cx.shadowBlur = W * .04; pose(Math.min(W / iw, H / ih) * (.94 + (z - 1) * .5)); cx.restore() }
-      else if (s.gp){ const r = Math.max(W / iw, H / ih) * (1.5 + .12 * q), w = iw * r, h = ih * r; try { cx.drawImage(el, (W - w) / 2, (H - h) * (s.gp === 2 ? .72 : .16), w, h) } catch(e){} }
+      else if (s.gp){ const r = Math.max(W / iw, H / ih) * (1.5 + .12 * q), w = iw * r, h = ih * r; try { cx.drawImage(el, m.stock && m.kind === "video" ? Math.max(W - w, Math.min(0, W / 2 - w * viser(el, s, lt, W / w))) : (W - w) / 2, (H - h) * (s.gp === 2 ? .72 : .16), w, h) } catch(e){} }
+      // Clip de banque plus large que l'écran : cadré sur son sujet, avec un très léger mouvement
+      else if (m.stock && m.kind === "video" && large > 1.25 && s.cadre !== "plein"){ const r = Math.max(W / iw, H / ih) * z, w = iw * r, h = ih * r, f = viser(el, s, lt, W / w), b = visee.get(s.id) || {min: 0, max: 1}, x = W / 2 - w * Math.max(b.min, Math.min(b.max, f - px * .02)); try { cx.drawImage(el, Math.max(W - w, Math.min(0, x)), (H - h) / 2 + py * Math.max(0, h - H) * .8, w, h) } catch(e){} }
       else pose(Math.max(W / iw, H / ih) * z);
       if ((S.style && S.style !== "aucun" && s.texte) || (s.gros && S.gros !== false)){ const sh = cx.createLinearGradient(0, H * .4, 0, H); sh.addColorStop(0, "#0000"); sh.addColorStop(1, "#000a"); cx.fillStyle = sh; cx.fillRect(0, 0, W, H) }
     }
@@ -2324,6 +2358,8 @@ async function setVoice(blob, nom, ia){
 $("voiceIn").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; setVoice(f, "Votre voix : " + f.name) };
 const VOIX_F = ["marin", "coral", "shimmer", "sage", "nova"], VOIX_H = ["cedar", "ash", "onyx", "echo", "verse"];
 // Une voix adaptée à la vidéo, et jamais deux fois la même de suite quand le client laisse choisir
+// « voix d'homme » ou « voix féminine » écrit dans la demande passe avant tout
+const voixDite = t => { const m = String(t).match(/(?:voix|vocale?|narrat\w+|commentaire)[^.!?]{0,25}?\b(hommes?|masculine?|femmes?|f[ée]minine?)\b/i); return !m ? "" : /^(h|m)/i.test(m[1]) ? "h" : "f" };
 function choisirVoix(v, genre){
   let der = ""; try { der = localStorage.getItem("klipia.voix") || "" } catch(e){}
   const l = genre === "f" ? VOIX_F : genre === "h" ? VOIX_H : VOIX_H.includes(v) ? VOIX_H : VOIX_F, ok = l.filter(x => x !== der); if (!l.includes(v) || v === der) v = ok[Math.floor(Math.random() * ok.length)];
@@ -2459,10 +2495,11 @@ ${$("ton").value === "Selon la demande" ? "Déduis l'ambiance de sa demande" : "
 Sa demande passe avant tout : montre exactement les personnes, les objets, le lieu et les actions qu'il cite, dans l'ordre qu'il donne. N'ajoute ni conseil, ni astuce, ni promotion s'il n'en demande pas. S'il décrit des images, filme ces images. S'il donne un texte à dire ou à afficher, reprends-le mot pour mot.
 Commence par "compris" : ce qu'il veut voir, en une phrase simple qui s'adresse à lui. Puis "limite" : ce qu'il demande et qu'une banque de vidéos gratuite ne peut pas montrer (ses vêtements portés par un mannequin filmé, une personne précise, un lieu privé…), en une phrase simple ; vide si tout est possible.${mes.length ? "" : " S'il parle de sa marque ou de ses produits, dis-lui d'ajouter ses photos pour les voir dans la vidéo."}
 ${mes.length ? `Mets "produit" à true si ses photos montrent ce qu'il vend ou présente (vêtement, plat, bijou, objet, logement…). Dans ce cas ses photos portent toute la vidéo : aucun plan filmé ne montre un autre produit du même genre, ni un mannequin habillé autrement. Un plan filmé montre seulement un lieu, un décor ou une ambiance qu'il cite ; toutes les autres scènes ont "visuels":[] et montreront ses photos. Dis dans "limite" ce qui est remplacé par ses photos.` : `S'il demande des mannequins ou de vraies personnes, chaque plan filmé montre une personne, et le premier mot de la recherche la désigne.`} Une époque citée pour la musique ne concerne que la musique.
+S'il nomme un lieu réel (ville, pays, région, monument), remplis "lieu" : "nom" tel qu'il l'écrit, "noms" ses autres noms, l'anglais en premier, "autres" les lieux qui portent le même nom ailleurs, "sujet" à true si la vidéo parle surtout de ce lieu. Alors chaque recherche qui montre ce lieu contient son nom anglais, ex. "lisbon tram". Aucun fait sur ce lieu (prix, horaire, date, chiffre, avis) s'il ne l'a pas donné. Sans lieu réel nommé : "lieu":null.
 N'invente rien qu'il n'a pas dit : ni ville, ni marque, ni nom, ni prix, ni histoire. S'il ne donne qu'une phrase ou un slogan, reste sur ce sujet précis. ${REGLE_FIDELE} ${REGLE_ECRITURE} Ce qui est impossible va dans "limite". Les titres reprennent ses mots, sans slogan inventé.
 S'il énumère des plans ou des textes, fais une scène par élément, dans son ordre, sans en oublier. Sinon écris ${sec <= 15 ? "4 à 5" : sec <= 30 ? "6 à 7" : "8 à 10"} scènes. Pour chacune :
 - "demande" : ce que cette scène montre de SA demande, 3 à 8 mots qui se comprennent seuls. Seulement ce qui se voit : jamais la musique, la voix ni la durée. Une scène que rien dans sa demande ne justifie est interdite.
-- "dit" : la phrase lue par la voix pendant cette scène, naturelle et vivante. Toutes les phrases ensemble font environ ${Math.round((sec - 3) * 2.05)} mots, jamais plus. Laisse "dit" vide partout si une voix n'apporte rien (défilé, danse, ambiance, clip musical) ou s'il n'en veut pas${etat.voix === null ? " : ICI IL N'EN VEUT PAS" : ""}.
+- "dit" : la phrase lue par la voix pendant cette scène, naturelle et vivante. Toutes les phrases ensemble font environ ${Math.round((sec - 3) * 2.05)} mots, jamais plus. Laisse "dit" vide partout si une voix n'apporte rien (défilé, danse, clip musical) ou s'il n'en veut pas${etat.voix === null ? " : ICI IL N'EN VEUT PAS" : ""}.
 - "texte" : le sous-titre, 10 mots au maximum.
 - "gros" : un grand titre de 2 à 4 mots, sur 3 scènes au maximum dont la première ; vide ailleurs. S'il donne des textes à afficher, mets-les tous ici, mot pour mot, un par scène, jusqu'à 8 mots. L'image doit montrer ce que dit le titre${mes.length ? " : le nom d'un de ses produits va sur la fiche de sa photo, jamais sur un plan filmé" : ""}.
 - "mise" : la mise en page. "film" = plan filmé plein écran.${mes.length ? ` "fiche" = une photo du client dans une arche de couleur, avec "nom" (nom du produit, seulement s'il le donne) et "detail" (3 à 5 mots repris de sa demande, sinon vide).${mes.length > 3 ? ` "mur" = toutes ses photos qui défilent, avec "gros".` : ""}` : ""} "fin" = écran final avec la marque dans "nom", le slogan ou la collection dans "gros", une phrase dans "detail" et l'invitation dans "texte" ; seulement s'il cite une marque ou une boutique.${mes.length ? ` S'il présente des produits, une marque ou une collection : montage "affiche", des plans filmés, une fiche par photo jusqu'à 4,${mes.length > 3 ? " un mur," : ""} puis la fin.` : ""}
@@ -2471,7 +2508,7 @@ S'il énumère des plans ou des textes, fais une scène par élément, dans son 
 - "montage" : le style qui va avec sa demande ; "affiche" = titres sur étiquettes penchées, couleurs franches ; ${REGLE_STYLE}
 - "duree" en secondes ; la somme fait ${sec}.
 Réponds uniquement avec ce JSON :
-{"compris":"...","limite":"",${mes.length ? '"produit":true,' : ""}"titre":"titre court","marque":"nom de sa marque s'il le donne, sinon vide","palette":["#rrggbb","#rrggbb","#rrggbb","#rrggbb"],"montage":"${Object.keys(STYLES).join("|")}","sujetEn":"sujet principal en 2 mots anglais","voix":"${[...VOIX_F, ...VOIX_H].join("|")}","jeu":"comment la voix doit jouer ce texte, 10 mots","scenes":[{"demande":"...","mise":"film","nom":"","detail":"","dit":"...","texte":"...","gros":"...","visuels":["...","..."],"duree":4}],"description":"1 à 2 phrases à publier","hashtags":["#..."],"musique":"${MUS_AMB.join("|")}","musiqueMots":"genre en 1 ou 2 mots ANGLAIS, puis une virgule et l'ambiance ; ex. années 70 : disco funk, groovy"}
+{"compris":"...","limite":"","lieu":null ou {"nom":"","noms":[""],"autres":[""],"sujet":true},${mes.length ? '"produit":true,' : ""}"titre":"titre court","marque":"nom de sa marque s'il le donne, sinon vide","palette":["#rrggbb","#rrggbb","#rrggbb","#rrggbb"],"montage":"${Object.keys(STYLES).join("|")}","sujetEn":"sujet principal en 2 mots anglais","voix":"${[...VOIX_F, ...VOIX_H].join("|")}","jeu":"comment la voix doit jouer ce texte, 10 mots","scenes":[{"demande":"...","mise":"film","nom":"","detail":"","dit":"...","texte":"...","gros":"...","visuels":["...","..."],"duree":4}],"description":"1 à 2 phrases à publier","hashtags":["#..."],"musique":"${MUS_AMB.join("|")}","musiqueMots":"genre en 1 ou 2 mots ANGLAIS, puis une virgule et l'ambiance ; ex. années 70 : disco funk, groovy"}
 Voix de femme : ${VOIX_F.join(", ")}. Voix d'homme : ${VOIX_H.join(", ")}. 6 à 10 hashtags précis.`);
     if (!p || !Array.isArray(p.scenes) || !p.scenes.length) throw {code: "bad_json"};
     await relirePlan(p, mes, sujet, String(p.marque || "") || getBrand().nom || (lu && lu.marque) || "", sec);
@@ -2482,7 +2519,7 @@ Voix de femme : ${VOIX_F.join(", ")}. Voix d'homme : ${VOIX_H.join(", ")}. 6 à 
     // Une image de banque seulement pour ce que sa demande cite et que ses photos ne montrent pas (un lieu, un objet). La musique, la marque et le produit ne s'illustrent pas avec des images d'ailleurs
     const mots = t => (String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9]{3,}/g) || []).map(m => m.replace(/s$/, "")), siens = new Set(mots(sujet)), cite = d => { const l = mots(d).filter(m => !/^(les|des|une|dan|avec|pour|sur|aux|par|mes|son)$/.test(m)); return l.length > 0 && l.every(m => siens.has(m)) && !/musique|chanson|ambiance|ann[ée]es|marque|collection|publicit|vid[ée]o|produit|mannequin|personne/i.test(d) && !(fidele === "tenue" && TENUE.test(String(d).replace(/d[ée]fil\S*/gi, ""))) };
     if (fidele) p.scenes.forEach(x => { if (!["fiche", "mur", "fin", "titre"].includes(x.mise) && !cite(x.demande)) x.visuels = [] }); const sansBanque = fidele && !p.scenes.some(x => Array.isArray(x.visuels) && x.visuels.length);
-    if (p.compris){ $("compris").textContent = "Ce que j'ai compris : " + p.compris + (p.limite ? " À savoir : " + p.limite : ""); $("compris").hidden = false }
+    if (p.compris){ $("compris").textContent = "Ce que j'ai compris : " + p.compris.replace(/^compris\s*[:,]\s*/i, "").replace(/^\p{Ll}/u, x => x.toUpperCase()) + (p.limite ? " À savoir : " + p.limite : ""); $("compris").hidden = false }
     musBuf = null; musInfo = null; for (const k in sfxBuf) delete sfxBuf[k]; for (const k in sfxInfo) delete sfxInfo[k];
     voiceBuf = null; voiceEl = null; mes = await miensPrets();
     // Une photo qui ne montre que le logo sert de signature, pas de produit
@@ -2490,9 +2527,10 @@ Voix de femme : ${VOIX_F.join(", ")}. Voix d'homme : ${VOIX_H.join(", ")}. 6 à 
     if (nomM && logos.length < mes.length && logos.length && getBrand().logo && memeNom(getBrand().nom, nomM)){ mes = mes.filter(m => !logos.includes(m)); logoLu = true }
     const dit = p.scenes.map(x => String(x.dit || "").trim()).filter(Boolean).join(" "), mont = STYLES[p.montage] ? p.montage : "naturel", amb = MUS_AMB.includes(p.musique) ? p.musique : guessMusic(p.musique);
     for (const k in media) delete media[k]; duMur = [];
-    setProject({titre: String(p.titre || sujet).slice(0, 80), sec, fidele, montage: mont, jeu: String(p.jeu || "").slice(0, 200), sujetEn: sansBanque ? "" : String(p.sujetEn || "").slice(0, 40), palette: p.palette, lu: lu ? {faits: lu.faits, collection: lu.collection, site: lu.site} : null, marque: nomM && memeNom(nomM, getBrand().nom) ? getBrand().nom : nomM, scenes: developper(p.scenes.slice(0, 14), sec, mont, lu && lu.faits), voixoff: dit, description: String(p.description || ""), hashtags: p.hashtags, musique: amb, ambMus: amb, musiqueMots: String(p.musiqueMots || "").slice(0, 60)});
+    const place = lirePlace(p.lieu, sujet);
+    setProject({titre: String(p.titre || sujet).slice(0, 80), sec, fidele, lieu: place, film: SANS_PHOTO.test(sujet), montage: mont, jeu: String(p.jeu || "").slice(0, 200), sujetEn: sansBanque ? "" : place && place.sujet ? place.en : String(p.sujetEn || "").slice(0, 40), palette: p.palette, lu: lu ? {faits: lu.faits, collection: lu.collection, site: lu.site} : null, marque: nomM && memeNom(nomM, getBrand().nom) ? getBrand().nom : nomM, scenes: developper(p.scenes.slice(0, 14), sec, mont, lu && lu.faits), voixoff: dit, description: String(p.description || ""), hashtags: p.hashtags, musique: amb, ambMus: amb, musiqueMots: String(p.musiqueMots || "").slice(0, 60)});
     if (!["fichier", "aucune"].includes($("musSel").value)) $("musSel").value = amb;
-    if (!dit) maj({voix: null}); else if (etat.voix !== null) choisirVoix(String(p.voix), voixVoulue);
+    if (!dit) maj({voix: null}); else if (etat.voix !== null) choisirVoix(String(p.voix), voixDite(sujet) || voixVoulue);
     mes = [...mes.filter(nomSeul), ...mes.filter(m => !nomSeul(m))]; repartir(mes); S.scenes.forEach(x => { const f = media[x.id] && media[x.id].lu; if (x.mise === "fiche" && f){ if (!nomSeul(media[x.id])){ x.mise = "macro"; x.nomP = x.detail = ""; return } if (!x.nomP || x.nomP === S.marque) x.nomP = f.nom; if (!x.detail) x.detail = f.detail } }); appliquerStyle(mont); maj({ecrit: true});
     await preparer(sujet, maj, !!dit && etat.voix !== null);
     const dec = (Array.isArray(p.decors) ? p.decors : []).map(x => String(x || "").trim().slice(0, 80)).filter(Boolean).slice(0, 3);
@@ -2562,25 +2600,28 @@ $("scrInF").onchange = async e => { const f = e.target.files[0]; e.target.value 
 // Préparation complète : clips, photos, musique, sons et voix sont téléchargés avant « prête »
 async function preparer(sujet, maj, voix){
   maj = maj || (o => { for (const [k, v] of Object.entries(o)) if (typeof v === "string" && v) $("genStat").textContent = "Préparation… " + ({img: "images ", mus: "musique ", voix: "voix "}[k] || "") + (v === "on" ? "" : v) });
-  $("play").disabled = true; const mood = $("musSel").value; let r = {}, long = ""; savoir([]); strict = S.fidele || ""; musRepli = false;
+  $("play").disabled = true; const mood = $("musSel").value; let r = {}, long = ""; savoir([]); strict = S.fidele || ""; lieu = S.lieu || null; sansPhoto = !!S.film; musRepli = false; let lieuVu = null;
   try {
     maj({img: "on", mus: STY[mood] ? "on" : null, ...(voix ? {voix: "on"} : {})});
+    // La voix d'une vidéo sur un lieu attend les images : elle ne doit parler que de ce qui est montré
+    let pretVoix = () => {}; const attendre = lieu && lieu.sujet ? new Promise(ok => pretVoix = ok) : Promise.resolve();
     const out = await Promise.all([
-      habiller(sujet, (n, tot) => maj({img: n + " sur " + tot})),
+      habiller(sujet, (n, tot) => maj({img: n + " sur " + tot})).then(async x => { if (lieu && lieu.sujet && sujet !== S.titre) { lieuVu = await completerLieu(sujet); const u = k => new Set(S.scenes.filter(y => y.clip && y.clip.kind === k && media[y.id]).map(y => y.clip.url)).size; x.clips = u("video"); x.photos = u("photo") } return x }).finally(() => pretVoix()),
       STY[mood] ? musiqueWeb(S.musiqueMots, mood, sujet).then(ok => { maj({mus: true}); return ok }) : false,
       sonsWeb(),
-      voix ? voixIA().then(ok => { maj({voix: ok ? true : "indisponible"}); return ok }) : false
+      voix ? attendre.then(voixIA).then(ok => { maj({voix: ok ? true : "indisponible"}); return ok }) : false
     ]);
     r = out[0] || {}; maj({img: true, monte: "on"}); if (voix && out[3] && sujet !== S.titre) long = tenirDuree(true);
-    if (sujet !== S.titre){ fondreVides(); calerDurees(); await couperLongs() } calerDurees(); if (sujet !== S.titre){ varier(true); poserMarque(); reserveFin = 0; uneMarque() } autoExtrait(); calerDurees(); maj({monte: true}); renderScenes(); save(); sel = -1; draw(.9);
-  } finally { $("play").disabled = false; strict = ""; reserveFin = 0 }
+    if (sujet !== S.titre){ fondreVides(); calerDurees(); await couperLongs(); if (lieu && lieu.sujet) S.scenes.forEach((x, i) => { if (!x.kind) x.trans = i && x.gp !== S.scenes[i - 1].gp && x.clip && S.scenes[i - 1].clip && x.clip.url === S.scenes[i - 1].clip.url ? "coupe" : i % 2 ? "fondu" : "coupe" }) } calerDurees(); if (sujet !== S.titre){ varier(true); poserMarque(); reserveFin = 0; uneMarque() } autoExtrait(); calerDurees(); maj({monte: true}); renderScenes(); save(); sel = -1; draw(.9);
+  } finally { $("play").disabled = false; strict = ""; lieu = null; sansPhoto = false; reserveFin = 0 }
   const bouts = [], nm = miens().length, l = [], web = musBuf && $("musSel").value === "web"; let mot = "";
-  if (nm) bouts.push("vos " + nm + " photo(s) ou vidéo(s)");
-  if (r.clips) bouts.push(r.clips + " clip(s) filmé(s)");
-  if (r.photos) bouts.push(r.photos + " photo(s)");
+  const nb = (n, un, des) => n + " " + (n > 1 ? des : un); if (nm) bouts.push(nm > 1 ? "vos " + nm + " photos ou vidéos" : "votre photo ou vidéo");
+  if (r.clips) bouts.push(nb(r.clips, "vidéo filmée", "vidéos filmées"));
+  if (r.photos) bouts.push(nb(r.photos, "photo", "photos"));
   if (web) bouts.push("une musique"); if (voiceBuf) bouts.push("la voix");
   if (bouts.length) l.push("Dans la vidéo : " + bouts.join(", ") + ".");
-  if (r.manque && r.manque.dits.length){ l.push("Pas trouvé dans les banques gratuites : " + r.manque.dits.join(" ; ") + (r.remplace ? ". Vos photos sont montrées à la place." : ". Ajoutez une photo ou une vidéo à vous pour le montrer.")); mot = r.remplace ? "Vos photos remplacent les images introuvables." : "Certaines images n'ont pas été trouvées." }
+  if (lieuVu && lieuVu.manque){ const n = lieuVu.n, v = S.film ? "vidéo" : "image", ou = (/^[aeiouyhéèêàâîôû]/i.test(S.lieu.nom) ? "d’" : "de ") + S.lieu.nom; l.push((n === 1 ? `Je n'ai trouvé qu'une seule ${v} libre qui montre sûrement ${S.lieu.nom}` : n ? `Je n'ai trouvé que ${n} ${v}s libres qui montrent sûrement ${S.lieu.nom}` : `Je n'ai trouvé aucune ${v} libre qui montre sûrement ${S.lieu.nom}`) + (n && lieuVu.s ? `, ${lieuVu.s} s filmées en tout. J'en montre plusieurs passages` : ". J'ai mis des titres animés") + " plutôt qu'un autre endroit. Pour plus de variété, ajoutez vos vidéos " + ou + (S.film ? " ou acceptez des photos en mouvement." : ".")); mot = `${n ? "Peu d’images libres" : "Aucune image libre"} ${ou} : voyez « À savoir ».` }
+  else if (!lieuVu && r.manque && r.manque.dits.length){ l.push("Pas trouvé dans les banques gratuites : " + r.manque.dits.join(" ; ") + (r.remplace ? ". Vos photos sont montrées à la place." : ". Ajoutez une photo ou une vidéo à vous pour le montrer.")); mot = r.remplace ? "Vos photos remplacent les images introuvables." : "Certaines images n'ont pas été trouvées." }
   if (musRepli && musBuf){ l.push("Le style de musique demandé n'a pas été trouvé : une autre musique est mise, changez-la avec « Musique »."); mot = "La musique demandée n'a pas été trouvée." }
   else if (musRepli){ l.push("Aucune musique gratuite" + (musEpoque ? " des années " + musEpoque : " du style demandé") + " n'a été trouvée avec certitude : la vidéo est sans musique. " + (musChoix.length ? "Écoutez les titres proches proposés plus bas." : "Vous pouvez ajouter la vôtre.")); mot = "La musique demandée n'a pas été trouvée : voyez « À savoir »." }
   else if (web && musChoix.length > 1) l.push("Musique choisie d'après ses étiquettes : « " + propre(musInfo.titre) + " ». D'autres titres sont à écouter plus bas.");
@@ -2604,6 +2645,36 @@ function fondreVides(){
   const reg = () => S.scenes.filter(x => !x.kind); if (reg().filter(x => media[x.id]).length < 3) return;
   reg().filter(x => !media[x.id] && !x.mise).forEach(x => { const l = reg(), k = l.indexOf(x); if (x.gros && x.seul || x.gros && l.some(y => y !== x && Math.abs(l.indexOf(y) - k) === 1 && y.gros)){ x.mise = "titre"; policesAffiche(); return } const v = l[k - 1] || l[k + 1]; v.poids += x.poids; v.duree += x.duree; if (x.gros && !v.gros) v.gros = x.gros; v.texte = (k ? [v.texte, x.texte] : [x.texte, v.texte]).filter(Boolean).join(" "); S.scenes.splice(S.scenes.indexOf(x), 1) });
 }
+// Une vidéo sur un lieu réel : les scènes sans image sûre montrent un autre passage d'une vidéo prouvée, jamais un autre endroit. Les textes sont ensuite accordés à ce qui se voit.
+let restesLieu = () => [];
+async function completerLieu(sujet){
+  const reg = S.scenes.filter(x => !x.kind && !x.mise), trous = reg.filter(x => !media[x.id]);
+  // D'abord les autres vidéos prouvées, retenues pour une scène voisine
+  for (const x of trous) for (const it of restesLieu()){ if (S.scenes.some(y => y.clip && y.clip.url === it.url)) continue; try { await poserClip(x, it, it.type, x.visuel); break } catch(e){} }
+  const avec = reg.filter(x => media[x.id] && media[x.id].stock), vides = reg.filter(x => !media[x.id]);
+  const films = [...new Map(avec.filter(x => media[x.id].kind === "video").map(x => [x.clip.url, x])).values()], duree = x => media[x.id].el.duration || 0, bilan = {n: new Set(avec.map(x => x.clip.url)).size, s: Math.round(films.reduce((a, x) => a + duree(x), 0)), manque: 0}; bilan.manque = vides.length && (bilan.n < S.sec / 6 || (films.length && bilan.s < S.sec)) ? vides.length : 0;
+  // Assez de vidéos différentes : des plans de 3 à 4 secondes plutôt que beaucoup de petits passages
+  while (vides.length && reg.length > Math.max(bilan.n, Math.ceil(S.sec / 3.8)) && films.length){ const x = vides.pop(); reg.splice(reg.indexOf(x), 1); S.scenes.splice(S.scenes.indexOf(x), 1) } if (films.length) reg.forEach(x => { x.duree = S.sec / reg.length; x.poids = 40 });
+  const pris = new Map(films.map(x => [x.clip.url, (+x.off || 0) + x.duree]));
+  for (const x of vides){ const f = films.filter(y => pris.get(y.clip.url) + x.duree < duree(y)).sort((a, b) => pris.get(a.clip.url) - pris.get(b.clip.url))[0]; if (f){ const o = pris.get(f.clip.url); x.clip = {...f.clip}; x.off = o; media[x.id] = media[f.id]; pris.set(f.clip.url, o + x.duree); S.scenes.splice(S.scenes.indexOf(x), 1); S.scenes.splice(S.scenes.findLastIndex(y => y.clip && y.clip.url === f.clip.url) + 1, 0, x) } else { x.clip = null; if (x.gros || x.texte) x.mise = "titre" } }
+  if (S.scenes.some(x => x.mise === "titre")) policesAffiche();
+  // Les textes annonçaient peut-être un monument introuvable : ils ne parlent plus que de ce qui est à l'image
+  try {
+    const l = S.scenes.filter(x => !x.kind), vue = x => x.clip ? (x.clip.tags || x.clip.titre || S.lieu.nom) : "carton de texte, aucune image", d = await sample.json(`Vidéo de ${S.sec} secondes demandée par un client : <<< ${sujet.slice(0, 1500)} >>>
+Voici les images réellement trouvées, dans l'ordre, avec leurs mots-clés, et les textes prévus :
+${l.map((x, i) => `${i + 1}. image : ${vue(x)} ; titre : « ${x.gros || ""} » ; sous-titre : « ${x.texte || ""} »`).join("\n")}
+${S.voixoff ? `Voix prévue : « ${S.voixoff} »\n` : ""}Description prévue : « ${S.description || ""} »
+Réécris la voix, les titres, les sous-titres et la description pour qu'ils n'annoncent rien qui ne se voit pas : aucun monument, quartier ou activité absent des images, sauf s'il est écrit dans la demande. Aucun fait inventé (prix, date, chiffre, histoire, avis). Décris le lieu, jamais la technique (accéléré, 4K, plan, vidéo) ni un détail peu engageant.${l.some(x => x.texte) ? ` "texte" nomme en 2 à 6 mots ce qu'on voit, sur la première image de chaque vidéo, vide sur les suivantes.` : ""} Garde le ton, la langue et le nom du lieu, sans répéter deux fois la même idée. ${S.voixoff ? `"dit" est lu pendant que l'image est à l'écran : chaque phrase parle de l'image qu'elle accompagne, ${Math.round((S.sec - 2) * 2.05)} mots environ en tout, 5 à 12 mots par phrase. Quand deux images de suite montrent la même vidéo, une seule phrase suffit : "dit" vide pour la seconde. Une visite guidée nomme d'abord l'endroit montré, puis dit ce qu'on y voit.` : `"dit" reste vide : pas de voix.`} ${REGLE_ECRITURE}
+Réponds uniquement avec ce JSON : {"description":"","scenes":[{"n":1,"dit":"","gros":"","texte":""}]}`), dictes = cites(sujet);
+    const textes = l.some(x => x.texte); if (!l.some(x => x.gros)) l[0].gros = S.lieu.nom; if (d && Array.isArray(d.scenes)){
+      // Ces textes sont nouveaux : ils passent aussi par la relecture
+      const T = {description: String(d.description || "")}; d.scenes.forEach(y => { for (const k of ["dit", "gros", "texte"]) if (y[k]) T[k + y.n] = String(y[k]) }); const R = await relire(T, sujet, "", 0).catch(() => T); d.description = R.description; d.scenes.forEach(y => { for (const k of ["dit", "gros", "texte"]) if (y[k]) y[k] = R[k + y.n] });
+      d.scenes.forEach(y => { const x = l[+y.n - 1]; if (!x) return; if (x.gros && x.gros !== S.lieu.nom && !dictes.includes(x.gros.trim().toLowerCase())) x.gros = soigner(phrase(String(y.gros || ""), 60)); if (textes && !dictes.includes(String(x.texte || "").trim().toLowerCase())) x.texte = soigner(phrase(String(y.texte || ""), 110)) }); const dits = l.map((x, i) => { const y = d.scenes.find(z => +z.n === i + 1); return soigner(phrase(String(y && y.dit || ""), 220), true) });
+      // La durée de chaque image suit la phrase qui lui correspond : le commentaire parle de ce qui est à l'écran
+      if (S.voixoff && dits.join(" ").split(/\s+/).length > S.sec * .9 && dits[0]){ S.voixoff = dits.filter(Boolean).join(" "); for (let i = 0; i < l.length;){ let k = i + 1; while (k < l.length && !dits[k]) k++; for (let j = i; j < k; j++) l[j].poids = dits[i].length / (k - i); i = k } } if (String(d.description || "").trim()) S.description = soigner(d.description, true) }
+  } catch(e){ console.warn("accord", e && e.code) }
+  return bilan;
+}
 // Habillage : vrai clip pertinent, sinon vraie photo pertinente, sinon dessin IA
 async function habiller(sujet, onProg){
   const job = ++illuJob, list = S.scenes.filter(x => !x.kind && !x.mise && !media[x.id]).slice(0, 20);
@@ -2611,7 +2682,7 @@ async function habiller(sujet, onProg){
   const maj = () => { if (job === illuJob && onProg) onProg(n, list.length) };
   maj();
   const tri = list.length && $("clipsOn").checked ? await trier(sujet, list).catch(() => null) : null; if (job !== illuJob) return {clips, photos};
-  const pris = new Set(), one = async sc => {
+  const pris = new Set(); restesLieu = () => tri ? tri.plans.flat().concat(tri.general).filter((x, i, l) => !pris.has(x.url) && l.findIndex(y => y.url === x.url) === i) : []; const one = async sc => {
     const q = sc.visuel || sc.texte;
     if (tri){
       // Un titre reste sur une image choisie pour lui : sans elle, il devient un carton plutôt que de mentir sur l'image
@@ -2623,11 +2694,11 @@ async function habiller(sujet, onProg){
     if ($("clipsOn").checked && !clipsKO){
       try { await clipPour(sc, q); clips++; return } catch(e){ if (e && e.code === "not_configured") clipsKO = true }
       if (!clipsKO){
-        try { await photoPour(sc, q); photos++; return } catch(e){}
+        if (!sansPhoto) try { await photoPour(sc, q); photos++; return } catch(e){}
         // Recherche élargie sur le sujet principal : toujours une image réelle, jamais un dessin
         if (S.sujetEn){
           try { await clipPour(sc, S.sujetEn, false, true); clips++; return } catch(e){}
-          try { await photoPour(sc, S.sujetEn, false, true); photos++; return } catch(e){}
+          if (!sansPhoto) try { await photoPour(sc, S.sujetEn, false, true); photos++; return } catch(e){}
         }
         // Puis un autre plan prévu pour la même vidéo, plutôt qu'une image sans rapport
         for (const v of [...new Set(S.scenes.map(x => x.visuel).filter(v => v && v !== q))].slice(0, 3)) try { await clipPour(sc, v, false, true); clips++; return } catch(e){}
@@ -3713,15 +3784,6 @@ async function micEnregistrer(field, b, t, base){
   async function streamline(q){
     const d = await duWeb("https://api.iconify.design/search?" + new URLSearchParams({query: q, limit: "120", prefixes: Object.keys(DESSINS).join(",")}), "json");
     return (d.icons || []).filter(n => /^[a-z0-9-]+:[a-z0-9-]+$/.test(n) && DESSINS[n.split(":")[0]] && !/-flat$/.test(n)).map(n => { const [p, nom] = n.split(":"), [source, licence, credit, blanc] = DESSINS[p], u = "https://api.iconify.design/" + p + "/" + nom + ".svg?height=", c = blanc ? "&color=%23ffffff" : ""; return {id: "ic" + n, url: u + 512 + c, thumb: u + 96 + c, titre: nom.replace(/-/g, " "), auteur: "", page: "https://icon-sets.iconify.design/" + p + "/", source, licence, credit: !!credit} });
-  }
-  async function commons(q){
-    const d = await duWeb("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({action: "query", format: "json", origin: "*", generator: "search", gsrnamespace: "6", gsrlimit: "30", gsrsearch: "filetype:video " + q, prop: "videoinfo", viprop: "url|size|extmetadata|derivatives", viurlwidth: "320"}), "json"), txt = h => { const t = new DOMParser().parseFromString(String(h || ""), "text/html"); return t.body.textContent.trim().slice(0, 80) };
-    return Object.values((d.query && d.query.pages) || {}).sort((a, b) => a.index - b.index).map(p => {
-      const v = (p.videoinfo || [])[0]; if (!v) return null; const m = v.extmetadata || {}, lic = txt(m.LicenseShortName && m.LicenseShortName.value), libre = /^(public domain|cc0|pdm?\b)/i.test(lic);
-      if (!libre && !/^cc by \d/i.test(lic)) return null; if (v.duration && v.duration > 180) return null;
-      const f = (v.derivatives || []).filter(x => /^https:\/\/upload\.wikimedia\.org\//.test(x.src || "") && x.height >= 360 && x.height <= 720 && /mp4|vp9|webm/i.test(x.type || "")).sort((a, b) => /mp4/i.test(b.type) - /mp4/i.test(a.type) || b.height - a.height)[0]; if (!f) return null;
-      return {id: "wm" + p.pageid, url: f.src, w: f.width, h: f.height, dur: v.duration || 0, poster: v.thumburl || "", titre: String(p.title || "").replace(/^File:|\.\w+$/g, ""), auteur: txt(m.Artist && m.Artist.value), page: v.descriptionurl || "", source: "Wikimedia", licence: lic, credit: !libre};
-    }).filter(Boolean);
   }
   async function utiliser(k, b){
     const x = bib.items[k]; if (!x) return; pre.pause();
