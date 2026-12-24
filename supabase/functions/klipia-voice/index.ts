@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   const style = String(b?.style || "").slice(0, 200);
   const w = await member(req);
   if (!w) return json(req, { error: "login_required" }, 401);
-  if (!(await hit(w, "voice", 30, 600))) return json(req, { error: "rate_limited" }, 429);
+  if (!(await hit(w, "voice", 15, 100))) return json(req, { error: "rate_limited" }, 429);
   const call = (model: string) => fetch("https://api.openai.com/v1/audio/speech", {
     method: "POST",
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },

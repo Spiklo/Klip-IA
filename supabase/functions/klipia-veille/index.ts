@@ -7,7 +7,7 @@ async function rest(path: string, init: RequestInit = {}) {
   return r.ok ? await r.json().catch(() => null) : null;
 }
 // Limites quotidiennes réglées dans les fonctions du site
-const CAPS: Record<string, [string, number]> = { ai: ["IA Claude", 3000], voice: ["voix off OpenAI", 600], media: ["recherches de clips et sons", 20000] };
+const CAPS: Record<string, [string, number]> = { ai: ["IA Claude", 500], voice: ["voix off OpenAI", 100], ecoute: ["dictée au micro OpenAI", 200], media: ["recherches de clips et sons", 3000] };
 const DB_MAX = 500 * 1024 * 1024; // base de données Supabase gratuite : 500 Mo
 
 async function sendMail(subject: string, lines: string[]) {

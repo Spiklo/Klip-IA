@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     const chemin = String(b.chemin || ""), type = String(b.type || ""), titre = String(b.titre || "").trim().slice(0, 80), tags = String(b.tags || "").trim().slice(0, 200), pseudo = String(b.pseudo || "").trim().slice(0, 40);
     if (!chemin.startsWith(uid + "/") || chemin.includes("..") || !["music", "sfx", "photos", "videos"].includes(type) || titre.length < 2) return json(req, { error: "bad_request" }, 400);
     if (await banni(uid)) { await supprimerFichier(chemin); return json(req, { error: "banni", raison: "Votre compte ne peut plus partager de fichiers (contenus interdits ou signalés)." }, 403) }
-    if (!(await hit(uid, "partage", 30, 3000))) { await supprimerFichier(chemin); return json(req, { error: "limite", raison: "Limite de 30 partages par jour atteinte." }, 429) }
+    if (!(await hit(uid, "partage", 10, 200))) { await supprimerFichier(chemin); return json(req, { error: "limite", raison: "Limite de 10 partages par jour atteinte." }, 429) }
     const f = await fetch(URL0 + "/storage/v1/object/communaute/" + chemin.split("/").map(encodeURIComponent).join("/"), { headers: { apikey: KEY, Authorization: "Bearer " + KEY } });
     if (!f.ok) return json(req, { error: "fichier", raison: "Fichier introuvable, réessayez l'envoi." }, 400);
     const hash = await sha256(await f.arrayBuffer());

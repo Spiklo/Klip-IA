@@ -16,15 +16,20 @@ export async function who(req: Request) {
   const h = await crypto.subtle.digest("SHA-256", d);
   return [...new Uint8Array(h)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
 }
+// Compteur de demandes par jour. En panne (erreur, réponse illisible, plus de 5 s) : la demande est refusée, pour ne jamais dépenser sans compter
 export async function hit(w: string, kind: string, maxWho: number, maxAll: number) {
   const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const r = await fetch(url + "/rest/v1/rpc/klipia_hit", {
-    method: "POST",
-    headers: { apikey: key!, Authorization: "Bearer " + key, "Content-Type": "application/json" },
-    body: JSON.stringify({ p_who: w, p_kind: kind, p_max_who: maxWho, p_max_all: maxAll }),
-  });
-  if (!r.ok) return true;
-  return (await r.json()) === true;
+  try {
+    const r = await fetch(url + "/rest/v1/rpc/klipia_hit", {
+      method: "POST",
+      headers: { apikey: key!, Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_who: w, p_kind: kind, p_max_who: maxWho, p_max_all: maxAll }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (r.ok) return (await r.json()) === true;
+    console.error("compteur_panne", kind, r.status);
+  } catch (e) { console.error("compteur_panne", kind, String(e)) }
+  return false;
 }
 export const json = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });

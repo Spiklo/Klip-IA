@@ -216,7 +216,7 @@ Deno.serve(async (req) => {
     const tp0 = u.searchParams.get("type") === "photos" ? "photos" : "videos", page = Math.min(20, Math.max(1, +(u.searchParams.get("page") || 1)));
     const ori0 = ["portrait", "landscape", "square"].includes(u.searchParams.get("orientation") || "") ? u.searchParams.get("orientation")! : "portrait";
     const w0 = await member(req); if (!w0) return json(req, { error: "login_required" }, 401);
-    if (!(await hit(w0, "media", 600, 20000))) return json(req, { error: "rate_limited" }, 429);
+    if (!(await hit(w0, "media", 300, 3000))) return json(req, { error: "rate_limited" }, 429);
     const pix0 = clean(Deno.env.get("PIXABAY_API_KEY")); if (!pix0) return json(req, { error: "not_configured" }, 503);
     const pid = (u.searchParams.get("pid") || "").replace(/\D/g, "").slice(0, 12);
     const ck0 = pid ? `pixabay-id|${tp0}|${pid}` : `parcourir|${tp0}|${ori0}|${page}`;
@@ -231,7 +231,7 @@ Deno.serve(async (req) => {
   const n = Math.min(30, Math.max(1, +(u.searchParams.get("n") || 10)));
   const w = await member(req);
   if (!w) return json(req, { error: "login_required" }, 401);
-  if (!(await hit(w, "media", 600, 20000))) return json(req, { error: "rate_limited" }, 429);
+  if (!(await hit(w, "media", 300, 3000))) return json(req, { error: "rate_limited" }, 429);
   let qw = words(q);
   const ck = "v5|" + type + "|" + (type === "videos" || type === "photos" ? ori : "") + "|" + qw.join(" ");
   let items: any[] | null = await cacheGet(ck), pixKO = false;
