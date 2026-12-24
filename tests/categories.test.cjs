@@ -21,7 +21,7 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       return r.fulfill({ headers: cors, json: { items: t === "videos" && !films.length ? [] : Array.from({ length: 12 }, (_, k) => k).map(k => ({ id: id + "-" + k, url: `https://cdn.pixabay.com/${id}-${k}${ext}`, source: "Pixabay", auteur: id + k, tags: q, w: 720, h: 1280, score: 1 })) } }) }
     return r.abort();
   });
-  const clic = s => p.evaluate(x => document.querySelector(x).click(), s), scenes = () => p.evaluate(() => JSON.parse(localStorage.getItem("klipia.projet")).scenes), fini = () => p.waitForFunction(() => !document.getElementById("gen").disabled, null, { timeout: 40000 }), stat = () => p.textContent("#genStat");
+  const clic = s => p.evaluate(x => document.querySelector(x).click(), s), scenes = () => p.evaluate(() => JSON.parse(localStorage.getItem("klipia.projet")).scenes), fini = () => p.waitForFunction(() => !document.getElementById("gen").disabled, null, { timeout: 40000 }), stat = () => p.evaluate(() => document.getElementById("genStat").textContent + " " + document.getElementById("genPlus").textContent);
   await p.goto(page0); await p.waitForFunction(() => /Connecté/.test(document.getElementById("aiState").textContent)); await clic('#chVoix [data-v="non"]');
   const f = (demande, gros, visuels) => ({ demande, mise: "film", gros, texte: "Texte", dit: "", visuels, duree: 5 }), tout = t => ({ choix: Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, [...t.matchAll(/^(\w+) : (.*)$/gm)].filter(m => m[1].startsWith(String(i))).map(m => m[1])])), general: [] });
   // Les 12 exemples en images, puis les 12 métiers de la page Idées : une vidéo complète à chaque fois
