@@ -23,8 +23,8 @@ Deno.serve(async (req) => {
   if (photos.length > 4 || photos.some((x) => typeof x !== "string" || x.length > 1_600_000 || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(x))) return json(req, { error: "bad_request" }, 400);
   const w = await member(req);
   if (!w) return json(req, { error: "login_required" }, 401);
-  if (!(await hit(w, "ai", 40, 500))) return json(req, { error: "rate_limited" }, 429);
-  if (photos.length && !(await hit(w, "ai-photos", 15, 150))) return json(req, { error: "rate_limited" }, 429);
+  if (!(await hit(w, "ai", 40, 500))) return json(req, { error: "day_limit" }, 429);
+  if (photos.length && !(await hit(w, "ai-photos", 15, 150))) return json(req, { error: "day_limit" }, 429);
   const web = !!b?.web && (await hit(w, "web", 5, 50));
   const body: any = {
     model: MODEL,
