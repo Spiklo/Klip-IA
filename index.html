@@ -377,7 +377,7 @@ body.fsOn{overflow:hidden}
   <label>Modèles par métier</label>
   <div class="chips" id="tpl" role="group" aria-label="Modèles par métier"></div>
   <label for="sujet">Sujet de la vidéo</label>
-  <textarea id="sujet" rows="3">3 astuces pour économiser sur ses courses</textarea>
+  <textarea id="sujet" rows="3" placeholder="Ex. 3 astuces pour économiser sur ses courses"></textarea>
   <div class="row">
    <div><label for="ton">Ton</label><select id="ton"><option>Dynamique</option><option>Drôle</option><option>Inspirant</option><option>Pédagogique</option><option>Luxe</option><option>Émouvant</option></select></div>
    <div><label for="duree">Durée</label><select id="duree"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></div>
@@ -1447,7 +1447,7 @@ function setProject(p){
     svg: typeof s.svg === "string" ? cleanSvg(s.svg) : ""}));
   S.scenes.forEach(loadIllu);
   S.scenes.forEach(x => { if (x.sonInfo && !sfxBuf[x.son]) dl(x.sonInfo.url, 45000).then(decodeBlob).then(b => { sfxBuf[x.son] = b; sfxInfo[x.son] = x.sonInfo }).catch(() => {}) });
-  if (!S.scenes.length) S = localScript($("sujet").value, 30);
+  if (!S.scenes.length) S = localScript($("sujet").value.trim() || "Votre idée ici", 30);
   if (!["classique","karaoke","neon","encadre","majuscules","aucun"].includes(S.style)) S.style = subsOn() ? (lastSub || "karaoke") : "aucun";
   if (!subsOn()){ if (S.style !== "aucun") lastSub = S.style; S.style = "aucun" }
   $("stSel").value = S.style;
@@ -1464,7 +1464,8 @@ $("tpl").onclick = e => { const b = e.target.closest("button"); if (!b) return; 
 // ===== IA : génération =====
 const aiErr = e => e && e.code === "login_required" ? (setTimeout(() => needCgu(), 50), "Connectez-vous pour utiliser l'IA.") : e && e.code === "rate_limited" ? "L'IA est très sollicitée, réessayez dans un instant." : e && e.code === "not_configured" ? "L'IA est en cours d'activation sur Klip-IA." : e && e.code === "network" ? "Pas de connexion internet." : e && e.code === "no_credit" ? "L'IA de Klip-IA est en pause (crédit épuisé), revenez bientôt." : e && e.code === "bad_key" ? "L'IA de Klip-IA est en maintenance, revenez dans un instant." : "L'IA n'a pas pu répondre.";
 $("gen").onclick = async () => {
-  const sujet = $("sujet").value.trim() || "Ma vidéo", sec = +$("duree").value;
+  const sujet = $("sujet").value.trim(), sec = +$("duree").value;
+  if (!sujet){ $("genStat").textContent = "Écrivez d'abord le sujet de votre vidéo, ou touchez un métier."; $("sujet").focus(); return }
   stop();
   $("gen").disabled = true; illuJob++; $("addPh").hidden = true; $("genStat").textContent = "L'IA écrit votre vidéo…";
   try {
@@ -1508,6 +1509,7 @@ async function executerScript(txt, st){
     setProject({titre: String(p.titre || sujet).slice(0, 80), scenes: p.scenes, voixoff: String(p.voixoff || ""), description: String(p.description || ""), hashtags: (p.hashtags || []).map(String).slice(0, 12), musique: String(p.musique || ""), musiqueMots: String(p.musiqueMots || "").slice(0, 60), style: p.sousTitres});
     if (p.sousTitres && $("stSel").querySelector(`option[value="${p.sousTitres}"]`)){ $("stSel").value = p.sousTitres; $("stSel").onchange() }
     if ($("musSel").value !== "fichier" && $("musSel").value !== "aucune") $("musSel").value = guessMusic(S.musique);
+    $("sujet").value = S.titre;
     await preparer(S.titre);
   };
   // JSON déjà au format Klip-IA : appliqué directement, sans IA
@@ -1878,7 +1880,7 @@ $("newP").onclick = () => { $("pNew").click(); const top = () => { document.docu
 $("pNew").onclick = () => { stop(); voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Voix off : touchez « Créer la voix », ou ajoutez votre propre voix."; for (const k in media) delete media[k]; setProject(localScript($("sujet").value.trim() || "Ma nouvelle vidéo", +$("duree").value)); $("genStat").textContent = "Nouveau projet créé." };
 $("pList").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const l = projets();
-  if (b.dataset.o != null){ const p = l[+b.dataset.o]; if (!p) return; stop(); for (const k in media) delete media[k]; setProject(JSON.parse(JSON.stringify(p.data))); S.pid = p.id; save(); $("genStat").textContent = "Projet « " + p.nom + " » ouvert."; location.hash = "studio" }
+  if (b.dataset.o != null){ const p = l[+b.dataset.o]; if (!p) return; stop(); for (const k in media) delete media[k]; setProject(JSON.parse(JSON.stringify(p.data))); $("sujet").value = S.titre || ""; S.pid = p.id; save(); $("genStat").textContent = "Projet « " + p.nom + " » ouvert."; location.hash = "studio" }
   if (b.dataset.x != null){ l.splice(+b.dataset.x, 1); putProjets(l); renderProjets() }
 };
 renderProjets();
@@ -1902,7 +1904,7 @@ $("pvNew").onclick = () => { closeVitrine(); $("newP").click() };
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("pvM").hidden) closeVitrine() });
 $("pvG").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const l = projets();
-  if (b.dataset.o != null){ const p = l[+b.dataset.o]; if (!p) return; closeVitrine(); stop(); for (const k in media) delete media[k]; setProject(JSON.parse(JSON.stringify(p.data))); S.pid = p.id; save(); $("genStat").textContent = "Projet « " + p.nom + " » ouvert."; location.hash = ""; location.hash = "studio" }
+  if (b.dataset.o != null){ const p = l[+b.dataset.o]; if (!p) return; closeVitrine(); stop(); for (const k in media) delete media[k]; setProject(JSON.parse(JSON.stringify(p.data))); $("sujet").value = S.titre || ""; S.pid = p.id; save(); $("genStat").textContent = "Projet « " + p.nom + " » ouvert."; location.hash = ""; location.hash = "studio" }
   if (b.dataset.x != null){ const p = l[+b.dataset.x]; if (p && confirm("Supprimer le projet « " + p.nom + " » ? Cette action est définitive.")){ l.splice(+b.dataset.x, 1); putProjets(l); renderVitrine(); renderProjets() } }
 };
 
@@ -2035,12 +2037,13 @@ Voici son projet actuel (JSON) : ${JSON.stringify(etat)}
 Exécute sa demande en modifiant le projet. Possibilités :
 - scenes : renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi ${FILTRES.map(f => f[0]).join("/")}, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi ${TRANS.map(f => f[0]).join("/")}, anim parmi ${[...ANIMS, ...ANIMS_PLUS].join("/")}, fx (effet vidéo) parmi ${FXS.map(f => f[0]).join("/")}, stick (sticker animé par-dessus l'image, ou null) = {"e":"emoji","a":"rebond|flotte|tourne|pulse|secoue|traverse|fixe","p":"hg|hd|c|bg|bd|b","t":"p|m|g"}, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
 - voixoff : le texte COMPLET que la voix off lira, naturel, dans la langue du projet, qui correspond aux scènes (environ 2,3 mots par seconde de vidéo). Renvoie-le toujours si tu modifies les scènes ou si le client parle de voix, de narration ou d'explication.
+- sujet : le sujet complet de la vidéo après ta modification, en une phrase courte. Renvoie-le toujours.
 - musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules, aucun (aucun = pas de texte sur la vidéo). format parmi 916, 11, 169. titre, description, hashtags.
 - clips : scènes (index dans la nouvelle liste) où mettre un VRAI clip vidéo filmé, avec 2 à 4 mots-clés en anglais pour le chercher dans une banque de vidéos gratuites.
 - dessiner : scènes où mettre une VRAIE PHOTO réaliste (jamais de dessin), avec 2 à 4 mots-clés en anglais pour la chercher dans une banque de photos gratuites.
 - medias : si le client veut des musiques ou sons précis, donne des mots-clés de recherche.
 N'inclus que les champs que tu modifies. N'utilise jamais de musique ou d'image protégée par le droit d'auteur.
-Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en français, chaleureux","scenes":[{"n":0,"texte":"..."}],"musique":"pop","sousTitres":"karaoke","format":"916","titre":"","description":"","voixoff":"texte complet de la voix off","hashtags":["#..."],"clips":[{"scene":0,"recherche":"baker bread oven"}],"dessiner":[{"scene":0,"visuel":"..."}],"motsCles":"mots-clés en anglais si recherche de musique ou son"}`);
+Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en français, chaleureux","sujet":"sujet de la vidéo","scenes":[{"n":0,"texte":"..."}],"musique":"pop","sousTitres":"karaoke","format":"916","titre":"","description":"","voixoff":"texte complet de la voix off","hashtags":["#..."],"clips":[{"scene":0,"recherche":"baker bread oven"}],"dessiner":[{"scene":0,"visuel":"..."}],"motsCles":"mots-clés en anglais si recherche de musique ou son"}`);
     let html = esc(p.reponse || "C'est fait.");
     if (Array.isArray(p.scenes) && p.scenes.length){
       const neu = p.scenes.slice(0, 20).map(x => { const o = reg[+x.n]; const b = o && +x.n >= 0 ? {...o} : {id: rid(), texte: "", duree: 3, svg: ""}; for (const k of ["texte","duree","couleurs","fond","filtre","son","trans","anim","emoji","fx","stick"]) if (x[k] !== undefined) b[k] = x[k]; if (b.fx && !FXS.some(f => f[0] === b.fx)) b.fx = "aucun"; if (b.stick && !b.stick.e) b.stick = null; return b });
@@ -2048,6 +2051,9 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
       for (const k in media) delete media[k]; Object.assign(media, keep);
       setProject({...S, scenes: neu});
     }
+    // Le champ « Sujet » suit la vidéo : sinon « Générer avec l'IA » la remplacerait par l'ancien sujet
+    const suj = String(p.sujet || (Array.isArray(p.scenes) && p.titre) || "").trim().slice(0, 300) || (!$("sujet").value.trim() ? q : "");
+    if (suj) $("sujet").value = suj;
     if (p.titre) S.titre = String(p.titre);
     if (p.description) S.description = String(p.description);
     const voixChange = typeof p.voixoff === "string" && p.voixoff.trim().length > 10;
@@ -2152,7 +2158,7 @@ $("wiz").addEventListener("click", e => { if (e.target === $("wiz")) $("wiz").hi
 
 // ===== Démarrage =====
 renderTools();
-setProject(localScript($("sujet").value, 30));
+setProject(localScript("Votre idée ici", 30));
 hist = []; lastSnap = JSON.stringify(S); $("undo").disabled = true;
 $("subOn").checked = subsOn();
 if (!subsOn() && S.style !== "aucun"){ lastSub = S.style; S.style = "aucun"; $("stSel").value = "aucun"; save() }
