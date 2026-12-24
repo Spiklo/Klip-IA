@@ -33,4 +33,17 @@ Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fon
 
 OpenAI arrête ce jour-là les modèles de voix utilisés par `klipia-voice` (`gpt-4o-mini-tts` et `tts-1`). Le remplaçant annoncé, `gpt-realtime-2.1-mini`, passe par une autre interface et coûte plus cher.
 
-Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs` (Playwright requis)
+Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs` (Playwright requis)
+
+## Collections du web
+
+Chargées à la demande depuis l'appareil, rien n'est copié ni payant. Si l'une ne répond pas, la vidéo reste utilisable (test `tests/web.test.cjs`).
+
+| Ressource | Collection | Licence |
+|---|---|---|
+| 500 transitions | GL Transitions (jsDelivr) | MIT (deux en BSD) |
+| 41 filtres | Instagram.css (jsDelivr) | MIT |
+| 117 stickers animés | Google Noto Animated Emoji, lus par lottie-web | CC BY 4.0 (crédit affiché), MIT |
+| Recherche de stickers | Iconify, 9 collections choisies dans `klipia-media` | MIT, Apache 2.0, CC BY 4.0 (crédit affiché) |
+| Vidéos | Wikimedia Commons, en plus de Pixabay et de la NASA | domaine public, CC0, CC BY (crédit affiché) |
+| Effets animés | animations Pixabay, posées par-dessus l'image (le noir devient transparent) | licence Pixabay |

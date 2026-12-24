@@ -217,6 +217,22 @@ async function freesound(fs: string, q: string, type: string, page = 1){
   return (d.results || []).map((a: any) => { const url = a.previews?.["preview-hq-mp3"] || a.previews?.["preview-lq-mp3"]; return url && { id: "fs" + a.id, url, dur: a.duration || 0, titre: a.name || "", auteur: a.username || "", page: a.url || "", source: "Freesound", licence: /zero|publicdomain/i.test(a.license || "") ? "CC0" : "CC BY", credit: !/zero|publicdomain/i.test(a.license || ""), tags: (a.tags || []).join(" ") + " " + (a.name || "") } }).filter(Boolean);
 }
 
+// Stickers : Iconify (sans clé), limité aux collections en couleur dont la licence permet l'usage commercial
+const STICKERS: Record<string, [string, string, boolean]> = {
+  "fluent-emoji": ["Fluent (Microsoft)", "MIT", false], "fluent-emoji-flat": ["Fluent plat (Microsoft)", "MIT", false], "noto": ["Noto (Google)", "Apache 2.0", false],
+  "flat-color-icons": ["Flat Color Icons", "MIT", false], "meteocons": ["Meteocons", "MIT", false], "circle-flags": ["Circle Flags", "MIT", false],
+  "twemoji": ["Twemoji", "CC BY 4.0", true], "streamline-emojis": ["Streamline Emojis", "CC BY 4.0", true], "streamline-ultimate-color": ["Streamline", "CC BY 4.0", true],
+};
+async function stickers(q: string, page = 1){
+  const r = await fetch(`https://api.iconify.design/search?query=${encodeURIComponent(q)}&prefixes=${Object.keys(STICKERS).join(",")}&limit=120&start=${(page - 1) * 120}`, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw r.status;
+  const noms: string[] = ((await r.json()).icons || []).map(String), tous = new Set(noms);
+  return noms.filter(n => /^[a-z0-9-]+:[a-z0-9-]+$/.test(n) && STICKERS[n.split(":")[0]])
+    // Une seule couleur de peau par dessin
+    .filter(n => { const base = n.replace(/-(medium-light|medium-dark|light|medium|dark)(-skin-tone)?$/, ""); return base === n || !tous.has(base) })
+    .map(n => { const [p, nom] = n.split(":"), [source, licence, credit] = STICKERS[p], u = `https://api.iconify.design/${p}/${nom}.svg?height=`; return { id: "ic" + n, url: u + 512, thumb: u + 96, titre: nom.replace(/-/g, " "), auteur: "", page: `https://icon-sets.iconify.design/${p}/${nom}/`, source, licence, credit, tags: nom.replace(/-/g, " ") } });
+}
+
 // Traduction des recherches en anglais (les banques de médias sont surtout indexées en anglais)
 const trads = new Map<string, string>();
 async function enAnglais(q: string, type = "videos"): Promise<string> {
@@ -230,6 +246,8 @@ async function enAnglais(q: string, type = "videos"): Promise<string> {
         ? "A user wants royalty-free music for a short video and typed this search (any language). If it names a famous song, film soundtrack or artist, describe its musical style instead (genre, mood, instruments). Reply with 2 to 4 simple English words for a music library search engine, no commas, no punctuation, nothing else.\n\n"
         : type === "sfx"
         ? "A user wants a free sound effect for a short video and typed this search (any language). Reply with 1 to 3 simple English words naming the concrete sound for a sound-effects search engine (for a theme, pick its most typical sound), no commas, no punctuation, nothing else.\n\n"
+        : type === "stickers"
+        ? "Translate this sticker search (any language) into 1 simple English noun for an icon search engine. No punctuation, nothing else.\n\n"
         : "Translate this stock video or photo search (any language) into 1 to 3 simple English words describing what should be visible, for a search engine. No commas, no punctuation, nothing else.\n\n") + q }] }) });
     clearTimeout(t);
     if (!r.ok) return q;
@@ -269,7 +287,7 @@ Deno.serve(async (req) => {
   }
   if (!q) return json(req, { error: "bad_request" }, 400);
   const tp = u.searchParams.get("type") || "";
-  const type = ["photos", "images", "effets", "music", "sfx"].includes(tp) ? tp : "videos";
+  const type = ["photos", "images", "effets", "music", "sfx", "stickers"].includes(tp) ? tp : "videos";
   const ori = ["portrait", "landscape", "square"].includes(u.searchParams.get("orientation") || "") ? u.searchParams.get("orientation")! : "portrait";
   const n = Math.min(150, Math.max(1, +(u.searchParams.get("n") || 10)));
   const page = Math.min(8, Math.max(1, Math.floor(+(u.searchParams.get("page") || 1)) || 1));
@@ -278,12 +296,13 @@ Deno.serve(async (req) => {
   if (!w) return json(req, { error: "login_required" }, 401);
   if (!(await hit(w, "media", 300, 3000))) return json(req, { error: "rate_limited" }, 429);
   let qw = words(q);
-  const ck = "v7|" + type + "|" + (type === "music" || type === "sfx" ? "" : ori) + "|" + page + (dejaAnglais ? "|en|" : "|") + qw.join(" ");
+  const ck = "v7|" + type + "|" + (type === "music" || type === "sfx" || type === "stickers" ? "" : ori) + "|" + page + (dejaAnglais ? "|en|" : "|") + qw.join(" ");
   let items: any[] | null = await cacheGet(ck), pixKO = false;
   if (!items) {
     const errs: unknown[] = []; let tent = 0;
     const qo = q; if (!dejaAnglais) q = (await enAnglais(q, type)).split(/[,;]/)[0].replace(/\b(royalty[- ]free|no copyright|free|instrumental|background)\b/gi, " ").replace(/\s+/g, " ").trim() || q; if (q !== qo) qw = words(q);
-    if (type === "music" || type === "sfx") {
+    if (type === "stickers") { tent = 1; items = await stickers(q, page).catch(e => { errs.push("iconify " + e); return [] }) }
+    else if (type === "music" || type === "sfx") {
       const fs = clean(Deno.env.get("FREESOUND_API_KEY"));
       items = [];
       const jm = clean(Deno.env.get("JAMENDO_CLIENT_ID"));
@@ -326,6 +345,6 @@ Deno.serve(async (req) => {
     if (items.length) await cachePut(ck, items);
   }
   // La communauté n'est jamais mise en cache : les nouveaux partages apparaissent tout de suite
-  if (page === 1 && type !== "images" && type !== "effets") try { const q0 = (u.searchParams.get("q") || "").slice(0, 90).trim(), cm = await communaute(type, words(q0 + " " + (trads.get(type + "|" + q0) || ""))); if (cm.length) items = [...cm, ...(items || []).filter((x: any) => x.source !== "Communauté")] } catch (e) { console.log("communaute", e) }
+  if (page === 1 && type !== "images" && type !== "effets" && type !== "stickers") try { const q0 = (u.searchParams.get("q") || "").slice(0, 90).trim(), cm = await communaute(type, words(q0 + " " + (trads.get(type + "|" + q0) || ""))); if (cm.length) items = [...cm, ...(items || []).filter((x: any) => x.source !== "Communauté")] } catch (e) { console.log("communaute", e) }
   return json(req, { items: (items || []).slice(0, Math.max(n, 30)), q: trads.get(type + "|" + (u.searchParams.get("q") || "").slice(0, 90).trim()) || "" });
 });
