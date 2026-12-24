@@ -14,6 +14,7 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
     if (u.includes("supabase-js")) return r.fulfill({ contentType: "text/javascript", body: faux });
     if (u.includes("/klipia-ai")) {
       const q = JSON.parse(r.request().postData()).prompt; prompts.push(q);
+      if (q.startsWith("Propose 3 idées")) return r.fulfill({ headers: cors, json: { text: JSON.stringify({ items: [1, 2, 3, 4].map(i => ({ titre: "Idée " + i, idee: "<img src=x> phrase" })) }) } });
       const scenes = [{ n: -1, texte: "Bienvenue à Istanbul", duree: 3, visuel: "istanbul" }, { n: -1, texte: "Le Grand Bazar", duree: 3, visuel: "grand bazaar" }];
       const o = { reponse: "Voilà", titre: "Istanbul express", scenes }; if (!sansSujet) o.sujet = "Visite d'Istanbul";
       return r.fulfill({ headers: cors, json: { text: JSON.stringify(o) } });
@@ -40,6 +41,17 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
 
   sansSujet = true; await p.fill("#sujet", "Ancien sujet"); await demander("Fais-moi visiter Istanbul");
   assert.equal(await p.inputValue("#sujet"), "Istanbul express");
+
+  // Idées : un métier touché donne 3 idées sans appel payant ; une activité écrite passe par l'IA
+  let n = prompts.length;
+  await p.click('#idM button[data-m="Boulangerie"]');
+  assert.equal(await p.locator("#tl .tr").count(), 3); assert.equal(prompts.length, n);
+  await clic("refresh"); assert.match(await p.textContent("#maj"), /Écrivez d'abord/); assert.equal(prompts.length, n);
+  await p.fill("#idQ", "bijoux faits main"); await clic("refresh"); await fini("refresh");
+  assert.match(prompts.at(-1), /bijoux faits main/);
+  assert.equal(await p.locator("#tl .tr").count(), 3); assert.equal(await p.locator("#tl img").count(), 0);
+  await p.evaluate(() => document.querySelector("#tl button").click()); await fini("gen");
+  assert.match(prompts.at(-1), /Sujet : Idée 1 \(bijoux faits main\)/);
   assert.deepEqual(erreurs, []);
   console.log("OK : le sujet suit la demande"); await b.close();
 })().catch(e => { console.error("ÉCHEC :", e.message); process.exit(1) });

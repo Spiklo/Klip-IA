@@ -170,8 +170,6 @@ select.mini{width:auto}
 .ex canvas{width:168px;height:299px;border-radius:20px;background:#0b1020;box-shadow:0 18px 40px -18px #5b5bf680}
 .ex b{font:600 15px "Space Grotesk",sans-serif;line-height:1.2}
 .ex button{min-height:38px;padding:6px 12px;font-size:14px}
-#outils{background:radial-gradient(50% 80% at 90% 0%,#e7e0ff 0%,transparent 70%),#eef2ff;color:var(--ink);padding-block:48px;border-block:1px solid var(--line)}
-#outils h2{font-size:clamp(30px,4.4vw,44px);margin-bottom:8px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .tools button{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .tools button[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff;box-shadow:var(--glow)}
@@ -186,14 +184,17 @@ select.mini{width:auto}
 .cal button{flex:none;min-height:36px;padding:6px 12px;font-size:14px;background:var(--grad);color:#fff;border-radius:999px}
 #tendances{padding-block:44px}
 #tendances h2{font-size:clamp(30px,4.4vw,44px)}
-.th{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.idr{display:flex;flex-wrap:wrap;gap:10px}
+.idr input{flex:1 1 240px;min-width:0}
 .tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
 .tr{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 32px -20px #2f3a7a33;padding:16px;display:grid;gap:6px;align-content:start}
 .tr b{font-family:"Space Grotesk",sans-serif;font-size:19px;line-height:1.15}
-.tr small{color:var(--red);font-weight:700;font-size:13px}
-.tr .mini{justify-self:start}
-#biblio{background:#fff;border-block:1px solid var(--line);padding-block:44px}
-#biblio h2{font-size:clamp(30px,4.4vw,44px)}
+.tr{grid-template-rows:auto 1fr auto}
+.tr .b1{justify-self:start;margin-top:6px}
+#idM button:not([aria-pressed=true]){background:var(--card)}
+#plusOutils{padding-block:8px 44px}
+#plusOutils h2{font-size:clamp(26px,3.6vw,36px)}
+#plusOutils .plus{background:var(--card)}
 .cats{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .cats button{background:var(--bg);border:1px solid var(--line);border-radius:999px}
 .cats button[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff;box-shadow:var(--glow)}
@@ -336,13 +337,13 @@ body.fsOn{overflow:hidden}
 <body>
 <header><div class="w">
 <a class="logo" href="#studio"><i></i><span>Klip-<b class="lia">IA</b></span></a>
-<nav><a href="#studio" class="hs">Studio</a><a href="#outils">Outils IA</a><a href="#tendances">Tendances</a><a href="#biblio" class="hs">Bibliothèque</a><a class="don" href="#dons"><span class="hs">Faire un don</span><span class="ss">Don</span></a></nav>
+<nav><a href="#studio">Créer</a><a href="#tendances">Idées</a><a class="don" href="#dons"><span class="hs">Faire un don</span><span class="ss">Don</span></a></nav>
 </div></header>
 <div class="bandeau">Klip-IA est 100 % gratuit (inscription gratuite) : nous comptons sur vos dons pour améliorer le site. <a href="#dons">Faire un don</a></div>
 <section class="hero"><div class="w">
 <div><span class="ai"><i></i>Propulsé par l'IA · 100 % gratuit</span><h1>Votre vidéo, écrite et montée par <em>l'IA</em></h1></div>
 <p><strong>Tous vos projets sont gratuits. Vos dons font grandir Klip-IA.</strong>Choisissez votre métier ou décrivez votre idée : scénario, vrais clips filmés, sous-titres, musique et hashtags en quelques secondes.</p>
-<div class="hgo"><button class="b1" id="wizBtn">✨ Créer ma première vidéo</button><a class="b3" href="#studio" style="display:inline-flex;align-items:center;padding:12px 18px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600">Aller au Studio</a><button class="b3" id="pvBtn" type="button" style="padding:12px 18px;color:var(--ink)">📁 Mes projets</button></div>
+<div class="hgo"><button class="b1" id="wizBtn">✨ Créer ma première vidéo</button><button class="b3" id="pvBtn" type="button" style="padding:12px 18px;color:var(--ink)">📁 Mes projets</button></div>
 </div></section>
 <section id="exemples" class="w">
 <div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between"><h2>KLIP-IA CATÉGORIES</h2><span class="note">Touchez une catégorie : l'IA crée votre vidéo avec de vrais clips filmés.</span></div>
@@ -359,21 +360,12 @@ body.fsOn{overflow:hidden}
  </ol>
  <p class="hint" id="eHint" role="status"></p>
 </nav>
-<div class="askc" id="askBox">
- <h3><i>✦</i> Demandez à l'IA</h3>
- <p class="note" style="margin:0 0 8px">Écrivez ou dites 🎙️ ce que vous voulez, avec vos mots (informations, restrictions…). L'IA le fait dans votre vidéo : textes, scènes, images, vrais clips, effets, musique, couleurs.</p>
- <textarea id="askQ" placeholder="Ex. Ajoute une scène avec nos horaires, mets une musique calme et un clip de boulanger"></textarea>
- <div class="askx" id="askX"><button>Mets un vrai clip de boulanger qui sort le pain du four</button><button>Mets une musique plus dynamique et des transitions flash</button><button>Mets une vraie photo de croissants dorés</button><button>Ajoute une scène « Ouvert 7j/7 »</button><button>Passe tout en couleurs dorées</button></div>
- <p style="margin:10px 0 0"><button class="b1" id="askGo" style="width:100%">Envoyer à l'IA</button></p>
- <p class="stat" id="askStat" role="status"></p>
- <div class="askLog" id="askLog" aria-live="polite"></div>
-</div>
 <div class="st">
  <div class="panel">
   <h3>1. Votre idée</h3>
   <p class="note" id="aiState">IA prête.</p>
-  <label>Modèles par métier</label>
-  <div class="chips" id="tpl" role="group" aria-label="Modèles par métier"></div>
+  <label style="display:none">Modèles par métier</label>
+  <div class="chips" id="tpl" style="display:none" role="group" aria-label="Modèles par métier"></div>
   <label for="sujet">Sujet de la vidéo</label>
   <textarea id="sujet" rows="3" placeholder="Ex. 3 astuces pour économiser sur ses courses"></textarea>
   <label class="chk"><input type="checkbox" id="clipsOn" checked> Vrais clips, photos, musiques et sons téléchargés automatiquement</label>
@@ -483,17 +475,29 @@ body.fsOn{overflow:hidden}
   <button class="mini" id="cpy" style="margin-top:10px">Copier description et hashtags</button>
  </div>
 </div>
-<details class="askc" id="scrBox" style="margin-top:18px">
- <summary style="cursor:pointer;font:700 19px 'Space Grotesk',sans-serif;list-style:none">📜 Prompt, script ou JSON → vidéo</summary>
- <p class="note" style="margin:8px 0">Collez ou importez un prompt vidéo ou musique, un script de génération vidéo, un script Python (MoviePy, FFmpeg…) ou un prompt JSON, même écrit par ChatGPT ou un autre outil. L'IA de Klip-IA le lit et crée la vidéo : scènes, textes, vrais clips, musique, effets, voix.</p>
- <textarea id="scrIn" rows="6" placeholder='Ex. {"scenes":[{"text":"Bienvenue à Alger","duration":3,"visual":"Algiers aerial view"}],"music":"oriental upbeat"}'></textarea>
- <div class="row" style="margin-top:10px"><button class="b3" id="scrFile" type="button">📄 Importer un texte</button><button class="b1" id="scrGo" type="button">▶ Créer la vidéo</button></div>
- <input type="file" id="scrInF" accept=".txt,.json,.py,.md,.js,.srt,.csv,text/*,application/json" hidden>
- <p class="stat" id="scrStat" role="status"></p>
-</details>
+<div class="askc" id="askBox" style="margin-top:18px">
+ <h3><i>✦</i> Changer la vidéo avec l'IA</h3>
+ <p class="note" style="margin:0 0 8px">Écrivez ou dites 🎙️ ce que vous voulez changer, avec vos mots. L'IA le fait pour vous.</p>
+ <textarea id="askQ" placeholder="Ex. Ajoute une scène avec nos horaires, mets une musique calme et un clip de boulanger"></textarea>
+ <div class="askx" id="askX"><button>Mets un vrai clip de boulanger qui sort le pain du four</button><button>Mets une musique plus dynamique et des transitions flash</button><button>Mets une vraie photo de croissants dorés</button><button>Ajoute une scène « Ouvert 7j/7 »</button><button>Passe tout en couleurs dorées</button></div>
+ <p style="margin:10px 0 0"><button class="b1" id="askGo" style="width:100%">Envoyer à l'IA</button></p>
+ <p class="stat" id="askStat" role="status"></p>
+ <div class="askLog" id="askLog" aria-live="polite"></div>
+</div>
 </section>
-<section id="outils"><div class="w">
-<h2>Outils IA pour tous vos projets</h2>
+<section id="tendances" class="w">
+<h2>Pas d'idée ? On vous aide</h2>
+<p style="max-width:60ch;margin:6px 0 14px">Touchez votre activité, ou décrivez-la. Vous recevez 3 idées de vidéos faites pour vous.</p>
+<div class="cats" id="idM" role="group" aria-label="Choisir votre activité"></div>
+<label for="idQ">Votre activité avec vos mots</label>
+<div class="idr"><input type="text" id="idQ" maxlength="200" placeholder="Ex. je vends des bijoux faits main"><button class="b1" id="refresh">Trouver 3 idées</button></div>
+<p class="note" id="maj" aria-live="polite" style="margin:12px 0"></p>
+<div class="tl" id="tl"></div>
+</section>
+<section id="plusOutils" class="w">
+<h2>Plus d'outils</h2>
+<p style="margin:6px 0 0">Facultatif : vous n'en avez pas besoin pour créer une vidéo.</p>
+<details class="plus" id="outils"><summary>Écrire, traduire ou planifier avec l'IA</summary>
 <p style="max-width:60ch;margin:0">Vidéo, boutique, association, cours, CV : l'assistant écrit, traduit, planifie et trouve des idées pour vous.</p>
 <div class="tools" id="tools" role="group" aria-label="Choisir un outil"></div>
 <div class="tg">
@@ -502,16 +506,8 @@ body.fsOn{overflow:hidden}
  <div><label>Résultat</label><div class="res" id="tout" aria-live="polite">Le résultat apparaîtra ici.</div>
  <p style="margin:10px 0 0"><button class="mini" id="tcp">Copier</button> <button class="mini" id="tvx">Écouter</button></p></div>
 </div>
-</div></section>
-<section id="tendances" class="w">
-<div class="th">
- <div><h2>Tendances du moment</h2><p class="note" id="maj">Chargement…</p></div>
- <button class="b2" id="refresh">Actualiser depuis le web</button>
-</div>
-<div class="tl" id="tl"></div>
-</section>
-<section id="biblio"><div class="w">
-<h2>Bibliothèque gratuite</h2>
+</details>
+<details class="plus" id="biblio"><summary>Chercher une musique, un clip ou une photo gratuits</summary>
 <p style="max-width:62ch;margin:6px 0 12px">Vidéos, clips, musiques, effets sonores et photos gratuits, choisis sur les meilleures plateformes.</p>
 <ol class="steps"><li>Ouvrez une plateforme</li><li>Téléchargez le fichier</li><li>Ajoutez-le dans le Studio</li></ol>
 <div class="aisearch">
@@ -527,7 +523,16 @@ body.fsOn{overflow:hidden}
 <div class="cats" id="cats" role="group" aria-label="Catégories"></div>
 <div class="lib" id="lib"></div>
 <p class="note" id="libMaj" style="margin-top:14px"></p>
-</div></section>
+</details>
+<details class="plus" id="scrBox">
+ <summary>Créer à partir d'un script tout prêt</summary>
+ <p class="note" style="margin:8px 0">Collez ou importez un prompt vidéo ou musique, un script de génération vidéo, un script Python (MoviePy, FFmpeg…) ou un prompt JSON, même écrit par ChatGPT ou un autre outil. L'IA de Klip-IA le lit et crée la vidéo : scènes, textes, vrais clips, musique, effets, voix.</p>
+ <textarea id="scrIn" rows="6" placeholder='Ex. {"scenes":[{"text":"Bienvenue à Alger","duration":3,"visual":"Algiers aerial view"}],"music":"oriental upbeat"}'></textarea>
+ <div class="row" style="margin-top:10px"><button class="b3" id="scrFile" type="button">📄 Importer un texte</button><button class="b1" id="scrGo" type="button">▶ Créer la vidéo</button></div>
+ <input type="file" id="scrInF" accept=".txt,.json,.py,.md,.js,.srt,.csv,text/*,application/json" hidden>
+ <p class="stat" id="scrStat" role="status"></p>
+</details>
+</section>
 <section id="dons"><div class="w">
  <div>
   <h2>Gratuit pour tous, grâce à vous</h2>
@@ -1767,26 +1772,44 @@ $("tout").onclick = e => { const b = e.target.closest("button[data-i]"); if (!b)
 $("tcp").onclick = async () => { try { await navigator.clipboard.writeText($("tout").innerText); $("tcp").textContent = "Copié" } catch(e){} setTimeout(() => $("tcp").textContent = "Copier", 1500) };
 $("tvx").onclick = () => { if (tts) tts.speak($("tout").innerText.slice(0, 2000)) };
 
-// ===== Tendances =====
-const SEED = [
-  {titre: "Avant / après en 10 secondes", plateforme: "TikTok", idee: "Montrez une transformation (pièce, plat, look) avec une coupe nette sur le rythme."},
-  {titre: "Une journée dans mon métier", plateforme: "Reels", idee: "Format « day in my life » : 6 scènes courtes, sous-titres mot à mot."},
-  {titre: "3 erreurs que tout le monde fait", plateforme: "Shorts", idee: "Liste numérotée, accroche négative, solution à la fin."}
-];
-let trendItems = SEED;
-function renderTrends(d){
-  trendItems = Array.isArray(d?.items) && d.items.length ? d.items : SEED;
-  $("tl").innerHTML = trendItems.slice(0, 12).map((t, i) => `<div class="tr"><small>${esc(t.plateforme || "Réseaux sociaux")}</small><b>${esc(t.titre)}</b><span>${esc(t.idee)}</span><button class="mini" data-i="${i}">Créer cette vidéo</button></div>`).join("");
-  $("maj").textContent = d?.majLe ? "Tendances trouvées sur le web le " + new Date(d.majLe).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"}) : "Exemples de tendances. Touchez « Actualiser » pour les dernières.";
+// ===== Idées de vidéos selon l'activité =====
+const IDEES = {
+ "Coiffeuse": [["Avant / après", "Une cliente arrive, on suit la coupe et la couleur, puis on découvre le résultat."], ["3 conseils pour des cheveux en forme", "Trois gestes simples à faire chez soi entre deux rendez-vous."], ["Une journée au salon", "De l'ouverture au dernier sourire, montrez l'ambiance de votre salon."]],
+ "Restaurant": [["Le plat préféré de nos clients", "On suit le plat de la cuisine jusqu'à la table."], ["Le menu de la semaine", "Présentez trois plats, puis donnez vos horaires et votre adresse."], ["Dans les coulisses de la cuisine", "Montrez la préparation du matin et les produits frais."]],
+ "Immobilier": [["Visite d'un appartement", "Une pièce par scène, puis le quartier et comment vous contacter."], ["3 choses à vérifier avant d'acheter", "Des conseils simples pour éviter les mauvaises surprises."], ["Découvrir le quartier", "Les commerces, les transports et les endroits où il fait bon vivre."]],
+ "Artisan": [["Un chantier du début à la fin", "Montrez le lieu avant, les étapes du travail, puis le résultat."], ["3 erreurs à éviter chez soi", "Expliquez ce que vous voyez souvent et comment bien faire."], ["Pourquoi faire appel à moi", "Présentez votre métier, votre savoir-faire et votre secteur."]],
+ "Coach sportif": [["10 minutes de sport à la maison", "Trois exercices faciles, sans matériel."], ["Bien débuter le sport", "Rassurez les débutants avec un premier pas simple."], ["3 erreurs fréquentes", "Montrez le mauvais geste, puis le bon."]],
+ "Boutique mode": [["3 tenues pour la semaine", "Une tenue pour le travail, une pour sortir, une pour le week-end."], ["Les nouveautés de la boutique", "Montrez les pièces qui viennent d'arriver et leur prix."], ["Un vêtement, trois façons de le porter", "La même pièce avec des chaussures et des accessoires différents."]],
+ "Boulangerie": [["Du pétrin à la vitrine", "Suivez la fabrication du pain, de la nuit jusqu'à l'ouverture."], ["La spécialité de la maison", "Présentez votre meilleur gâteau et ce qui le rend unique."], ["Le petit-déjeuner parfait", "Composez un plateau gourmand avec vos produits."]],
+ "Esthéticienne": [["Ma routine visage en 4 étapes", "Des gestes doux et simples à refaire chez soi."], ["Le déroulé d'un soin", "Montrez l'accueil, le soin et le moment de détente."], ["3 idées reçues sur la peau", "Dites ce qui est vrai et ce qui est faux."]],
+ "Auto-entrepreneur": [["Qui je suis et ce que je propose", "Présentez-vous, votre service et comment vous joindre."], ["Une journée de travail avec moi", "Montrez votre quotidien, du premier café au dernier client."], ["Les questions qu'on me pose souvent", "Répondez simplement à trois questions de clients."]],
+ "Association": [["Pourquoi nous rejoindre", "Montrez ce que les bénévoles apportent au quotidien."], ["Notre action en images", "Racontez une journée sur le terrain, de la préparation aux mercis."], ["Notre prochain rendez-vous", "Annoncez la date, le lieu et comment participer."]],
+ "Voyage": [["Une journée dans une ville", "Le matin, le midi et le soir : les lieux à ne pas manquer."], ["3 endroits à voir près de chez moi", "Des lieux faciles d'accès pour une belle sortie."], ["Préparer son départ", "Les choses utiles à mettre dans son sac."]],
+ "Mariage": [["Le grand jour en images", "Des préparatifs à la fête, les plus beaux moments."], ["3 conseils pour préparer son mariage", "Des idées simples pour s'organiser sans stress."], ["Une décoration inoubliable", "Fleurs, tables et lumières : montrez les détails."]]
+};
+let idees = [], idActif = "";
+function montrerIdees(liste, activite, note){
+  idees = liste.map(x => ({titre: x.titre, idee: x.idee, activite}));
+  $("tl").innerHTML = idees.map((t, i) => `<div class="tr"><b>${esc(t.titre)}</b><span>${esc(t.idee)}</span><button class="b1" data-i="${i}">Créer cette vidéo</button></div>`).join("");
+  $("maj").textContent = note;
 }
-$("tl").onclick = e => { const b = e.target.closest("button"); if (!b) return; const t = trendItems[+b.dataset.i]; $("sujet").value = t.titre + " : " + t.idee; location.hash = "studio"; $("gen").click() };
+function renderMetiers(){ $("idM").innerHTML = Object.keys(IDEES).map(m => `<button data-m="${esc(m)}" aria-pressed="${m === idActif}">${esc(m)}</button>`).join("") }
+$("idM").onclick = e => {
+  const b = e.target.closest("button"); if (!b || $("refresh").disabled) return;
+  idActif = b.dataset.m; $("idM").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  montrerIdees(IDEES[idActif].map(([titre, idee]) => ({titre, idee})), idActif, "3 idées pour : " + idActif);
+};
+$("tl").onclick = e => { const b = e.target.closest("button"); if (!b) return; const t = idees[+b.dataset.i]; $("sujet").value = `${t.titre} (${t.activite}) : ${t.idee}`; location.hash = "studio"; $("gen").click() };
+$("idQ").onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); $("refresh").click() } };
 $("refresh").onclick = async () => {
-  $("refresh").disabled = true; $("maj").textContent = "Recherche des tendances sur le web…";
+  const q = $("idQ").value.trim();
+  if (!q){ $("maj").textContent = "Écrivez d'abord votre activité, ou touchez-en une dans la liste."; $("idQ").focus(); return }
+  $("refresh").disabled = true; $("maj").textContent = "Je cherche 3 idées pour vous…";
   try {
-    const p = await sample.json(`Cherche sur le web les tendances actuelles (cette semaine) des vidéos courtes sur TikTok, Instagram Reels et YouTube Shorts en France : formats, sons, défis, sujets. Donne 9 tendances, avec tes propres mots. Réponds uniquement en JSON : {"items":[{"titre":"nom court de la tendance","plateforme":"TikTok|Reels|Shorts","idee":"comment l'utiliser pour sa propre vidéo, en une phrase"}]}`, {webSearch: true});
-    const d = {majLe: new Date().toISOString(), items: (p.items || []).map(x => ({titre: String(x.titre || ""), plateforme: String(x.plateforme || ""), idee: String(x.idee || "")})).filter(x => x.titre)};
-    renderTrends(d);
-    try { localStorage.setItem("klipia.tendances", JSON.stringify(d)) } catch(e){}
+    const p = await sample.json(`Propose 3 idées de vidéos courtes, concrètes et faciles à réaliser, pour cette activité : ${q}. Vouvoie la personne. Mots simples du quotidien, aucun anglicisme ni jargon des réseaux sociaux, pas de défi ni de mode passagère. Les 3 idées doivent être vraiment différentes. N'invente aucun fait, prix ou chiffre sur l'activité. Réponds uniquement en JSON : {"items":[{"titre":"6 mots maximum","idee":"ce que montre la vidéo, en une phrase courte"}]}`);
+    const l = (Array.isArray(p?.items) ? p.items : []).map(x => ({titre: String(x?.titre || "").trim(), idee: String(x?.idee || "").trim()})).filter(x => x.titre && x.idee).slice(0, 3);
+    if (!l.length) $("maj").textContent = "Je n'ai pas trouvé d'idée cette fois. Réessayez avec d'autres mots.";
+    else { idActif = ""; renderMetiers(); montrerIdees(l, q, l.length > 1 ? l.length + " idées pour : " + q : "1 idée pour : " + q) }
   } catch(e){ $("maj").textContent = aiErr(e) }
   $("refresh").disabled = false;
 };
@@ -2109,7 +2132,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
 
 // ===== Guide débutant =====
 const ETAPES = [
- {cible: "sujet", txt: "Écrivez votre idée ou touchez un métier"},
+ {cible: "sujet", txt: "Écrivez votre idée"},
  {cible: "gen", txt: "Touchez « Générer avec l'IA »"},
  {cible: "play", txt: "Touchez « Lecture » pour voir votre vidéo"},
  {cible: "exp", txt: "Touchez « Exporter la vidéo » pour la garder"}
@@ -2175,7 +2198,7 @@ $("subOn").checked = subsOn();
 if (!subsOn() && S.style !== "aucun"){ lastSub = S.style; S.style = "aucun"; $("stSel").value = "aucun"; save() }
 setFormat();
 $("format").addEventListener("change", setFormat);
-{ let d = null; try { d = JSON.parse(localStorage.getItem("klipia.tendances")) } catch(e){} renderTrends(d) }
+renderMetiers(); try { localStorage.removeItem("klipia.tendances") } catch(e){}
 // ===== Micro : parler à l'IA au lieu d'écrire =====
 const MIC_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';
 const STOP_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
