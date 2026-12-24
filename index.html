@@ -817,9 +817,18 @@ Réponds uniquement avec ce JSON : {"marque":"nom exact lu sur une étiquette, u
   luCle = cle; return luRes = {marque: court(d.marque, 40), collection: court(d.collection, 40), site: court(d.site), faits: faits.slice(0, 1200), contradiction: phrase(soigner(d.contradiction, true), 300), doutes: (Array.isArray(d.doutes) ? d.doutes : []).map(x => String(x || "").trim()).filter(x => x.length <= 140 && !/personne|visage|réel|mannequin|modèle humain/i.test(x)).filter(Boolean).slice(0, 3),
     resume: [...new Set([court(d.marque), court(d.collection), ...vus.filter(x => court(x.type).toLowerCase() !== "logo").flatMap(x => [court(x.nom), court(x.matiere), x.taille ? "taille " + court(x.taille, 12) : ""])].filter(Boolean))].slice(0, 8).join(", ")};
 }
+// iPhone : écran éteint ou autre application ouverte, le navigateur coupe les demandes en cours. On garde l'écran allumé pendant la création, et une demande coupée repart une fois au retour.
+let coupures = 0, veille = null, occupee = false;
+const revenu = () => document.visibilityState === "visible" ? Promise.resolve() : new Promise(ok => document.addEventListener("visibilitychange", function f(){ if (document.visibilityState === "visible"){ document.removeEventListener("visibilitychange", f); ok() } }));
+const garderEcran = async on => { occupee = on; try { if (!on){ const v = veille; veille = null; if (v) await v.release() } else if (navigator.wakeLock && !veille && document.visibilityState === "visible"){ const v = await navigator.wakeLock.request("screen"); if (occupee && !veille) veille = v; else await v.release() } } catch(e){} };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible"){ coupures++; veille = null } else if (occupee) garderEcran(true) });
+async function tenace(f){
+  await revenu(); const c = coupures;
+  try { return await f() } catch(e){ if ((e && (e.name === "AbortError" || e.code)) || c === coupures) throw e; await revenu(); return f() }
+}
 async function callAI(prompt, o = {}){
   let r;
-  try { r = await fetch(API + "/klipia-ai", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify({prompt, web: !!o.webSearch, max: o.max || 2500, photos: o.photos, json: !!o.json}), signal: o.signal}) }
+  try { r = await tenace(async () => fetch(API + "/klipia-ai", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify({prompt, web: !!o.webSearch, max: o.max || 2500, photos: o.photos, json: !!o.json}), signal: o.signal})) }
   catch(e){ if (e && e.name === "AbortError") throw e; throw {code: "network"} }
   let d = {}; try { d = await r.json() } catch(e){}
   if (!r.ok) throw {code: d.error || "ai_error"};
@@ -2351,7 +2360,7 @@ function placerMiens(liste){
 // Un exemple touché (métier, catégorie, idée) est un nouveau sujet : les photos déjà utilisées dans l'ancienne vidéo n'y vont pas
 function oublierMiens(){ duMur = []; S.scenes.forEach(x => { const m = media[x.id]; if (m && !m.stock && m.vu) delete media[x.id] }) }
 // Une seule demande à la fois : deux demandes en même temps s'effaçaient l'une l'autre
-const occupe = on => ["gen", "askGo", "scrGo"].forEach(i => $(i).disabled = on);
+const occupe = on => garderEcran(on) && ["gen", "askGo", "scrGo"].forEach(i => $(i).disabled = on);
 function putMedia(id, f){
   let pret; const att = new Promise(ok => pret = ok); enCharge.add(att); const fini = () => { enCharge.delete(att); pret(); majMann() };
   const url = URL.createObjectURL(f), sc = S.scenes.find(s => s.id === id); if (sc) delete sc.clip;
@@ -2417,9 +2426,9 @@ async function voixIA(){
   if (!txt){ $("voiceName").textContent = "Pas de texte à lire."; return false }
   $("voixIA").disabled = true; $("voiceName").textContent = "L'IA enregistre la voix off…";
   try {
-    const r = await fetch(API + "/klipia-voice", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify({text: txt, voice: $("voixType").value, style: (S.jeu || "Ton " + $("ton").value.toLowerCase() + ".").slice(0, 200)})});
+    const blob = await tenace(async () => { const r = await fetch(API + "/klipia-voice", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify({text: txt, voice: $("voixType").value, style: (S.jeu || "Ton " + $("ton").value.toLowerCase() + ".").slice(0, 200)})});
     if (!r.ok){ let d = {}; try { d = await r.json() } catch(e){} throw {code: d.error || "voice_error"} }
-    const blob = await r.blob(); if (!blob.size) throw {code: "voice_error"};
+    return r.blob() }); if (!blob.size) throw {code: "voice_error"};
     await setVoice(blob, "Voix off IA (" + $("voixType").selectedOptions[0].text + ")", true);
     return true;
   } catch(e){
