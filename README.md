@@ -61,9 +61,19 @@ Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fon
 
 **Barre de lecture** : le petit cercle se glisse pour avancer ou reculer ; un toucher sur la barre et les flèches du clavier marchent aussi.
 
+**Lieu réel** : si la demande nomme une ville ou un pays, une image n'est gardée que si son titre ou ses étiquettes nomment ce lieu. S'il en manque, l'application montre d'autres passages des vidéos sûres et le dit, sans jamais montrer un autre endroit. « 0 image fixe » écarte les photos.
+
+**Bibliothèque** : on coche jusqu'à 20 vidéos, photos ou images, avant la création (« Choisir dans la bibliothèque ») ou dans le montage (ajouter des scènes, ou remplacer celles en place).
+
+**Demandes ratées** : si l'IA ou la voix ne livre rien, la demande est rendue au compteur du jour (`klipia_rendre`), 10 fois par jour au plus quand l'échec a quand même coûté.
+
+**Exporter** : la vidéo finie s'ouvre dans la feuille de partage de l'appareil (Photos ou Fichiers), sinon elle est téléchargée.
+
 ## À prévoir avant le 6 janvier 2027
 
 OpenAI arrête ce jour-là les modèles de voix utilisés par `klipia-voice` (`gpt-4o-mini-tts` et `tts-1`). Le remplaçant annoncé, `gpt-realtime-2.1-mini`, passe par une autre interface et coûte plus cher.
+
+Tests ajoutés : `parcours`, `lieu`, `produits`, `biblio`, `ecriture`, `consigne` (dossier `tests/`).
 
 Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs`, `node tests/sons.test.cjs`, `node tests/ateliers.test.cjs`, `node tests/studio.test.cjs`, `node tests/mannequins.test.cjs`, `node tests/trafic.test.cjs`, `node tests/consigne.test.cjs`, `node tests/categories.test.cjs`, `PHOTO=portrait.jpg node tests/visage.test.cjs` (Playwright requis)
 
