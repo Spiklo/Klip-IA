@@ -2,7 +2,7 @@
 // Aucune vraie banque n'est appelée : toutes les réponses sont simulées.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-let serveur, relaisOk, relaisCorps, legerKO, urls = [], cache, droits, pixabayKO, inatKO, iconifyKO;
+let traductions, traducKO, freesoundDe, serveur, relaisOk, relaisCorps, legerKO, urls = [], cache, droits, pixabayKO, inatKO, iconifyKO;
 const env = { SUPABASE_URL: "http://sb", SUPABASE_SERVICE_ROLE_KEY: "s", PIXABAY_API_KEY: "p", FREESOUND_API_KEY: "f", ANTHROPIC_API_KEY: "a" };
 globalThis.Deno = { env: { get: k => env[k] }, serve: f => { serveur = f } };
 console.log = () => {};
@@ -14,9 +14,11 @@ globalThis.fetch = async (a, o = {}) => {
   if (u.startsWith("https://cdn.pixabay.com/video/")) return legerKO && u.includes("_small") ? new Response("", { status: 404 }) : new Response("film", { headers: { "content-length": "4000001", "content-type": "video/mp4" } });
   if (u.includes("klipia_hit")) return Response.json(droits);
   if (u.includes("klipia_media_cache")) { if (o.method === "POST") cache.push(JSON.parse(o.body)); return Response.json([]) }
+  if (u.includes("anthropic.com")) { traductions.push(JSON.parse(o.body)); if (traducKO) return traducKO === 500 ? new Response("", { status: 500 }) : Response.json({ stop_reason: "max_tokens", content: [] }) }
   if (u.includes("anthropic.com")) return Response.json({ content: [{ type: "text", text: "beach" }] });
   if (u.includes("pixabay.com/api/videos")) return pixabayKO ? new Response("", { status: 400 }) : Response.json({ hits: Array.from({ length: 60 }, (_, i) => ({ id: i, duration: 9, tags: "beach", videos: { medium: { url: `https://cdn.pixabay.com/v${i}.mp4`, width: 9, height: 16 } } })) });
   if (u.includes("pixabay.com/api/")) { const t = new URL(u).searchParams.get("image_type"); return Response.json({ hits: Array.from({ length: 3 }, (_, i) => ({ id: t + i, largeImageURL: `https://pixabay.com/get/${t}${i}.png`, tags: "beach" })) }) }
+  if (freesoundDe && u.includes("freesound.org")) { const q = new URL(u).searchParams.get("query"); return Response.json({ results: (freesoundDe[q] || []).map(([id, name, duration]) => ({ id, name, duration, previews: { "preview-hq-mp3": `https://cdn.freesound.org/${id}.mp3` } })) }) }
   if (u.includes("freesound.org")) return Response.json({ results: Array.from({ length: 60 }, (_, i) => ({ id: i, name: "whoosh", duration: 2, previews: { "preview-hq-mp3": `https://cdn.freesound.org/${i}.mp3` } })) });
   if (u.includes("api.iconify.design")) return iconifyKO ? new Response("", { status: 500 }) : Response.json({ icons: ["fluent-emoji:birthday-cake", "twemoji:cake", "noto:raised-hand", "noto:raised-hand-dark-skin-tone", "noto:horizontal-traffic-light", "openmoji:cake", "noto:x\"><script>"], total: 7 });
   if (u.includes("api.artic.edu")) return Response.json({ data: [
@@ -31,7 +33,7 @@ globalThis.fetch = async (a, o = {}) => {
 await import("../functions/klipia-media/index.ts");
 const appel = async qs => { const r = await serveur(new Request("http://x/?" + qs, { headers: { authorization: "Bearer t" } })); return { s: r.status, d: await r.json() } };
 const vers = h => urls.filter(u => u.includes(h));
-beforeEach(() => { relaisOk = true; relaisCorps = null; legerKO = false; urls = []; cache = []; droits = true; pixabayKO = false; inatKO = false; iconifyKO = false });
+beforeEach(() => { traductions = []; traducKO = 0; freesoundDe = null; relaisOk = true; relaisCorps = null; legerKO = false; urls = []; cache = []; droits = true; pixabayKO = false; inatKO = false; iconifyKO = false });
 
 test("vidéos : 60 résultats par page et la page demandée est transmise", async () => {
   const { s, d } = await appel("q=beach&type=videos&tr=0&n=150&page=3");
@@ -102,3 +104,19 @@ test("relais : version légère, trafic compté", async () => {
 });
 test("relais : l'originale si la version légère manque", async () => { legerKO = true; assert.equal((await relayer(film)).status, 200); assert.equal(vers("cdn.pixabay.com")[1], film) });
 test("relais : limite atteinte ou compteur en panne, refusé", async () => { for (relaisOk of [false, null]) assert.equal((await relayer(film)).status, 429) });
+// Chaque recherche a ses propres mots : une traduction réussie est gardée en mémoire par la fonction
+for (const [type, q] of [["videos", "boulanger pétrit"], ["photos", "salon de coiffure"], ["images", "dessin de gâteau"], ["effets", "confettis dorés"], ["stickers", "gâteau"], ["music", "musique joyeuse"], ["sfx", "applaudissements"]]) {
+  test("traduction sans réflexion, réponse entière : " + type, async () => {
+    const { s, d } = await appel(`q=${encodeURIComponent(q)}&type=${type}&n=150`); assert.equal(s, 200); assert.equal(d.q, "beach");
+    assert.equal(traductions.length, 1); assert.deepEqual(traductions[0].thinking, { type: "disabled" }); if (type !== "music") assert.equal(cache.length, 1); // musique : le faux son de 2 s est écarté
+  });
+  test("traduction vide ou en panne : recherche faite, rien gardé en cache : " + type, async () => {
+    for (traducKO of [500, 200]) { const { s, d } = await appel(`q=${encodeURIComponent(q + " encore")}&type=${type}&n=150`); assert.equal(s, 200); assert.equal(d.q, ""); }
+    assert.equal(traductions.length, 2, "réessayée la fois suivante"); assert.equal(cache.length, 0);
+  });
+}
+test("musique : trois mots presque introuvables, le genre seul complète", async () => {
+  freesoundDe = { "disco funk groovy music": [[1, "disco funk groovy", 25.8]], "disco funk music": [[2, "disco funk", 120], [1, "disco funk groovy", 25.8]], "disco music": [[3, "disco", 90]] };
+  const { d } = await appel("q=disco%20funk%20groovy&type=music&tr=0&n=60"); assert.deepEqual(d.items.map(x => x.id), ["fs1", "fs2", "fs3"]);
+  urls = []; await appel("q=piano&type=music&tr=0&n=60"); assert.equal(vers("freesound.org").length, 1, "un seul mot : une seule demande");
+});

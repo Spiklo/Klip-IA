@@ -6,7 +6,7 @@ const page0 = "file://" + path.resolve(process.argv[2] || path.join(__dirname, "
 const faux = `window.supabase = { createClient: () => { const u = { id: "u1", email: "a@b.fr", user_metadata: {} }, q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { id: "u1" } }), upsert: async () => ({}), insert: async () => ({}) };
   return { auth: { onAuthStateChange() {}, getSession: async () => ({ data: { session: { user: u, access_token: "t" } } }) }, from: () => q } } }`;
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
-const banque = [["navette", "runway, landing, space shuttle", "NASA"], ["avion", "runway, airplane, airport", "Pixabay"], ["defile", "fashion show, runway, model, woman", "Pixabay"], ["mode", "fashion model, dress, posing", "Pixabay"], ["public", "audience, crowd, fashion show", "Pixabay"]];
+const banque = [["navette", "runway, landing, space shuttle", "NASA"], ["avion", "runway, airplane, airport", "Pixabay"], ["defile", "fashion show, runway, model, woman", "Pixabay"], ["mode", "fashion model, dress, posing", "Pixabay"], ["public", "audience, spotlight, stage", "Pixabay"]];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dos ? 2 : 1 }), prompts = [], musiques = [], erreurs = []; let plan, tri; p.on("pageerror", e => erreurs.push(e.message));
   const films = reels ? fs.readdirSync(reels).filter(f => f.endsWith(".webm")) : [];
@@ -29,12 +29,12 @@ const banque = [["navette", "runway, landing, space shuttle", "NASA"], ["avion",
   plan = { compris: "vous voulez un défilé des années 70.", limite: "vos robes portées par un mannequin.", titre: "Rétro", marque: "MIRAYA.STUDIO", palette: ["#4d0626", "#f2b31b", "#e8611c", "#f6ead6"], montage: "affiche", sujetEn: "fashion show", musique: "pop",
     scenes: [f("défilé", "Notre génération", ["runway stage"]), f("défilé", "mérite un aller simple", ["fashion model walking"]), f("années 70", "pour les années 70", ["seventies disco room"]), { demande: "mes robes", mise: "mur", gros: "Courte. Longue.", duree: 3 }, { demande: "mes robes", mise: "fiche", nom: "Modèle E2", detail: "Robe longue fleurie", duree: 2 }, { demande: "mes robes", mise: "fiche", nom: "Modèle D3", detail: "Robe chemise ceinturée", duree: 2 }, { demande: "la fin avec le logo", mise: "fin", nom: "MIRAYA.STUDIO", gros: "Rétro Chic 2027", detail: "Notre génération mérite un aller simple", texte: "Découvrez la collection", duree: 3 }] };
   // L'IA du test garde seulement ce qui parle de mode ; rien ne convient au plan 3
-  tri = t => { const l = [...t.matchAll(/^(\w+) : (.*)$/gm)], bon = n => l.filter(([, c, m]) => c.startsWith(n) && /fashion/.test(m)).map(x => x[1]); return { choix: { 1: bon("1"), 2: bon("2"), 3: [] }, general: [] } };
+  tri = t => { const l = [...t.matchAll(/^(\w+) : (.*)$/gm)], bon = n => l.filter(([, c, m]) => c.startsWith(n) && /fashion|audience/.test(m)).map(x => x[1]); return { choix: Object.fromEntries([1, 2, 3].map(i => [i, new RegExp(`Plan ${i},.*disco`).test(t) ? [] : bon(String(i))])), general: [] } };
   await clic("#gen"); await fini();
   const l = await scenes(), clips = l.filter(x => x.clip).map(x => x.clip.id); if (dos) console.log(clips.join(), l.map(x => (x.mise || "film") + " " + x.duree).join(" | "));
-  assert.ok(prompts[0].includes(demande)); assert.match(prompts[0], /N'invente rien/); assert.ok(prompts[1].includes(demande), "l'IA qui trie relit la demande"); assert.ok(!/shuttle/.test(prompts[1]), "pas de NASA pour un podium"); assert.match(prompts[1], /airplane/);
-  assert.ok(clips.length >= 1 && clips.every(i => /^(defile|mode|public)/.test(i)), "hors sujet : " + clips);
-  assert.deepEqual(l.filter(x => x.mise).map(x => x.mise), ["titre", "mur", "fiche", "fiche", "fin"], "plan introuvable : carton avec son texte"); assert.equal(l.find(x => x.mise === "fiche").nomP, "Modèle E2");
+  assert.ok(prompts[0].includes(demande)); assert.match(prompts[0], /N'invente rien/); assert.ok(prompts[1].includes(demande), "l'IA qui trie relit la demande"); assert.ok(!/shuttle/.test(prompts[1]), "pas de NASA pour un podium"); assert.match(prompts[1], /airplane/); assert.ok(!/posing|woman/.test(prompts[1]), "les mannequins filmés ne sont même pas proposés"); assert.match(prompts[1], /présente SON produit/);
+  assert.ok(clips.length >= 1 && clips.every(i => /^public/.test(i)), "ses robes : aucun mannequin habillé autrement, seulement l'ambiance : " + clips);
+  assert.deepEqual(l.filter(x => x.mise).map(x => x.mise), ["mur", "fiche", "fiche", "fin"]); assert.ok(l.filter(x => !x.mise && !x.clip).length >= 2, "plan introuvable : sa photo, avec son texte"); assert.equal(l.find(x => x.mise === "fiche").nomP, "Modèle E2");
   const gros = l.map(x => x.gros).join("|"); for (const t of ["Notre génération", "mérite un aller simple", "pour les années 70"]) assert.ok(gros.includes(t), "texte perdu : " + t);
   assert.match(await p.textContent("#compris"), /À savoir : vos robes/);
   // Chaque mise en page se dessine, et reste après rechargement
@@ -51,6 +51,6 @@ const banque = [["navette", "runway, landing, space shuttle", "NASA"], ["avion",
   const tot = (await scenes()).reduce((a, x) => a + x.duree, 0); assert.ok(Math.abs(tot - 30) < 2, "durée : " + tot); assert.deepEqual(musiques.slice(0, 4), ["funk disco groovy", "funk disco", "funk", "disco"]);
   // La même avec ses photos, l'IA ayant oublié les fiches : elles y sont quand même
   await p.setInputFiles("#medMulti", [1, 2].map(i => ({ name: i + ".png", mimeType: "image/png", buffer: png }))); await p.waitForFunction(() => document.querySelectorAll("#mesv span").length === 2); await p.evaluate(() => document.getElementById("gen").click()); await fini();
-  const av = await scenes(); assert.equal(av.filter(x => x.mise === "fiche").length, 2); assert.ok(!films.length || av.some(x => x.clip), "des mannequins filmés aussi");
+  const av = await scenes(); assert.equal(av.filter(x => x.mise === "fiche").length, 2); assert.ok(av.every(x => !x.clip), "aucun autre vêtement que le sien"); assert.ok(av.filter(x => !x.mise).length >= 3); assert.match(await p.textContent("#genStat"), /d'autres vêtements que les vôtres : je n'en ai mis aucune.*Mannequins IA/);
   assert.deepEqual(erreurs, []); await b.close(); console.log("OK : la vidéo suit la demande");
 })().catch(e => { console.error("ÉCHEC :", e); process.exit(1) });
