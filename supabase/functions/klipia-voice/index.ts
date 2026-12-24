@@ -1,5 +1,5 @@
 import { cors, hit, json, member, evt } from "./common.ts";
-const VOICES = ["coral", "nova", "shimmer", "sage", "onyx", "ash", "echo", "verse"];
+const VOICES = ["marin", "coral", "shimmer", "sage", "nova", "cedar", "ash", "onyx", "echo", "verse"];
 const clean = (v?: string) => (v || "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
     method: "POST",
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
     body: JSON.stringify(model === "tts-1"
-      ? { model, voice: voice === "verse" ? "alloy" : voice, input: text, response_format: "mp3" }
+      ? { model, voice: ({ verse: "echo", cedar: "ash", marin: "nova" } as Record<string, string>)[voice] || voice, input: text, response_format: "mp3" }
       : { model, voice, input: text, response_format: "mp3", instructions: "Voix off de vidéo courte pour les réseaux sociaux, naturelle, claire et chaleureuse, dans la langue du texte. " + style }),
   });
   let r = await call("gpt-4o-mini-tts");

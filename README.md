@@ -23,4 +23,14 @@ La dictée refuse aussi les enregistrements de plus de 5 Mo.
 
 Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fonction concernée, reporter le total dans `CAPS` de `klipia-veille`, puis redéployer ces fonctions sur Supabase.
 
-Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs` (Playwright requis)
+## Création d'une vidéo
+
+1. **Décrire** : une seule zone de texte, les photos du client, la voix, la durée et le format.
+2. **L'IA crée** : elle écrit les scènes, chacune devient un ou plusieurs plans filmés, les photos du client sont réparties entre eux. Les plans sont calés sur la voix, puis sur les temps de la musique.
+3. **Modifier et enregistrer** : en écrivant la demande, en un geste (style, images, voix, musique, textes) ou dans le montage plein écran.
+
+## À prévoir avant le 6 janvier 2027
+
+OpenAI arrête ce jour-là les modèles de voix utilisés par `klipia-voice` (`gpt-4o-mini-tts` et `tts-1`). Le remplaçant annoncé, `gpt-realtime-2.1-mini`, passe par une autre interface et coûte plus cher.
+
+Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs` (Playwright requis)
