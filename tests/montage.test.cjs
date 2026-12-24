@@ -50,7 +50,7 @@ const musique = wav(40, .5), voix = wav(13, 0);
   assert.equal(sc.filter(x => x.gros).length, 2); assert.ok(sc.every(x => x.emoji === ""), "pas d'emoji ajouté");
   assert.ok(cherches.some(x => x[1] === "fashion runway 4"));
   // Durée = voix + 0,8 s ; les coupes tombent sur les temps de la musique (un toutes les 0,5 s) quand ils sont proches
-  const tot = sc.reduce((a, x) => a + x.duree, 0); assert.ok(Math.abs(tot - 13.8) < .15, "durée " + tot);
+  const tot = sc.reduce((a, x) => a + x.duree, 0); assert.ok(Math.abs(tot - 30) < .15, "30 secondes demandées, même si la voix est plus courte : " + tot);
   let t = 0; const bords = sc.slice(0, -1).map(x => t += x.duree), pasDe = await p.evaluate(() => 0), phases = bords.map(x => ((x % .5) + .5) % .5);
   const ref = phases.map(a => phases.filter(c => Math.min(Math.abs(a - c), .5 - Math.abs(a - c)) < .04).length), cales = Math.max(...ref); assert.ok(cales >= bords.length * .7 + pasDe, "coupes en rythme : " + cales + "/" + bords.length);
   assert.ok(await p.evaluate(() => [...document.querySelectorAll("#scenes .hd span")].every(x => /·/.test(x.textContent))), "chaque plan a une image");

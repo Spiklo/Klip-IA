@@ -37,7 +37,7 @@ const photos = n => Array.from({ length: n }, (_, i) => ({ name: i + ".png", mim
   await p.setInputFiles("#medMulti", photos(2)); await ecrire(p, "sujet", "Istanbul"); await clic(p, "gen"); await fini(p);
   assert.deepEqual(await etat(p), ["client", "banque", "client", "banque", "banque"]);
   assert.ok((await p.textContent("#credits")).split("Léa").length <= 2, "un même auteur n'est pas repris s'il y a d'autres choix");
-  assert.match(prompts.at(-1), /ajoute 2 photo/); assert.match(await p.textContent("#genStat"), /vos 2 photo/);
+  assert.match(prompts.at(-1), /ajoute 2 photo/); assert.match(await p.textContent("#genPlus"), /vos 2 photo/);
   // Seconde génération, puis demande qui réécrit tout et réclame des clips partout : les photos restent
   await clic(p, "gen"); await fini(p); assert.equal((await etat(p)).filter(x => x === "client").length, 2);
   reponse = { ...reponse, clips: [0, 1, 2, 3, 4].map(scene => ({ scene, recherche: "istanbul" })) };
