@@ -771,7 +771,7 @@ function developper(l, sec, k){
 function repartir(liste){
   if (!liste.length) return; const reg = () => S.scenes.filter(x => !x.kind), vise = Math.min(20, Math.ceil(liste.length / .6));
   while (reg().length < Math.max(vise, liste.length)){ const x = reg().reduce((a, b) => (b.poids || b.duree) > (a.poids || a.duree) ? b : a), c = {...x, id: rid(), gros: "", texte: "", clip: null}; x.poids = c.poids = (x.poids || x.duree * 14) / 2; x.duree = c.duree = Math.max(.5, x.duree / 2); S.scenes.splice(S.scenes.indexOf(x) + 1, 0, c) }
-  const l = reg(), n = l.length; liste.forEach((m, i) => { const x = l[Math.floor(i * n / liste.length)]; delete x.clip; x.off = 0; media[x.id] = m; m.vu = true });
+  const l = reg(), n = l.length; liste.forEach((m, i) => { const x = l[Math.floor(i * n / liste.length)]; if (m.decor) x.clip = m.decor.clip; else delete x.clip; x.off = 0; media[x.id] = m; m.vu = true });
 }
 // Temps forts de la musique (secondes depuis le début de l'extrait)
 function temps(buf, o, len){
@@ -875,6 +875,70 @@ async function mediaPour(sc, q, type, loose, en = q === sc.visuel){
 }
 const clipPour = (sc, q, loose, en) => mediaPour(sc, q, "videos", loose, en);
 const photoPour = (sc, q, loose, en) => mediaPour(sc, q, "photos", loose, en);
+// ===== Outils photo : tout se passe sur l'appareil, aucune photo n'est envoyée =====
+const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/", ORT_SRI = "sha384-tNxIwEqSlcdvKtUte98AsccPbDKM958LBXB/+3BLS42TTihXHKTWgdqPqXI/lot8";
+let detPret = null;
+function chargerDetourage(){
+  return detPret || (detPret = (async () => {
+    const bloc = async (u, h, t) => { const x = await fetch(u, {integrity: h}); if (!x.ok) throw {code: "dl"}; return URL.createObjectURL(new Blob([await x.arrayBuffer()], {type: t})) };
+    const [mjs, wasm, mod] = await Promise.all([
+      bloc(ORT + "ort-wasm-simd-threaded.mjs", "sha384-L9olMNCg9w3FaNhr+m7EAeeiUpM5zy2Nlh6APnoogtFXjsL4ZZZRXlYhSVJc1r3j", "text/javascript"),
+      bloc(ORT + "ort-wasm-simd-threaded.wasm", "sha384-bQJgW/bZhNOlc9KU45Zu0dyd0EFfNpkOZjfHyH/90dkZQSBBGkFTsAJaabSyYA4Z", "application/wasm"),
+      bloc(new URL("modeles/u2netp.onnx", location.href).href, "sha384-UpjzLoU+lZEVpKFraDciVxXXwOeulVBvJo0I/V2HCFa+3IfH/NVWG+LnDKlaZDM4", "application/octet-stream"),
+      window.ort || new Promise((ok, ko) => { const e = document.createElement("script"); e.src = ORT + "ort.wasm.min.js"; e.integrity = ORT_SRI; e.crossOrigin = "anonymous"; e.onload = ok; e.onerror = ko; document.head.appendChild(e) })
+    ]);
+    window.ort.env.wasm.numThreads = 1; window.ort.env.wasm.wasmPaths = {mjs, wasm};
+    return window.ort.InferenceSession.create(mod, {executionProviders: ["wasm"]});
+  })().catch(e => { detPret = null; throw e }));
+}
+const toile = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c };
+async function enImage(c){ const u = URL.createObjectURL(await new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko({code: "image"}), "image/png"))), im = new Image(); im.src = u; await im.decode(); return im }
+function copie(el, max){ const w = el.naturalWidth || el.width, h = el.naturalHeight || el.height, z = Math.min(1, max / Math.max(w, h)), c = toile(w * z, h * z); c.getContext("2d").drawImage(el, 0, 0, c.width, c.height); return c }
+// Garde le sujet principal de la photo (vêtement, produit, personne) et rend le fond transparent
+async function detourer(m){
+  if (m.det) return; if (m.kind !== "img") throw {code: "video"};
+  const se = await chargerDetourage(), src = copie(m.el, 1400), N = 320, p = toile(N, N), px = p.getContext("2d", {willReadFrequently: true});
+  px.fillStyle = "#fff"; px.fillRect(0, 0, N, N); px.drawImage(src, 0, 0, N, N); const d = px.getImageData(0, 0, N, N), a = new Float32Array(3 * N * N), moy = [.485, .456, .406], ec = [.229, .224, .225];
+  let mx = 1; for (let i = 0; i < d.data.length; i++) if (i % 4 < 3 && d.data[i] > mx) mx = d.data[i];
+  for (let i = 0; i < N * N; i++) for (let c = 0; c < 3; c++) a[c * N * N + i] = (d.data[i * 4 + c] / mx - moy[c]) / ec[c];
+  const out = (await se.run({[se.inputNames[0]]: new window.ort.Tensor("float32", a, [1, 3, N, N])}))[se.outputNames[0]].data;
+  let lo = 1e9, hi = -1e9, n = 0, x0 = N, y0 = N, x1 = -1, y1 = -1; for (let i = 0; i < N * N; i++){ lo = Math.min(lo, out[i]); hi = Math.max(hi, out[i]) }
+  for (let i = 0; i < N * N; i++){ const v = Math.max(0, Math.min(1, ((out[i] - lo) / (hi - lo || 1) - .25) / .5)); d.data[i * 4 + 3] = Math.round(v * v * (3 - 2 * v) * 255); if (v > .5){ n++; const x = i % N, y = (i - x) / N; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) } }
+  if (n < N * N * .03 || n > N * N * .92) throw {code: "sujet"};
+  px.putImageData(d, 0, 0); const g = src.getContext("2d"); g.globalCompositeOperation = "destination-in"; g.imageSmoothingQuality = "high"; g.drawImage(p, 0, 0, src.width, src.height);
+  const kx = src.width / N, ky = src.height / N, bx = Math.max(0, x0 - 3) * kx, by = Math.max(0, y0 - 3) * ky, bw = Math.min(src.width - bx, (x1 - x0 + 7) * kx), bh = Math.min(src.height - by, (y1 - y0 + 7) * ky), c = toile(bw, bh);
+  c.getContext("2d").drawImage(src, bx, by, bw, bh, 0, 0, c.width, c.height);
+  const im = await enImage(c); m.orig = m.orig || m.el; m.el = im; m.det = true; m.coupe = y1 > N - 5;
+}
+// Lumière, contraste, couleurs et netteté, sans inventer de détail
+async function ameliorer(m){
+  if (m.kind !== "img") throw {code: "video"};
+  const c = copie(m.el, 1600), g = c.getContext("2d", {willReadFrequently: true}), W = c.width, H = c.height, im = g.getImageData(0, 0, W, H), d = im.data, hist = new Uint32Array(256); let n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128){ hist[(d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8]++; n++ }
+  let lo = 0, hi = 255, k = 0; while (lo < 45 && (k += hist[lo]) < n * .008) lo++; k = 0; while (hi > 205 && (k += hist[hi]) < n * .008) hi--;
+  const e = 255 / (hi - lo), o = new Uint8ClampedArray(d), l = (i) => (o[i] * 77 + o[i + 1] * 150 + o[i + 2] * 29) >> 8;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const i = (y * W + x) * 4, y0 = l(i), net = x && y && x < W - 1 && y < H - 1 && o[i + 3] > 250 ? (y0 - (l(i - 4) + l(i + 4) + l(i - W * 4) + l(i + W * 4)) / 4) * .7 : 0;
+    for (let c = 0; c < 3; c++) d[i + c] = (y0 + (o[i + c] - y0) * 1.04 + net - lo) * e;
+  }
+  g.putImageData(im, 0, 0); const r = await enImage(c); m.orig = m.orig || m.el; m.el = r; m.net = true;
+}
+// Détoure la photo et la pose devant un vrai plan filmé (défilé, rue, plage…)
+async function decorer(s, q, en){
+  const m = media[s.id]; if (!m) throw {code: "none"}; await detourer(m);
+  const t = {id: rid(), visuel: q, clip: null};
+  try { await clipPour(t, q, false, en).catch(() => photoPour(t, q, false, en)).catch(() => clipPour(t, q, true, en)); if (media[s.id] !== m) return; if (m.decor && m.decor.kind === "video") m.decor.el.pause(); m.decor = {el: media[t.id].el, kind: media[t.id].kind, clip: t.clip}; if (!m.stock) s.clip = t.clip }
+  finally { delete media[t.id] }
+}
+function sansOutils(s){ const m = media[s.id]; if (!m || !m.orig) return; if (m.decor){ if (m.decor.kind === "video") m.decor.el.pause(); if (!m.stock) s.clip = null } m.el = m.orig; delete m.orig; delete m.det; delete m.coupe; delete m.net; delete m.decor }
+// Toutes les photos du client devant les décors demandés ; une planche de plusieurs vues reste entière
+async function decorerMiens(mots, dit){
+  const l = S.scenes.filter(x => media[x.id] && !media[x.id].stock && media[x.id].kind === "img" && !media[x.id].decor && (media[x.id].det || media[x.id].el.naturalWidth <= media[x.id].el.naturalHeight * 1.3)), fait = new Set(); let n = 0, k = 0;
+  for (const x of l){ const m = media[x.id]; if (fait.has(m)) continue; fait.add(m); if (dit) dit(++k, l.length); try { await decorer(x, mots[(k - 1) % mots.length], true); n++ } catch(e){ if (e && e.code === "dl" && !detPret) break } }
+  return n;
+}
+const DECORS = [["Défilé", "fashion show runway"], ["Studio", "studio background"], ["Abbaye", "abbey interior"], ["Ville", "city street"], ["Plage", "beach waves"], ["Nature", "forest sunlight"], ["Luxe", "luxury interior"], ["Lumières", "bokeh lights"]];
+const errPhoto = e => e && e.code === "sujet" ? "Le sujet n'est pas assez net pour enlever le fond de cette photo." : e && e.code === "empty" ? "Aucun décor trouvé, essayez un autre mot." : "L'outil n'a pas pu se charger, réessayez avec une bonne connexion.";
 // Un plan filmé trop long devient deux plans différents sur le même sujet
 async function couperLongs(){
   const lim = Math.max(4.5, (STYLES[S.montage] || STYLES.naturel).plan * 1.6), l = S.scenes.filter(x => !x.kind && x.visuel && media[x.id] && media[x.id].stock && x.duree > lim).slice(0, Math.max(0, 20 - S.scenes.length));
@@ -1213,6 +1277,15 @@ function grosTitre(s, lt, d, W, H, bas){
   });
   cx.restore();
 }
+// Sujet détouré, posé devant son décor filmé (ou la couleur de la scène)
+function paintDetoure(m, s, lt, d, W, H){
+  const q = Math.max(0, Math.min(1, lt / d)), b = m.decor && m.decor.el, el = m.el, w = el.naturalWidth, h = el.naturalHeight;
+  if (b){ const bw = b.videoWidth || b.naturalWidth, bh = b.videoHeight || b.naturalHeight; if (bw && bh){ const r = Math.max(W / bw, H / bh) * (1.04 + .04 * q); try { cx.drawImage(b, (W - bw * r) / 2, (H - bh * r) / 2, bw * r, bh * r) } catch(e){} } }
+  if (!w || !h) return;
+  const mv = s.mv || "avance", z = mv === "avance" ? .84 + .16 * q : mv === "recule" ? 1 - .12 * q : .95, r = Math.min(W * .92 / w, H * .8 / h) * z, x = W / 2 + (mv === "gauche" ? .5 - q : mv === "droite" ? q - .5 : 0) * W * .1, bas = (m.coupe ? H : H * .95) + (1 - ease(lt / .45)) * H * .03; // photo coupée en bas : le sujet touche le bord de l'écran
+  if (!m.coupe){ const o = cx.createRadialGradient(0, 0, 0, 0, 0, 1); o.addColorStop(0, "#0008"); o.addColorStop(1, "#0000"); cx.save(); cx.translate(x, bas); cx.scale(w * r * .5, H * .022); cx.fillStyle = o; cx.fillRect(-1, -1, 2, 2); cx.restore() }
+  try { cx.drawImage(el, x - w * r / 2, bas - h * r, w * r, h * r) } catch(e){}
+}
 function paintScene(i, lt, d, alpha){
   const s = S.scenes[i]; if (!s) return;
   if (estWeb(s.filtre) && cx !== (caches[0] || {}).o){ const c0 = hors(0, () => { paintScene(i, lt, d, 1) }); cx.globalAlpha = alpha; cx.drawImage(c0, 0, 0); cx.globalAlpha = 1; return }
@@ -1221,7 +1294,8 @@ function paintScene(i, lt, d, alpha){
   const g = cx.createLinearGradient(0, 0, W, H); g.addColorStop(0, c[0]); g.addColorStop(1, c[1]);
   cx.fillStyle = g; cx.fillRect(0, 0, W, H);
   const m = media[s.id];
-  if (m){
+  if (m && m.det) paintDetoure(m, s, lt, d, W, H);
+  else if (m){
     const el = m.el, iw = el.videoWidth || el.naturalWidth, ih = el.videoHeight || el.naturalHeight;
     if (iw && ih){
       const q = Math.max(0, Math.min(1, lt / d)), mv = s.mv || "avance", am = m.kind === "img" ? .16 : .07, z = mv === "fixe" ? 1 : mv === "recule" ? 1 + am * (1 - q) : mv === "avance" ? 1 + am * q : 1 + am;
@@ -1440,7 +1514,7 @@ function curseurs(t){
 // Va à l'instant t : l'image du clip filmé suit aussi
 function aller(t){
   t = Math.max(0, Math.min(total() - .05, t)); draw(t);
-  const {i, lt} = at(t), s = S.scenes[i], m = s && media[s.id]; if (!m || m.kind !== "video") return;
+  const {i, lt} = at(t), s = S.scenes[i], m0 = s && media[s.id], m = m0 && m0.decor ? m0.decor : m0; if (!m || m.kind !== "video") return;
   const v = placeClip(s, m.el, lt); if (Math.abs(m.el.currentTime - v) < .04) return;
   m.el.onseeked = () => { m.el.onseeked = null; if (!playing) draw(cur) }; m.el.currentTime = v;
 }
@@ -1467,6 +1541,7 @@ function syncVideos(i){
   const m0 = S.scenes[i] && media[S.scenes[i].id];
   S.scenes.forEach(s => { const m = media[s.id]; if (m && m.kind === "video" && !(playing && m0 && m.el === m0.el)) m.el.pause() });
   S.scenes.forEach((s, k) => { const x = s.sur && sur[s.id]; if (x && x.el){ if (playing && k === i) x.el.play().catch(() => {}); else x.el.pause() } });
+  S.scenes.forEach((s, k) => { const y = media[s.id] && media[s.id].decor; if (!y || y.kind !== "video" || (m0 && m0.decor === y && k !== i)) return; if (playing && k === i){ cale({vit: 1}, y, at(cur).lt); y.el.play().catch(() => {}) } else y.el.pause() });
   if (!playing) return;
   if (m0 && m0.kind === "video"){ cale(S.scenes[i], m0, at(cur).lt); m0.el.play().catch(() => {}) }
   const s1 = S.scenes[i + 1], m1 = s1 && media[s1.id]; if (m1 && m1.kind === "video" && (!m0 || m1.el !== m0.el)) cale(s1, m1);
@@ -1637,7 +1712,7 @@ function placerMiens(liste){
   reste.forEach((m, k) => {
     let sc = libres[k];
     if (!sc){ sc = {id: rid(), texte: "", duree: m.kind === "video" ? 5 : 3, couleurs: PAL[S.scenes.length % PAL.length], fond: "uni", filtre: "aucun", son: "whoosh", emoji: "", trans: "fondu", anim: "pop"}; const end = S.scenes.at(-1)?.kind === "outro" ? S.scenes.length - 1 : S.scenes.length; S.scenes.splice(end, 0, sc) }
-    delete sc.clip; sc.svg = ""; delete illu[sc.id]; media[sc.id] = m;
+    if (m.decor) sc.clip = m.decor.clip; else delete sc.clip; sc.svg = ""; delete illu[sc.id]; media[sc.id] = m;
   });
   miens().forEach(m => m.vu = true);
   if (reste.length){ renderScenes(); renderMeta(); save(); draw(.9) }
@@ -1796,7 +1871,7 @@ $("gen").onclick = async () => {
 <<<
 ${sujet}
 >>>
-${$("ton").value === "Selon la demande" ? "Déduis l'ambiance de sa demande" : "Ambiance : " + $("ton").value}. Durée : ${sec} secondes. Langue des textes et de la voix : ${$("langue").value}.${mes.length ? ` Le client ajoute ${mes.length} photo(s) ou vidéo(s) à lui, placées tout au long du montage, entre les plans filmés : ne décris pas leur détail, tu ne les vois pas.` : ""}
+${$("ton").value === "Selon la demande" ? "Déduis l'ambiance de sa demande" : "Ambiance : " + $("ton").value}. Durée : ${sec} secondes. Langue des textes et de la voix : ${$("langue").value}.${mes.length ? ` Le client ajoute ${mes.length} photo(s) ou vidéo(s) à lui, placées tout au long du montage, entre les plans filmés : ne décris pas leur détail, tu ne les vois pas. S'il veut voir ses vêtements ou produits dans un lieu ou une mise en scène, ajoute au JSON "decors":["1 à 3 lieux à filmer en anglais, sans personne, ex. abbey interior"] : ses photos seront détourées et posées devant.` : ""}
 Sa demande passe avant tout : montre exactement les personnes, les objets, le lieu et les actions qu'il cite, dans l'ordre qu'il donne. N'ajoute ni conseil, ni astuce, ni promotion s'il n'en demande pas. S'il décrit des images, filme ces images. S'il donne un texte à dire ou à afficher, reprends-le mot pour mot.
 Commence par "compris" : ce qu'il veut voir, en une phrase simple qui s'adresse à lui.
 Écris ${sec <= 15 ? "4 à 5" : sec <= 30 ? "6 à 7" : "8 à 10"} scènes. Pour chacune :
@@ -1820,6 +1895,8 @@ Voix de femme : ${VOIX_F.join(", ")}. Voix d'homme : ${VOIX_H.join(", ")}. 6 à 
     if (!dit) maj({voix: null}); else if (etat.voix !== null) choisirVoix(String(p.voix), voixVoulue);
     repartir(mes); appliquerStyle(mont); maj({ecrit: true});
     await preparer(sujet, maj, !!dit && etat.voix !== null);
+    const dec = (Array.isArray(p.decors) ? p.decors : []).map(x => String(x || "").trim().slice(0, 80)).filter(Boolean).slice(0, 3);
+    if (mes.length && dec.length){ await decorerMiens(dec, (n, t) => maj({img: "vos photos dans le décor, " + n + " sur " + t})); maj({img: true}); renderScenes(); renderMeta(); save(); sel = -1; draw(.9) }
     vue("resultat"); hautStudio(); geste("");
   } catch(e){
     console.error(e);
@@ -2390,11 +2467,12 @@ Sinon exécute exactement sa demande, sans toucher au reste. Il compte les scèn
 - musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules, aucun (aucun = pas de texte sur la vidéo). format parmi 916, 11, 169. titre, description, hashtags.
 - Les scènes dont "image" vaut "photo du client" montrent ses propres photos ou vidéos : garde-les avec leur "n", ne les mets jamais dans clips ni dessiner, sauf s'il demande de les enlever. Si le client demande une vidéo sur un autre sujet, réécris toutes les scènes sur ce sujet et donne un clip à chaque scène sans photo du client.
 - clips : scènes (index dans la nouvelle liste, ou "n" si la liste ne change pas) où mettre un VRAI clip vidéo filmé, avec les mots pour le chercher dans une banque de vidéos gratuites. ${REGLE_PLANS} S'il demande un nouveau sujet, un lieu ou une mise en scène, donne un nouveau clip à TOUTES les scènes sans photo du client, tous différents, et commence la vidéo par ce qu'il demande.
-- Tu ne peux pas montrer les propres vêtements ou produits du client portés par un mannequin filmé : ses photos les montrent, les plans filmés montrent d'autres personnes. S'il le demande, fais au mieux et dis-le simplement dans "reponse".
+- Tu ne peux pas montrer les propres vêtements ou produits du client portés par un mannequin filmé : ses photos les montrent (utilise decors), les plans filmés montrent d'autres personnes. S'il le demande, fais au mieux et dis-le simplement dans "reponse".
 - dessiner : scènes où mettre une VRAIE PHOTO réaliste (jamais de dessin), avec 2 à 4 mots-clés en anglais pour la chercher dans une banque de photos gratuites.
+- decors : pour les scènes "photo du client", s'il veut voir ses vêtements, produits ou objets dans un lieu ou une mise en scène : le fond de sa photo est enlevé et elle est posée devant un plan filmé. Donne le lieu à filmer en anglais, sans personne ("runway stage", "abbey interior").
 - medias : si le client veut des musiques ou sons précis, donne des mots-clés de recherche.
 N'inclus que les champs que tu modifies. N'utilise jamais de musique ou d'image protégée par le droit d'auteur.
-Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en français, chaleureux","sujet":"sujet de la vidéo","sujetEn":"sujet principal en 2 mots anglais","modifs":[{"n":0,"gros":"..."}],"scenes":[{"n":0,"texte":"..."}],"montage":"energique","voix":"cedar","jeu":"...","musique":"pop","sousTitres":"karaoke","format":"916","titre":"","description":"","voixoff":"texte complet de la voix off","hashtags":["#..."],"clips":[{"scene":0,"recherche":"baker bread oven"}],"dessiner":[{"scene":0,"visuel":"..."}],"motsCles":"mots-clés en anglais si recherche de musique ou son"}`);
+Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en français, chaleureux","sujet":"sujet de la vidéo","sujetEn":"sujet principal en 2 mots anglais","modifs":[{"n":0,"gros":"..."}],"scenes":[{"n":0,"texte":"..."}],"montage":"energique","voix":"cedar","jeu":"...","musique":"pop","sousTitres":"karaoke","format":"916","titre":"","description":"","voixoff":"texte complet de la voix off","hashtags":["#..."],"clips":[{"scene":0,"recherche":"baker bread oven"}],"dessiner":[{"scene":0,"visuel":"..."}],"decors":[{"scene":0,"recherche":"abbey interior"}],"motsCles":"mots-clés en anglais si recherche de musique ou son"}`);
     if (p && p.nouvelle && String(p.nouvelle).trim().length > 5){ $("sujet").value = String(p.nouvelle).trim().slice(0, 1500); $("askStat").textContent = ""; askLog("c", "Je crée cette nouvelle vidéo."); await $("gen").onclick(); return }
     let html = esc(p.reponse || "C'est fait.");
     const CHAMPS = ["texte","gros","duree","couleurs","fond","filtre","son","trans","anim","emoji","fx","stick","mv","cadre","vit"];
@@ -2443,6 +2521,12 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
     if (des.length){
       $("askStat").textContent = "Recherche de " + des.length + " photo(s) réelle(s)…";
       await Promise.all(des.map(x => { const s2 = regN[+x.scene]; s2.svg = ""; delete illu[s2.id]; return photoPour(s2, String(x.visuel || s2.visuel || s2.texte), true).catch(() => {}) }));
+    }
+    const dc = (Array.isArray(p.decors) ? p.decors : []).filter(x => { const m = regN[+x.scene] && media[regN[+x.scene].id]; return m && !m.stock && m.kind === "img" && String(x.recherche || "").trim() }).slice(0, 12);
+    if (dc.length){
+      $("askStat").textContent = "Vos photos sont placées dans le décor…"; let okD = 0;
+      for (const x of dc) try { await decorer(regN[+x.scene], String(x.recherche).trim().slice(0, 80), true); okD++ } catch(e){ if (e && e.code !== "sujet" && !detPret) break }
+      if (okD < dc.length) html += "<br>" + esc((dc.length - okD) + " photo(s) gardée(s) telles quelles : le fond n'a pas pu être enlevé."); renderMeta();
     }
     renderScenes();
     if (p.voix !== "aucune" && (voixDem || (p.jeu && voiceBuf) || voixChange || /(ajoute|mets|veux).{0,20}(voix|narrat|comment)/i.test(q))){ $("askStat").textContent = "Enregistrement de la voix…"; if (await voixIA()) html += "<br>" + ic("mic") + " Nouvelle voix enregistrée." }
@@ -2499,7 +2583,7 @@ let gesteOn = "";
 function geste(g){
   gesteOn = g; const box = $("geste"); $("gestes").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g)); box.hidden = !g; if (!g) return;
   box.innerHTML = g === "style" ? chG(Object.entries(STYLES).map(([k, x]) => [k, x.nom]), S.montage, "style")
-    : g === "images" ? `<button class="b3" data-a="autres">${ic("refresh")} Chercher d'autres images</button><button class="b3" data-a="photos">${ic("camera")} Ajouter mes photos et vidéos</button><button class="b3" data-a="bib">${ic("search")} Choisir dans la bibliothèque</button>`
+    : g === "images" ? `<button class="b3" data-a="autres">${ic("refresh")} Chercher d'autres images</button><button class="b3" data-a="photos">${ic("camera")} Ajouter mes photos et vidéos</button>${miens().some(m => m.kind === "img") ? `<button class="b3" data-a="decor">${ic("sparkles")} Mettre mes photos dans un décor</button>` : ""}<button class="b3" data-a="bib">${ic("search")} Choisir dans la bibliothèque</button>`
     : g === "voix" ? chG([["non", "Sans voix"], ...[...$("voixType").options].map(o => [o.value, o.text])], voiceBuf ? $("voixType").value : "non", "voix") + `<p class="note" style="margin:8px 0 0">Voix créées par l'IA. Touchez-en une : elle est enregistrée tout de suite.</p>`
     : g === "musique" ? chG([["pop", "Joyeuse"], ["lofi", "Calme"], ["electro", "Électro"], ["inspi", "Inspirante"], ["suspense", "Suspense"], ["aucune", "Sans musique"]], $("musSel").value === "aucune" ? "aucune" : S.ambMus, "mus") + `<button class="b3" data-a="autreMus">${ic("refresh")} Une autre dans ce style</button>`
     : chG([["1", "Grands titres"], ["0", "Sans titres"]], S.gros === false ? "0" : "1", "gros") + `<p class="lbl">Sous-titres</p>` + chG([...$("stSel").options].map(o => [o.value, o.text.replace(/ \(.*/, "")]), $("stSel").value, "sub");
@@ -2513,10 +2597,12 @@ $("geste").onclick = async e => {
   if (a === "gros"){ S.gros = v === "1"; save(); draw(Math.min(cur, total() - .1)) }
   if (a === "sub"){ $("stSel").value = v; $("stSel").onchange() }
   if (a === "mus" && v === "aucune"){ $("musSel").value = v; save() }
-  else if (["mus", "autreMus", "voix", "autres"].includes(a)){
+  else if (a === "decor"){ $("geste").innerHTML = `<p class="lbl">Où placer vos photos ?</p>` + chG(DECORS.map(([n, q]) => [q, n]), "", "decorOk") + `<p class="note" style="margin:8px 0 0">Le fond est enlevé sur votre appareil : vos photos ne sont pas envoyées. Une photo par article donne le meilleur résultat. Environ 20 Mo à charger la première fois.</p>`; return }
+  else if (["mus", "autreMus", "voix", "autres", "decorOk"].includes(a)){
     occupe(true); try {
       if (a === "voix" && v === "non"){ voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Voix retirée."; st("Voix retirée.") }
       else if (a === "voix"){ $("voixType").value = v; st("L'IA enregistre la voix…"); st(await voixIA() ? "Voix prête. Touchez Lecture." : $("voiceName").textContent) }
+      else if (a === "decorOk"){ st("Préparation de l'outil…"); S.scenes.forEach(x => { const m = media[x.id]; if (m && !m.stock && m.decor){ if (m.decor.kind === "video") m.decor.el.pause(); delete m.decor } }); const nb = await decorerMiens([v], (n, t) => st("Photo " + n + " sur " + t + "…")); st(nb ? nb + " photo(s) dans le décor. Touchez Lecture." : "Aucune photo n'a pu être placée : prenez des photos d'un seul article, en hauteur, ou touchez « Montage »."); renderScenes(); save(); sel = -1; draw(cur) }
       else if (a === "autres"){ st("Recherche d'autres images…"); const anc = S.scenes.filter(x => !x.kind && (!media[x.id] || media[x.id].stock)).map(x => [x, x.clip, media[x.id]]); anc.forEach(([x]) => { x.clip = null; delete media[x.id] }); const r = await habiller(S.titre, (n, t) => st("Images " + n + "/" + t)); anc.forEach(([x, c, m]) => { if (!media[x.id] && m){ x.clip = c; media[x.id] = m } }); st(r.clips + r.photos ? "Images changées. Touchez Lecture." : "Pas d'autres images trouvées : les vôtres sont gardées.") }
       else { if (a === "mus") S.ambMus = v; const am = S.ambMus || "pop"; st("Recherche d'une musique…"); const old = [musBuf, musInfo]; musBuf = null; if ($("musSel").value === "aucune" || $("musSel").value === "fichier") $("musSel").value = am; const ok = await musiqueWeb(a === "mus" ? null : S.musiqueMots, am); if (!ok){ if (a === "autreMus" && old[0]) [musBuf, musInfo] = old; else $("musSel").value = am } calerDurees(); st(ok ? "Nouvelle musique prête. Touchez Lecture." : "Aucune autre musique trouvée.") }
     } finally { occupe(false) }
@@ -2730,6 +2816,7 @@ async function micEnregistrer(field, b, t, base){
         + (vd ? `<div class="lb">Début du clip : <span id="fseOffV">${(+s.off || 0).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseOff" min="0" max="${Math.max(0, vd - .3).toFixed(1)}" step=".1" value="${+s.off || 0}" aria-label="Début du clip">` : "")
         + (vd ? `<div class="lb">Vitesse</div>` + chips([[.5, "Ralenti ×0,5"], [.75, "×0,75"], [1, "Normale"], [1.5, "×1,5"], [2, "Accéléré ×2"]], +s.vit || 1, "vit") : "")
         + (m ? `<div class="lb">Mouvement de caméra</div>` + chips(MVS, s.mv, "mv") + `<div class="lb">Cadrage</div>` + chips([["auto", "Automatique"], ["plein", "Plein écran"], ["entier", "Image entière"]], s.cadre || "auto", "cadre") : "")
+        + (m && m.kind === "img" ? `<div class="lb">Outils photo</div><div class="ch"><button data-a="pDet" class="${m.det ? "on" : ""}">${ic("cut")} Enlever le fond</button><button data-a="pNet" class="${m.net ? "on" : ""}">${ic("sun")} Améliorer la photo</button>${m.orig ? `<button data-a="pOrig">${ic("undo")} Photo d'origine</button>` : ""}</div><div class="lb">Placer devant un décor filmé</div>` + chips(DECORS.map(([n, q]) => [q, n]), m.decor && m.decor.clip && m.decor.clip.q, "pDec") + `<div class="ch"><input id="fseDec" maxlength="60" placeholder="Autre décor, ex. plage au coucher du soleil" aria-label="Autre décor" style="flex:1;min-width:0"><button data-a="pDecL">Placer</button></div>` : "")
         + `<div class="lb">Image de la scène</div><button class="big" data-a="bibV"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher un clip ou une photo</button><div class="ch" style="margin-top:8px"><button data-a="clip"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg> ${s.clip ? "Autre clip au hasard" : "Clip au hasard"}</button><button data-a="photo"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Photo au hasard</button><button data-a="mien"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma photo ou vidéo</button>${m ? `<button data-a="rm">Retirer l'image</button>` : ""}</div>`);
       const rd = sh.querySelector("#fseDur"); rd.oninput = () => { s.poids = 0; s.duree = Math.round(+rd.value * 10) / 10; sh.querySelector("#fseDurV").textContent = s.duree.toFixed(1) + " s"; save(); draw(Math.min(cur, startOf(i) + s.duree - .05)) }; rd.onchange = () => { renderScenes(); cle = "" };
       const ro = sh.querySelector("#fseOff"); if (ro) ro.oninput = () => { s.off = Math.round(+ro.value * 10) / 10; sh.querySelector("#fseOffV").textContent = s.off.toFixed(1) + " s"; m.el.currentTime = s.off; m.el.onseeked = () => { m.el.onseeked = null; draw(startOf(i) + .05) }; save() };
@@ -3040,6 +3127,13 @@ async function micEnregistrer(field, b, t, base){
       } catch(err){ if (a === "clip" && prev){ s.clip = prev; if (prevM) media[s.id] = prevM } msg(a === "clip" ? "Aucun autre clip trouvé pour cette scène." : "Aucune photo trouvée pour cette scène.") }
       maj(i); re();
     }
+    else if (["pDet", "pNet", "pDec", "pDecL"].includes(a)){
+      const m = media[s.id], q = a === "pDecL" ? sh.querySelector("#fseDec").value.trim() : v; if (!m || (a === "pDecL" && !q) || (a === "pDet" && m.det) || (a === "pNet" && m.net)) return;
+      sh.querySelectorAll("button").forEach(x => { if (x.dataset.a !== "ok") x.disabled = true }); msg(a === "pNet" ? "Amélioration…" : detPret ? "Préparation…" : "Préparation de l'outil, environ 20 Mo la première fois…", 0);
+      try { await new Promise(ok => setTimeout(ok, 60)); a === "pDet" ? await detourer(m) : a === "pNet" ? await ameliorer(m) : await decorer(s, q, a === "pDec"); msg(a === "pNet" ? "Photo améliorée" : a === "pDet" ? "Fond enlevé" : "Décor en place") } catch(err){ msg(errPhoto(err), 4500) }
+      const j = S.scenes.indexOf(s); renderMeta(); if (j >= 0){ maj(j); if (!sh.hidden && tool === "edit" && curI() === j) re() }
+    }
+    else if (a === "pOrig"){ sansOutils(s); maj(i); re() }
     else if (a === "mien"){ pickFor = s.id; $("med").click() }
     else if (a === "rm"){ delete media[s.id]; delete s.clip; maj(i); re() }
     else if (a === "mvG" || a === "mvD"){

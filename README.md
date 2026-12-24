@@ -31,13 +31,15 @@ Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fon
 
 **Choix des images** : chaque recherche porte une seule idée (le sujet ou le lieu), en anglais, envoyée sans retraduction. Un média dont la description ne contient pas le sujet principal est refusé (`pertinence` et `mediaPour` dans `index.html`). Si rien ne convient, la page essaie les autres recherches de la même vidéo. Les couleurs des photos du client ne sont pas modifiées par le style.
 
+**Outils photo** (sur l'appareil, aucune photo envoyée) : enlever le fond, poser le sujet devant un décor filmé, améliorer la lumière et la netteté. Le détourage utilise `modeles/u2netp.onnx` (U²-Net, licence Apache 2.0, copié depuis le projet rembg) et onnxruntime-web 1.31.1 (licence MIT, chargé depuis jsDelivr avec contrôle d'intégrité, au premier usage seulement).
+
 **Barre de lecture** : le petit cercle se glisse pour avancer ou reculer ; un toucher sur la barre et les flèches du clavier marchent aussi.
 
 ## À prévoir avant le 6 janvier 2027
 
 OpenAI arrête ce jour-là les modèles de voix utilisés par `klipia-voice` (`gpt-4o-mini-tts` et `tts-1`). Le remplaçant annoncé, `gpt-realtime-2.1-mini`, passe par une autre interface et coûte plus cher.
 
-Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs` (Playwright requis)
+Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs` (Playwright requis)
 
 ## Collections du web
 
