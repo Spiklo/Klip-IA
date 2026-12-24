@@ -8,7 +8,7 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
 const rouge = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4z8AAAAMBAQD3A0FDAAAAAElFTkSuQmCC", "base64");
 const svg = c => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="${c}"/></svg>`;
 (async () => {
-  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), erreurs = [], urls = []; let horsLigne = false;
+  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), erreurs = [], urls = [], streamline = []; let horsLigne = false;
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dos ? 2 : 1 }); p.on("pageerror", e => erreurs.push(e.message));
   await p.route(/^https?:/, async r => {
     const u = r.request().url(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, lire = f => fs.readFileSync(path.join(paq, f)); urls.push(u);
@@ -19,6 +19,7 @@ const svg = c => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="51
     if (u.includes("instagram.css")) return r.fulfill({ headers: cors, body: paq ? lire("ig/package/dist/instagram.min.css") : ".filter-moon{-webkit-filter:grayscale(1);filter:grayscale(1)}.filter-moon::before{background:rgba(0,0,0,.1);mix-blend-mode:multiply}" });
     if (u.includes("lottie-web")) return paq ? r.fulfill({ headers: cors, contentType: "text/javascript", body: lire("lottie-web/package/build/player/lottie_canvas.min.js") }) : r.abort();
     if (u.includes("notoemoji") && paq) return r.fulfill({ headers: cors, contentType: u.endsWith("svg") ? "image/svg+xml" : "application/json", body: Buffer.from(await (await fetch(u)).arrayBuffer()) });
+    if (u.includes("iconify.design/search")) { streamline.push(new URL(u).searchParams.get("query")); return r.fulfill({ headers: cors, json: { icons: ["streamline-plump-color:camera-1", "streamline-plump-color:camera-1-flat", "autre:x"] } }) }
     if (u.includes("iconify.design")) return r.fulfill({ headers: cors, contentType: "image/svg+xml", body: svg("#00ff00") });
     if (u.includes("commons.wikimedia.org/w/api")) { const v = (id, lic, h) => ({ pageid: id, index: id, title: "File:Beach.webm", videoinfo: [{ duration: 9, thumburl: "https://upload.wikimedia.org/p.jpg", descriptionurl: "https://commons.wikimedia.org/x", extmetadata: { LicenseShortName: { value: lic }, Artist: { value: "<a href='x'>Zoé</a>" } }, derivatives: [{ src: "https://upload.wikimedia.org/" + id + ".webm", type: "video/webm; codecs=vp9", width: 854, height: h }] }] });
       return r.fulfill({ headers: cors, json: { query: { pages: { 1: v(1, "CC BY 4.0", 480), 2: v(2, "CC BY-SA 4.0", 480), 3: v(3, "Public domain", 480), 4: v(4, "CC0", 1080) } } } }) }
@@ -41,7 +42,7 @@ const svg = c => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="51
   // Stickers : la liste animée s'ouvre d'abord, puis une recherche
   await p.evaluate(() => window.ouvrirBiblio("stickers", "")); await p.waitForTimeout(paq ? 2500 : 200);
   assert.ok(await p.evaluate(() => document.querySelectorAll(".fseBibG.stk img").length) > 100); await photo("web-1-stickers");
-  await clic('[data-a="bibS"][data-v="cake"]'); await p.waitForFunction(() => document.querySelectorAll(".fseBibG.stk img").length === 1); await clic('[data-a="bibU"]'); await p.waitForTimeout(400);
+  await clic('[data-a="bibS"][data-v="cake"]'); await p.waitForFunction(() => document.querySelectorAll(".fseBibG.stk img").length === 2); assert.deepEqual(streamline, ["cake"]); await clic('[data-a="bibU"]'); await p.waitForTimeout(400);
   let s = (await projet()).scenes[0]; assert.equal(s.stick.w.u, "https://api.iconify.design/twemoji/cake.svg?height=512");
   assert.match(await p.textContent("#credits"), /Crédit à ajouter.*Twemoji/); await photo("web-2-sticker");
   assert.ok(await p.evaluate(() => { const c = document.getElementById("cv"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < d.length; i += 4) if (d[i + 1] > 240 && d[i] < 20) return true }), "le sticker est dessiné");

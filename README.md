@@ -33,13 +33,15 @@ Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fon
 
 **Outils photo** (sur l'appareil, aucune photo envoyée) : enlever le fond, poser le sujet devant un décor filmé, améliorer la lumière et la netteté. Le détourage utilise `modeles/u2netp.onnx` (U²-Net, licence Apache 2.0, copié depuis le projet rembg) et onnxruntime-web 1.31.1 (licence MIT, chargé depuis jsDelivr avec contrôle d'intégrité, au premier usage seulement).
 
+**Écritures, fonds et sons** : 17 polices Google Fonts (licences libres, chargées au choix), 12 fonds animés dessinés par la page, stickers Streamline demandés à Iconify (CC BY 4.0, crédit affiché). « Retirer la voix de la chanson » (musique stéréo, licences sans clause ND) et « Nettoyer la voix » se font sur l'appareil.
+
 **Barre de lecture** : le petit cercle se glisse pour avancer ou reculer ; un toucher sur la barre et les flèches du clavier marchent aussi.
 
 ## À prévoir avant le 6 janvier 2027
 
 OpenAI arrête ce jour-là les modèles de voix utilisés par `klipia-voice` (`gpt-4o-mini-tts` et `tts-1`). Le remplaçant annoncé, `gpt-realtime-2.1-mini`, passe par une autre interface et coûte plus cher.
 
-Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs` (Playwright requis)
+Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs`, `node tests/sons.test.cjs` (Playwright requis)
 
 ## Collections du web
 

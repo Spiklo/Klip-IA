@@ -951,6 +951,29 @@ let musBuf = null, musNode = null, musInfo = null;
 function autoExtrait(){ if (!musBuf) return; const D = musBuf.duration, len = total(); S.musOff = D > len + 8 ? Math.round(Math.min(D * .25, D - len) * 10) / 10 : 0; try { save() } catch(e){} } const sfxBuf = {}, sfxInfo = {};
 async function decodeBlob(blob){ ensureAC(); const buf = await blob.arrayBuffer(); return await new Promise((ok, ko) => { const pr = ac.decodeAudioData(buf, ok, ko); if (pr && pr.then) pr.then(ok, ko) }) }
 const MUS_Q = {pop: "upbeat happy pop", lofi: "lofi chill calm", electro: "electronic dance energetic", inspi: "inspiring cinematic uplifting", suspense: "suspense tension dark"};
+// Retire la voix chantée, enregistrée au centre ; les graves (basse, batterie) restent
+const brut = new WeakMap(); // son traité → son d'origine
+async function rendu(buf, canaux, monter){ const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(canaux, buf.length, buf.sampleRate), n = o.createBufferSource(); n.buffer = buf; monter(o, n); n.start(); return await new Promise((ok, ko) => { o.oncomplete = e => ok(e.renderedBuffer); const p = o.startRendering(); if (p && p.then) p.then(ok, ko) }) }
+async function musiqueSansVoix(){
+  if (!musBuf) return "Choisissez d'abord une musique."; if (brut.has(musBuf)){ musBuf = brut.get(musBuf); return "Musique d'origine remise" }
+  if (/\bnd\b/i.test((musInfo && musInfo.licence) || "")) return "La licence de cette musique interdit de la modifier.";
+  const b = musBuf; if (b.numberOfChannels < 2) return "Impossible : cette musique est en mono.";
+  const L = b.getChannelData(0), R = b.getChannelData(1); let c = 0, m = 0; for (let i = 0; i < L.length; i += 97){ c += (L[i] - R[i]) ** 2; m += (L[i] + R[i]) ** 2 } if (c < m * .004) return "Impossible : cette musique est presque en mono.";
+  const x = await rendu(b, 2, (o, n) => {
+    const s = o.createChannelSplitter(2), g1 = o.createGain(), g2 = o.createGain(), cote = o.createGain(), haut = o.createBiquadFilter(), bas = o.createBiquadFilter(), mono = o.createGain(); g1.gain.value = .9; g2.gain.value = -.9; haut.type = "highpass"; haut.frequency.value = 150; bas.type = "lowpass"; bas.frequency.value = 150; mono.gain.value = .5;
+    n.connect(s); s.connect(g1, 0); s.connect(g2, 1); g1.connect(cote); g2.connect(cote); cote.connect(haut); haut.connect(o.destination); s.connect(mono, 0); s.connect(mono, 1); mono.connect(bas); bas.connect(o.destination);
+  });
+  brut.set(x, b); musBuf = x; return "Voix retirée de la musique";
+}
+// Voix du client : graves parasites coupés, bruit de fond baissé entre les phrases, volume remonté
+async function nettoyerVoix(){
+  if (!voiceBuf) return "Ajoutez d'abord une voix."; if (brut.has(voiceBuf)){ voiceBuf = brut.get(voiceBuf); return "Voix d'origine remise" }
+  const b = voiceBuf, x = await rendu(b, 1, (o, n) => { const h = o.createBiquadFilter(), p = o.createBiquadFilter(); h.type = "highpass"; h.frequency.value = 85; p.type = "peaking"; p.frequency.value = 3200; p.gain.value = 2.5; n.connect(h); h.connect(p); p.connect(o.destination) });
+  const d = x.getChannelData(0), N = Math.round(x.sampleRate * .02), e = []; for (let i = 0; i < d.length; i += N){ let s = 0; const z = Math.min(d.length, i + N); for (let k = i; k < z; k++) s += d[k] * d[k]; e.push(Math.sqrt(s / (z - i))) }
+  const t = [...e].sort((a, c) => a - c), bruit = t[Math.floor(t.length * .1)] || 0, fort = t[Math.floor(t.length * .95)] || 0, seuil = Math.min(bruit * 2.5, fort * .25); let g = 1, max = 0;
+  for (let j = 0; j < e.length; j++){ const v = Math.max(e[j], e[j + 1] || 0, e[j + 2] || 0, e[j - 1] || 0, e[j - 2] || 0, e[j - 3] || 0) > seuil ? 1 : .12; for (let k = j * N; k < Math.min(d.length, (j + 1) * N); k++){ g += (v - g) * (v > g ? .004 : .0008); d[k] *= g; if (Math.abs(d[k]) > max) max = Math.abs(d[k]) } }
+  const v = max ? Math.min(4, .92 / max) : 1; for (let k = 0; k < d.length; k++) d[k] *= v; brut.set(x, b); voiceBuf = x; return "Voix nettoyée";
+}
 async function musiqueWeb(mots, mood){
   const essais = [...new Set([mots, MUS_Q[mood] || MUS_Q.pop].filter(Boolean).map(String))];
   for (const q of essais){
@@ -1002,7 +1025,7 @@ function loadIllu(sc){
   const im = new Image(); im.onload = () => { if (!playing) draw(cur) }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(sc.svg);
   illu[sc.id] = {el: im, src0: sc.svg};
 }
-const FONDS = [["bulles","Bulles"],["vagues","Vagues"],["confettis","Confettis"],["etoiles","Étoiles"],["cercles","Cercles"],["uni","Uni"]];
+const FONDS = [["bulles","Bulles"],["vagues","Vagues"],["confettis","Confettis"],["etoiles","Étoiles"],["cercles","Cercles"],["uni","Uni"],["aurore","Aurore"],["rayons","Rayons"],["particules","Poussière d'or"],["grille","Grille néon"],["kaleido","Kaléidoscope"],["liquide","Couleurs liquides"]];
 const FILTRES = [["aucun","Sans filtre"],["nb","Noir et blanc"],["vintage","Vintage"],["chaud","Chaud"],["froid","Froid"],["cine","Ciné"],["sepia","Sépia"],["dore","Doré"],["rose","Rose"],["menthe","Menthe"],["nuit","Nuit"],["fade","Pastel"],["contraste","Contrasté"],["sombre","Sombre"],["tealo","Ciné bleu-orange"],["vhs","Rétro VHS"],["vignette","Vignette"],["soleil","Coucher de soleil"],["glace","Glacé"],["lilas","Lilas"]];
 const MVS = [["avance","Avance"],["droite","Vers la droite"],["recule","Recule"],["gauche","Vers la gauche"],["haut","Vers le haut"],["fixe","Fixe"]];
 const SONS = [["aucun","Sans son"],["whoosh","Whoosh"],["pop","Pop"],["ding","Ding"],["clic","Clic"],["boum","Boum"]];
@@ -1057,6 +1080,15 @@ function wrap(words, maxW){
   if (l) lines.push(l); return lines;
 }
 function rnd(i){ const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x) }
+// Écritures Google Fonts (licences libres), chargées seulement si on les choisit
+const POLICES = [["auto", "Klip-IA"], ["Bebas Neue", "Affiche", 400], ["Playfair Display", "Élégante", 700], ["Cormorant Garamond", "Luxe", 700], ["Great Vibes", "Signature", 400], ["Pacifico", "Ronde", 400], ["Caveat", "Manuscrite", 700], ["Permanent Marker", "Feutre", 400], ["Montserrat", "Moderne", 800], ["Poppins", "Nette", 700], ["Anton", "Titre choc", 400], ["Oswald", "Presse", 700], ["Abril Fatface", "Magazine", 400], ["Orbitron", "Futur", 800], ["Bangers", "BD", 400], ["Press Start 2P", "Jeu vidéo", 400], ["Cinzel", "Antique", 700], ["Lobster", "Rétro", 400]];
+const policePretes = {};
+function chargerPolice(n){
+  const p = POLICES.find(x => x[0] === n && x[2]); if (!p) return Promise.resolve();
+  return policePretes[n] || (policePretes[n] = new Promise((ok, ko) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=" + n.replace(/ /g, "+") + ":wght@" + p[2] + "&display=swap"; l.onload = ok; l.onerror = ko; document.head.appendChild(l) }).then(() => document.fonts.load(p[2] + ' 40px "' + n + '"', "AÉaé")).then(() => { if (!playing) draw(cur) }).catch(() => { delete policePretes[n] }));
+}
+const ecriture = (f, sinon) => { const p = S.police && POLICES.find(x => x[0] === S.police && x[2]); return p ? `${p[2]} ${f}px "${p[0]}", Inter, sans-serif` : sinon };
+const choisirPolice = n => { S.police = POLICES.some(x => x[0] === n) ? n : "auto"; save(); return chargerPolice(S.police) };
 function fond(type, W, H, lt){
   cx.fillStyle = "#ffffff26"; cx.strokeStyle = "#ffffff40"; cx.lineWidth = Math.max(3, W / 150);
   if (type === "bulles"){
@@ -1072,6 +1104,21 @@ function fond(type, W, H, lt){
     for (let k = 0; k < 70; k++){ const a = .25 + .75 * Math.abs(Math.sin(lt * 2.4 + k)); cx.fillStyle = `rgba(255,255,255,${(a * .8).toFixed(2)})`; cx.beginPath(); cx.arc(rnd(k) * W, rnd(k + 50) * H, W * (.003 + rnd(k + 9) * .005), 0, 7); cx.fill() }
   } else if (type === "cercles"){
     for (let k = 0; k < 5; k++){ const r = ((lt * .35 + k / 5) % 1) * Math.max(W, H) * .8; cx.beginPath(); cx.arc(W / 2, H / 2, r, 0, 7); cx.stroke() }
+  } else if (type === "aurore" || type === "liquide"){
+    const cols = type === "aurore" ? ["#00ffc688", "#7c5cff88", "#2f6bff88", "#ff4fd866"] : ["#ff7a59aa", "#ffd84a99", "#ff2e7e99", "#5b5bf6aa", "#00c2ff99"], R = Math.max(W, H);
+    cols.forEach((c, k) => { const x = W * (.5 + .45 * Math.sin(lt * (.35 + k * .11) + k * 2)), y = H * (type === "aurore" ? .3 + .22 * Math.sin(lt * .4 + k * 1.7) : .5 + .45 * Math.cos(lt * (.3 + k * .09) + k * 1.3)), g = cx.createRadialGradient(x, y, 0, x, y, R * .45); g.addColorStop(0, c); g.addColorStop(1, c.slice(0, 7) + "00"); cx.fillStyle = g; cx.fillRect(0, 0, W, H) });
+  } else if (type === "rayons"){
+    cx.save(); cx.translate(W / 2, H * .45); cx.rotate(lt * .15); const R = Math.hypot(W, H); for (let k = 0; k < 14; k++){ cx.beginPath(); cx.moveTo(0, 0); cx.arc(0, 0, R, k * Math.PI / 7, k * Math.PI / 7 + Math.PI / 14); cx.closePath(); cx.fill() } cx.restore();
+  } else if (type === "particules"){
+    for (let k = 0; k < 90; k++){ const v = .3 + rnd(k + 21), x = (rnd(k) + Math.sin(lt * v + k) * .03) * W, y = ((rnd(k + 60) * H - lt * v * H * .05) % H + H) % H, r = W * (.002 + rnd(k + 5) * .006); cx.fillStyle = `rgba(255,214,120,${(.25 + .7 * Math.abs(Math.sin(lt * 1.5 * v + k * 3))).toFixed(2)})`; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill() }
+  } else if (type === "grille"){
+    const h = H * .55, n = 12; cx.strokeStyle = "#ff4fd8cc"; cx.lineWidth = Math.max(2, W / 320); cx.beginPath();
+    for (let k = -n; k <= n; k++){ cx.moveTo(W / 2 + k * W * .05, h); cx.lineTo(W / 2 + k * W * .35, H) } for (let k = 0; k < n; k++){ const p = ((k + lt * 1.2) % n) / n, y = h + (H - h) * p * p; cx.moveTo(0, y); cx.lineTo(W, y) } cx.stroke();
+    const g = cx.createLinearGradient(0, h - W * .5, 0, h); g.addColorStop(0, "#ffd84a"); g.addColorStop(1, "#ff2e7e"); cx.fillStyle = g; cx.beginPath(); cx.arc(W / 2, h, W * .26, Math.PI, 0); cx.fill();
+  } else if (type === "kaleido"){
+    const cols = ["#ffffff55", "#ffd84a77", "#ff4fd877", "#00c2ff77", "#7c5cff88"]; cx.save(); cx.translate(W / 2, H / 2);
+    for (let a = 0; a < 12; a++){ cx.save(); cx.rotate(a * Math.PI / 6 + lt * .1); if (a % 2) cx.scale(1, -1); for (let k = 0; k < 6; k++){ const d = Math.max(W, H) * (.08 + k * .09 + .03 * Math.sin(lt * .8 + k)), q = W * (.05 + .035 * Math.sin(lt + k * 2)); cx.save(); cx.translate(d, d * .13); cx.rotate(lt * .5 + k); cx.fillStyle = cols[k % 5]; cx.beginPath(); cx.moveTo(0, -q); cx.lineTo(q * .7, 0); cx.lineTo(0, q); cx.lineTo(-q * .7, 0); cx.closePath(); cx.fill(); cx.restore() } cx.restore() }
+    cx.restore();
   }
 }
 // ===== Collections du web : transitions, filtres, stickers et effets chargés à la demande depuis les serveurs publics =====
@@ -1266,7 +1313,7 @@ function fondFlou(el, iw, ih, W, H){
 function grosTitre(s, lt, d, W, H, bas){
   const mots = String(s.gros || "").toUpperCase().split(/\s+/).filter(Boolean).slice(0, 7); if (!mots.length) return;
   const st = S.montage || "naturel", fin = st === "chic" || st === "doux" || st === "cinema", a0 = cx.globalAlpha; let f = Math.min(W, H) * (fin ? .085 : .115);
-  const police = () => cx.font = fin ? `600 ${f}px "Space Grotesk", Inter, sans-serif` : `800 ${f}px Syne, Inter, sans-serif`; police();
+  const police = () => cx.font = S.police && S.police !== "auto" ? ecriture(f, "") : fin ? `600 ${f}px "Space Grotesk", Inter, sans-serif` : `800 ${f}px Syne, Inter, sans-serif`; police();
   const large = Math.max(...mots.map(w => cx.measureText(w).width)); if (large > W * .86){ f *= W * .86 / large; police() }
   const li = wrap(mots, W * .86), lh = f * 1.12, y0 = H * (bas ? .72 : .2) - (li.length - 1) * lh / 2, sortie = Math.max(0, Math.min(1, (d - lt) / .25)); let k = 0;
   cx.save(); cx.textAlign = "left"; cx.textBaseline = "middle";
@@ -1344,7 +1391,7 @@ function paintScene(i, lt, d, alpha){
     const t = S.scenes[a]; if (t.gros){ while (t.grp && S.scenes[z + 1] && S.scenes[z + 1].grp === t.grp && !S.scenes[z + 1].gros) z++; const deb = startOf(a); grosTitre(t, lt + startOf(i) - deb, startOf(z + 1) - deb, W, H, st === "aucun") }
   }
   if (st === "aucun"){ cx.font = `800 ${Math.round(fs * .3)}px Syne, sans-serif`; cx.textAlign = "right"; cx.fillStyle = "#ffffffcc"; cx.fillText("Klip-IA", W - fs * .5, H - fs * .5); cx.globalAlpha = 1; return }
-  cx.font = `800 ${fs}px Syne, Inter, sans-serif`; cx.textBaseline = "middle";
+  cx.font = ecriture(fs, `800 ${fs}px Syne, Inter, sans-serif`); cx.textBaseline = "middle";
   const words = String(s.texte || "").split(/\s+/).filter(Boolean).map(w => up ? w.toUpperCase() : w);
   const shown = Math.min(words.length, Math.ceil((lt / Math.max(.6, d * .55)) * words.length) || 1);
   const lines = wrap(words, (il && W > H ? W * .4 : W * .82));
@@ -1835,6 +1882,7 @@ function setProject(p){
     visuel: typeof s.visuel === "string" ? s.visuel.slice(0, 80) : "",
     clip: s.clip && /^https:\/\//.test(s.clip.url || "") ? s.clip : null,
     svg: typeof s.svg === "string" ? cleanSvg(s.svg) : ""}));
+  S.police = POLICES.some(x => x[0] === S.police) ? S.police : "auto"; chargerPolice(S.police);
   S.scenes.forEach(loadIllu);
   S.scenes.forEach(x => { if (estWeb(x.trans)) chargerTrans(x.trans.slice(2)); if (estWeb(x.filtre)) chargerFiltres(); if (x.stick) imageSticker(x.stick, 0); if (x.sur) effetSur(x) });
   S.scenes.forEach(x => { if (x.sonInfo && !sfxBuf[x.son]) dl(x.sonInfo.url, 45000).then(decodeBlob).then(b => { sfxBuf[x.son] = b; sfxInfo[x.son] = x.sonInfo }).catch(() => {}) });
@@ -2464,7 +2512,7 @@ Sinon exécute exactement sa demande, sans toucher au reste. Il compte les scèn
 - scenes : seulement pour ajouter, supprimer ou réordonner. Renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi ${[...FILTRES, ...FILTRES_WEB].map(f => f[0]).join("/")}, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi ${[...TRANS, ...TRANS_WEB].map(f => f[0]).join("/")}, anim parmi ${[...ANIMS, ...ANIMS_PLUS].join("/")}, fx (effet vidéo) parmi ${FXS.map(f => f[0]).join("/")}, stick (sticker animé par-dessus l'image, ou null) = {"e":"emoji","a":"rebond|flotte|tourne|pulse|secoue|traverse|fixe","p":"hg|hd|c|bg|bd|b","t":"p|m|g"}, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
 - voixoff : le texte COMPLET que la voix off lira, naturel, dans la langue du projet, qui correspond aux scènes (environ 2,3 mots par seconde de vidéo). Renvoie-le seulement si le texte dit change ou si le client parle de voix, de narration ou d'explication.
 - sujet : le sujet complet de la vidéo après ta modification, en une phrase courte. Renvoie-le toujours.
-- musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules, aucun (aucun = pas de texte sur la vidéo). format parmi 916, 11, 169. titre, description, hashtags.
+- musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules, aucun (aucun = pas de texte sur la vidéo). police (écriture des textes) parmi ${POLICES.map(p => p[0] + " = " + p[1]).join(", ")}. format parmi 916, 11, 169. titre, description, hashtags.
 - Les scènes dont "image" vaut "photo du client" montrent ses propres photos ou vidéos : garde-les avec leur "n", ne les mets jamais dans clips ni dessiner, sauf s'il demande de les enlever. Si le client demande une vidéo sur un autre sujet, réécris toutes les scènes sur ce sujet et donne un clip à chaque scène sans photo du client.
 - clips : scènes (index dans la nouvelle liste, ou "n" si la liste ne change pas) où mettre un VRAI clip vidéo filmé, avec les mots pour le chercher dans une banque de vidéos gratuites. ${REGLE_PLANS} S'il demande un nouveau sujet, un lieu ou une mise en scène, donne un nouveau clip à TOUTES les scènes sans photo du client, tous différents, et commence la vidéo par ce qu'il demande.
 - Tu ne peux pas montrer les propres vêtements ou produits du client portés par un mannequin filmé : ses photos les montrent (utilise decors), les plans filmés montrent d'autres personnes. S'il le demande, fais au mieux et dis-le simplement dans "reponse".
@@ -2491,6 +2539,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
     // Le champ « Sujet » suit la vidéo : sinon « Générer avec l'IA » la remplacerait par l'ancien sujet
     const suj = String(p.sujet || (Array.isArray(p.scenes) && p.titre) || "").trim().slice(0, 300) || (!$("sujet").value.trim() ? q : "");
     if (suj) $("sujet").value = suj;
+    if (POLICES.some(x => x[0] === p.police)) await choisirPolice(p.police);
     if (p.titre) S.titre = String(p.titre);
     if (p.description) S.description = String(p.description);
     const voixChange = typeof p.voixoff === "string" && p.voixoff.trim().length > 10;
@@ -2586,7 +2635,7 @@ function geste(g){
     : g === "images" ? `<button class="b3" data-a="autres">${ic("refresh")} Chercher d'autres images</button><button class="b3" data-a="photos">${ic("camera")} Ajouter mes photos et vidéos</button>${miens().some(m => m.kind === "img") ? `<button class="b3" data-a="decor">${ic("sparkles")} Mettre mes photos dans un décor</button>` : ""}<button class="b3" data-a="bib">${ic("search")} Choisir dans la bibliothèque</button>`
     : g === "voix" ? chG([["non", "Sans voix"], ...[...$("voixType").options].map(o => [o.value, o.text])], voiceBuf ? $("voixType").value : "non", "voix") + `<p class="note" style="margin:8px 0 0">Voix créées par l'IA. Touchez-en une : elle est enregistrée tout de suite.</p>`
     : g === "musique" ? chG([["pop", "Joyeuse"], ["lofi", "Calme"], ["electro", "Électro"], ["inspi", "Inspirante"], ["suspense", "Suspense"], ["aucune", "Sans musique"]], $("musSel").value === "aucune" ? "aucune" : S.ambMus, "mus") + `<button class="b3" data-a="autreMus">${ic("refresh")} Une autre dans ce style</button>`
-    : chG([["1", "Grands titres"], ["0", "Sans titres"]], S.gros === false ? "0" : "1", "gros") + `<p class="lbl">Sous-titres</p>` + chG([...$("stSel").options].map(o => [o.value, o.text.replace(/ \(.*/, "")]), $("stSel").value, "sub");
+    : `<p class="lbl">Écriture</p>` + chG(POLICES.map(([v, l]) => [v, l]), S.police || "auto", "police") + `<p class="lbl">Titres</p>` + chG([["1", "Grands titres"], ["0", "Sans titres"]], S.gros === false ? "0" : "1", "gros") + `<p class="lbl">Sous-titres</p>` + chG([...$("stSel").options].map(o => [o.value, o.text.replace(/ \(.*/, "")]), $("stSel").value, "sub");
 }
 $("gestes").onclick = e => { const b = e.target.closest("button"); if (!b) return; const g = b.dataset.g; if (g === "montage"){ geste(""); cv.click(); return } geste(gesteOn === g ? "" : g) };
 $("geste").onclick = async e => {
@@ -2594,6 +2643,7 @@ $("geste").onclick = async e => {
   if (a === "photos"){ $("medMulti").click(); return } if (a === "bib"){ cv.click(); $("fseTools").querySelector('[data-t="bib"]').click(); return }
   stop();
   if (a === "style"){ appliquerStyle(v); renderScenes(); save(); play(0) }
+  if (a === "police"){ st("Chargement de l'écriture…"); choisirPolice(v).then(() => { st(v === "auto" || policePretes[v] ? "" : "L'écriture n'a pas pu se charger."); if (!playing) draw(cur) }) }
   if (a === "gros"){ S.gros = v === "1"; save(); draw(Math.min(cur, total() - .1)) }
   if (a === "sub"){ $("stSel").value = v; $("stSel").onchange() }
   if (a === "mus" && v === "aucune"){ $("musSel").value = v; save() }
@@ -2826,8 +2876,8 @@ async function micEnregistrer(field, b, t, base){
       const ext = $("musSel").value === "web" && musBuf && musBuf.duration > total() + 1;
       let h = `<button class="big" data-a="bibM"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher une musique ou un son</button>`
         + (ext ? `<div class="lb">Extrait utilisé : <span id="fseExtV">${mmss(+S.musOff || 0)} → ${mmss((+S.musOff || 0) + total())}</span> (sur ${mmss(musBuf.duration)})</div><input type="range" class="fseRg" id="fseExt" min="0" max="${Math.max(0, musBuf.duration - total()).toFixed(1)}" step=".5" value="${+S.musOff || 0}" aria-label="Début de l'extrait"><button class="sec" data-a="extOk"><svg class="ic" aria-hidden="true"><use href="#i-head"/></svg> Écouter la vidéo avec cet extrait</button>` : "")
-        + `<div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> Une autre vraie musique au hasard</button>`
-        + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button>` : ""}<button class="sec" data-a="vMoi"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
+        + `<div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> Une autre vraie musique au hasard</button>${$("musSel").value === "web" && musBuf ? `<button class="sec" data-a="musNet">${ic("mic")} ${brut.has(musBuf) ? "Remettre la voix de la chanson" : "Retirer la voix de la chanson"}</button>` : ""}`
+        + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button><button class="sec" data-a="voixNet">${ic("wave")} ${brut.has(voiceBuf) ? "Remettre la voix d'origine" : "Nettoyer la voix (bruit de fond)"}</button>` : ""}<button class="sec" data-a="vMoi"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
       if (s && !k) h += `<div class="lb">Effet sonore · ${esc(scT)}</div>` + chips(s.sonInfo ? [...SONS, [s.son, (s.sonInfo.titre || "Son choisi").slice(0, 24), "wave"]] : SONS, s.son, "son") + `<button class="sec" data-a="bibX"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher un effet sonore</button>`;
       feuille("Son", h);
       const rx = sh.querySelector("#fseExt"); if (rx) rx.oninput = () => { S.musOff = +rx.value; sh.querySelector("#fseExtV").textContent = mmss(S.musOff) + " → " + mmss(S.musOff + total()); save() };
@@ -2835,6 +2885,7 @@ async function micEnregistrer(field, b, t, base){
       feuille("Texte · " + scT, `<div class="lb">Grand titre</div><textarea id="fseGros" rows="1" style="min-height:48px" aria-label="Grand titre de la scène" placeholder="2 à 4 mots">${esc(s.gros || "")}</textarea><div class="lb">Sous-titre</div><textarea id="fseTxt" aria-label="Texte de la scène">${esc(s.texte || "")}</textarea><div class="lb">Couleurs de la scène</div><div class="ch">${PAL.map((c, j) => `<button data-a="col" data-v="${j}" aria-label="Couleurs ${j + 1}" style="width:40px;height:40px;padding:0;background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join("")}</div>`);
       const tg = sh.querySelector("#fseGros"); tg.oninput = () => { s.gros = tg.value.slice(0, 60); if (s.gros) S.gros = true; save(); draw(vueDe(i)) };
       const ta = sh.querySelector("#fseTxt"); attachMic(ta); ta.oninput = () => { s.texte = ta.value; save(); draw(cur) };
+      sh.insertAdjacentHTML("beforeend", `<div class="lb">Écriture de toute la vidéo</div>` + chips(POLICES.map(([v, l]) => [v, l]), S.police || "auto", "police"));
     } else if (t === "fx"){
       let h = `<div class="lb">Effet vidéo</div>` + chips(FXS, s.fx || "aucun", "vfx") + `<div class="lb">Effet animé du web, par-dessus l'image</div>` + (s.sur ? `<div class="ch"><button data-a="surX">${ic("x")} Retirer l'effet</button><button data-a="bibF">${ic("search")} En choisir un autre</button></div>` : `<button class="big" data-a="bibF">${ic("search")} Choisir : neige, feu, étincelles, lumières</button>`) + `<div class="lb">Transition à l'arrivée de cette scène</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Transitions du web</div>` + chips(toutesT ? [...TRANS_WEB, ...TRANS_TOUTES.filter(n => !TRANS_WEB.some(x => x[0] === "w:" + n)).map(n => ["w:" + n, nomTrans("w:" + n)])] : [...TRANS_WEB, ...(estWeb(s.trans) && !TRANS_WEB.some(x => x[0] === s.trans) ? [[s.trans, nomTrans(s.trans)]] : [])], s.trans, "tr") + (toutesT ? "" : `<button class="sec" data-a="trT">Voir les ${TRANS_TOUTES.length} transitions</button>`) + `<div class="lb">Animation du texte</div>` + chips([...ANIMS, ...ANIMS_PLUS].map(a => [a, ANIM_NOMS[a] || a]), s.anim, "anim");
       if (!media[s.id]) h += `<div class="lb">Fond animé</div>` + chips(FONDS, s.fond, "fond");
@@ -2915,6 +2966,7 @@ async function micEnregistrer(field, b, t, base){
     if (tool !== "bib" || j !== bib.j) return;
     if (!req.en && lastMediaQ) bib.req = {q: lastMediaQ, en: true};
     ajouter(l, ty); bib.page = 1; bib.fin = !l.length; bib.en = req.en ? "" : lastMediaQ; rendreBib();
+    if (ty === "stickers" && bib.req.q) streamline(bib.req.q).then(c => { if (tool !== "bib" || j !== bib.j || bib.page > 1 || !c.length) return; ajouter(c, ty); rendreBib() }).catch(() => {});
     if (ty === "videos") commons(bib.req.q).then(c => { if (tool !== "bib" || j !== bib.j || bib.page > 1 || !c.length) return; ajouter(c, ty); rendreBib() }).catch(() => {});
   }
   async function suite(b){
@@ -3020,6 +3072,11 @@ async function micEnregistrer(field, b, t, base){
     pre.onended = () => { b.innerHTML = ic("play") };
   }
   // Wikimedia Commons, interrogé directement depuis l'appareil : vidéos du domaine public, CC0 ou CC BY
+  // Dessins Streamline, demandés à Iconify depuis l'appareil
+  async function streamline(q){
+    const d = await duWeb("https://api.iconify.design/search?" + new URLSearchParams({query: q, limit: "90", prefixes: ["flex", "plump", "kameleon", "stickies", "cyber", "freehand"].map(x => "streamline-" + x + "-color").join(",")}), "json");
+    return (d.icons || []).filter(n => /^streamline-[a-z]+-color:[a-z0-9-]+$/.test(n) && !/-flat$/.test(n)).map(n => { const [p, nom] = n.split(":"), u = "https://api.iconify.design/" + p + "/" + nom + ".svg?height="; return {id: "ic" + n, url: u + 512, thumb: u + 96, titre: nom.replace(/-/g, " "), auteur: "", page: "https://icon-sets.iconify.design/" + p + "/", source: "Streamline", licence: "CC BY 4.0", credit: true} });
+  }
   async function commons(q){
     const d = await duWeb("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({action: "query", format: "json", origin: "*", generator: "search", gsrnamespace: "6", gsrlimit: "30", gsrsearch: "filetype:video " + q, prop: "videoinfo", viprop: "url|size|extmetadata|derivatives", viurlwidth: "320"}), "json"), txt = h => { const t = new DOMParser().parseFromString(String(h || ""), "text/html"); return t.body.textContent.trim().slice(0, 80) };
     return Object.values((d.query && d.query.pages) || {}).sort((a, b) => a.index - b.index).map(p => {
@@ -3064,6 +3121,8 @@ async function micEnregistrer(field, b, t, base){
     const re = () => { if (open && tool) outil(tool) };
     if (a === "ok"){ fermerSh(); renderScenes(); return }
     if (a === "bibM"){ biblio("music"); return }
+    if (a === "police"){ msg("Chargement de l'écriture…", 0); await choisirPolice(v); msg(S.police === "auto" || policePretes[S.police] ? "Écriture changée" : "L'écriture n'a pas pu se charger."); re(); return }
+    if (a === "musNet" || a === "voixNet"){ b.disabled = true; msg("Traitement du son…", 0); await new Promise(ok => setTimeout(ok, 60)); try { msg(await (a === "musNet" ? musiqueSansVoix() : nettoyerVoix()), 4000) } catch(err){ msg("Ce son n'a pas pu être traité.") } re(); return }
     if (a === "extOk"){ fermerSh(); play(0); return }
     if (a === "bibX"){ biblio("sfx"); return }
     if (a === "bibV"){ biblio("videos"); return }
