@@ -9,6 +9,9 @@ const page0 = "file://" + path.resolve(process.argv[2] || path.join(__dirname, "
   await new Promise(r => setTimeout(r, 3000));
   const affiche = await p.evaluate(() => performance.getEntriesByType("paint").length);
   assert.ok(affiche > 0, "la page reste vide tant que les polices ne répondent pas");
+  // Le flou d'arrière-plan laisse parfois la page vide dans Safari sur iOS 26.2 : il ne doit pas revenir
+  const flous = await p.evaluate(() => [...document.querySelectorAll("body *")].filter(e => { const c = getComputedStyle(e); return (c.backdropFilter || "none") !== "none" || /blur/.test(c.filter) }).length);
+  assert.equal(flous, 0);
   console.log("OK : la page s'affiche sans attendre les polices");
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1) });
