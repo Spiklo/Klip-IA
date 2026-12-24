@@ -485,6 +485,7 @@ body.fsOn{overflow:hidden}
   <div id="scenes"></div>
   <p style="margin:12px 0 0"><button class="b3" id="add" style="width:100%">+ Ajouter une scène</button></p>
   <input type="file" id="med" accept="image/*,video/*" hidden>
+  <input type="file" id="lotIn" accept=".json,.lottie,application/json,application/zip" hidden>
   <input type="file" id="polIn" accept=".ttf,.otf,.woff,.woff2,.zip,font/*,application/zip" hidden>
   <h3 style="margin-top:18px">Son</h3>
   <label for="musSel">Musique</label>
@@ -951,7 +952,7 @@ function atelier(fichier){
     return new Promise((ok, ko) => { const id = ++n; att.set(id, {ok, ko, dit}); try { w.postMessage({id, ...m}, transfert) } catch(e){ att.delete(id); ko(e) } });
   }};
 }
-const PY = atelier("atelier.mjs"), FF = atelier("ffmpeg.mjs");
+const PY = atelier("atelier.mjs"), OUIE = atelier("ecoute.mjs"), FF = atelier("ffmpeg.mjs");
 const ARTS = [["crayon", "Crayon"], ["peinture", "Peinture"], ["bd", "Bande dessinée"], ["deuxtons", "Deux tons"], ["neon", "Néon"]];
 // Restaurer, agrandir ou redessiner une photo ; un style remplace le précédent
 async function atelierPhoto(m, op){
@@ -960,6 +961,14 @@ async function atelierPhoto(m, op){
   const c = copie(src, op === "agrandir" ? 1900 : 1280), d = c.getContext("2d").getImageData(0, 0, c.width, c.height), r = await PY.faire({op, pixels: d.data, w: c.width, h: c.height}, [d.data.buffer]);
   const o = toile(r.w, r.h); o.getContext("2d").putImageData(new ImageData(r.pixels, r.w, r.h), 0, 0); const im = await enImage(o);
   m.orig = m.orig || m.el; if (art){ m.base = src; m.art = op } else { delete m.base; delete m.art; m[op] = true } m.el = im;
+}
+// Whisper écoute la voix de la vidéo et écrit chaque phrase dans la scène où elle est dite
+async function sousTitrer(){
+  if (!voiceBuf) return "Ajoutez d'abord une voix."; const b = voiceBuf, O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(1, Math.ceil(Math.min(180, b.duration) * 16000), 16000), n = o.createBufferSource(); n.buffer = b; n.connect(o.destination); n.start();
+  const x = (await new Promise((ok, ko) => { o.oncomplete = e => ok(e.renderedBuffer); const p = o.startRendering(); if (p && p.then) p.then(ok, ko) })).getChannelData(0).slice(), l = await OUIE.faire({son: x}, [x.buffer]); if (voiceBuf !== b) return "La voix a changé, recommencez."; if (!l.length) return "Aucune parole entendue.";
+  const v = S.scenes.filter(s => !s.kind), T = v.map(() => []); if (!v.length) return "Ajoutez d'abord une scène.";
+  const deb = v.map(s => startOf(S.scenes.indexOf(s))); for (const c of l){ const m = c.b > c.a ? (c.a + c.b) / 2 : c.a; let k = 0; while (k < v.length - 1 && deb[k + 1] <= m) k++; T[k].push(c.t) }
+  v.forEach((s, k) => s.texte = T[k].join(" ")); if (!S.style || S.style === "aucun") S.style = "classique"; save(); renderScenes(); draw(cur); return "Sous-titres écrits. Relisez-les dans « Texte » : l'écoute fait parfois des erreurs.";
 }
 // Nettoyage de la voix fréquence par fréquence (SciPy)
 async function voixProfonde(){
@@ -982,6 +991,14 @@ async function creerStudio(d, dit){
   throw {code: "lent"};
 }
 const errStudio = e => ({rate_limited: "Limite du jour atteinte, réessayez demain.", no_credit: "Le compte fal.ai n'a plus de crédit ou sa clé est refusée.", price_changed: "Le prix a changé, touchez de nouveau pour le voir.", bad_request: "Écrivez ce que vous voulez voir. Pour un plan filmé, la scène doit contenir une photo.", lent: "La création est trop longue. Elle a peut-être été facturée : vérifiez sur fal.ai avant de recommencer."})[e && e.code] || "La création n'a pas marché, réessayez.";
+// ===== Filtres de visage et de fond (MediaPipe), sur les photos et les vidéos =====
+const ARS = [["", "Aucun"], ["flou", "Fond flou"], ["gris", "Fond noir et blanc"], ["couleur", "Fond coloré"], ["peau", "Peau douce"], ["levres", "Rouge à lèvres"], ["lunettes", "Lunettes"], ["oreilles", "Oreilles de chat"], ["couronne", "Couronne"]];
+let arMod = null, arFait = null; const arEtat = {}, arRate = {};
+async function preparerAR(e){ arFait = arFait || import(new URL("outils/visage.mjs", location.href).href).then(m => arMod = m).catch(err => { arFait = null; throw {code: "dl"} }); await (await arFait).preparer(e) }
+function avecAR(s, el){
+  if (!s.ar || arRate[s.ar] > Date.now()) return el; let c = null; try { c = arMod && arMod.peindre(el, s.ar, s.couleurs || PAL[0], arEtat[s.id] = arEtat[s.id] || {}) } catch(e){ console.warn("visage", e) }
+  if (!c){ arRate[s.ar] = Date.now() + 15000; preparerAR(s.ar).then(() => { delete arRate[s.ar]; redessiner() }).catch(() => {}) } return c || el;
+}
 const DECORS = [["Défilé", "fashion show runway"], ["Studio", "studio background"], ["Abbaye", "abbey interior"], ["Ville", "city street"], ["Plage", "beach waves"], ["Nature", "forest sunlight"], ["Luxe", "luxury interior"], ["Lumières", "bokeh lights"]];
 const errPhoto = e => e && e.code === "sujet" ? "Le sujet n'est pas assez net pour enlever le fond de cette photo." : e && e.code === "empty" ? "Aucun décor trouvé, essayez un autre mot." : e && e.code === "grande" ? "Cette photo est déjà assez grande." : e && e.code === "calcul" ? "Cette photo n'a pas pu être traitée, essayez-en une autre." : "L'outil n'a pas pu se charger, réessayez avec une bonne connexion.";
 // Un plan filmé trop long devient deux plans différents sur le même sujet
@@ -1134,17 +1151,17 @@ function chargerPolice(n){
 }
 const ecriture = (f, sinon) => { const p = S.police && POLICES.find(x => x[0] === S.police && x[2]); return p ? `${p[2]} ${f}px "${p[0]}", Inter, sans-serif` : sinon };
 // Police du client (DaFont, etc.) : fichier TTF, OTF, WOFF ou l'archive ZIP telle que téléchargée ; elle reste sur l'appareil
-async function policeDuZip(b){
+async function duZip(b, motif){
   const v = new DataView(b), n = v.byteLength; let e = n - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw {code: "police"};
   for (let k = v.getUint16(e + 10, true), p = v.getUint32(e + 16, true); k-- && p + 46 <= n; ){
     const m = v.getUint16(p + 10, true), t = v.getUint32(p + 20, true), brute = v.getUint32(p + 24, true), l = v.getUint16(p + 28, true), nom = new TextDecoder().decode(new Uint8Array(b, p + 46, l)), o = v.getUint32(p + 42, true);
-    if (/^(?!__MACOSX).*\.(ttf|otf)$/i.test(nom) && brute < 1e7 && (m === 0 || m === 8)){ const d = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), c = b.slice(d, d + t); return m ? new Response(new Blob([c]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer() : c }
+    if (motif.test(nom) && brute < 1e7 && (m === 0 || m === 8)){ const d = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), c = b.slice(d, d + t); return m ? new Response(new Blob([c]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer() : c }
     p += 46 + l + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
   }
   throw {code: "police"};
 }
 async function importerPolice(f){
-  if (f.size > 2e7) throw {code: "police"}; let b = await f.arrayBuffer(); if (new DataView(b).getUint32(0) === 0x504b0304) b = await policeDuZip(b);
+  if (f.size > 2e7) throw {code: "police"}; let b = await f.arrayBuffer(); if (new DataView(b).getUint32(0) === 0x504b0304) b = await duZip(b, /^(?!__MACOSX).*\.(ttf|otf)$/i);
   const nom = "Klip perso " + rid(), p = new FontFace(nom, b); await p.load(); document.fonts.add(p); const i = POLICES.findIndex(x => /^Klip perso /.test(x[0])); if (i > 0) POLICES.splice(i, 1);
   POLICES.push([nom, "Ma police", 400]); policePretes[nom] = Promise.resolve(); await choisirPolice(nom); draw(cur);
 }
@@ -1279,23 +1296,30 @@ const ANIMES = Object.fromEntries("🔥=1f525 ✨=2728 🎉=1f389 ❤️=2764_fe
 const animId = e => ANIMES[e] || ANIMES[String(e || "").replace(/\uFE0F/g, "")] || "";
 let lottiePret = null; const stk = {};
 const chargerLottie = () => lottiePret || (lottiePret = new Promise((ok, ko) => { const s = document.createElement("script"); s.src = LOTTIE; s.integrity = LOTTIE_SRI; s.crossOrigin = "anonymous"; s.onload = () => ok(window.lottie); s.onerror = () => { lottiePret = null; ko() }; document.head.appendChild(s) }));
+function animer(x, l, data){ const c = document.createElement("canvas"); c.width = c.height = 320; x.an = l.loadAnimation({renderer: "canvas", loop: false, autoplay: false, animationData: data, rendererSettings: {context: c.getContext("2d"), clearCanvas: true}}); x.c = c }
+// Animation du client (LottieFiles) : JSON ou .lottie. Les expressions (du code) et les images externes sont retirées avant lecture
+function lottiePropre(o, n = 0){ if (n > 60) throw {code: "lottie"}; if (Array.isArray(o)) o.forEach(x => x && typeof x === "object" && lottiePropre(x, n + 1)); else for (const k of Object.keys(o)){ const v = o[k]; if (k === "x" && typeof v === "string") delete o[k]; else if (v && typeof v === "object") lottiePropre(v, n + 1) } return o }
+async function importerLottie(f){
+  if (f.size > 5e6) throw {code: "lottie"}; let b = await f.arrayBuffer(); if (new DataView(b).getUint32(0) === 0x504b0304) b = await duZip(b, /^(a|animations)\/[^/]+\.json$/i);
+  const d = lottiePropre(JSON.parse(new TextDecoder().decode(b))); if (!Array.isArray(d.layers) || !(d.op > 0) || !(d.fr > 0)) throw {code: "lottie"}; if (Array.isArray(d.assets)) d.assets.forEach(a => { if (a.p && !/^data:image\//.test(a.p)){ a.p = "data:image/gif;base64,R0lGODlhAQABAAAAACw="; a.u = ""; a.e = 1 } });
+  const u = "perso:" + rid(), x = stk[u] = {}; try { animer(x, await chargerLottie(), d) } catch(e){ delete stk[u]; throw e } return {u, n: f.name.replace(/\.\w+$/, "").slice(0, 60)};
+}
 // Renvoie l'image du sticker à l'instant lt, ou null tant qu'il n'est pas arrivé
 function imageSticker(st, lt){
   const anim = st.w ? "" : animId(st.e), u = st.w ? st.w.u : anim ? NOTO + anim + "/lottie.json" : ""; if (!u) return null;
-  let x = stk[u];
+  let x = stk[u]; if (!x && /^perso:/.test(u)) return null;
   if (!x){
     x = stk[u] = {}; const rate = () => setTimeout(() => delete stk[u], 30000);
     if (anim) Promise.all([chargerLottie(), duWeb(u, "json")]).then(([l, data]) => {
-      const c = document.createElement("canvas"); c.width = c.height = 320;
-      x.an = l.loadAnimation({renderer: "canvas", loop: false, autoplay: false, animationData: data, rendererSettings: {context: c.getContext("2d"), clearCanvas: true}}); x.c = c; redessiner();
+      animer(x, l, data); redessiner();
     }).catch(rate);
     else duWeb(u, "blob").then(b => { const im = new Image(); im.onload = () => { x.c = im; redessiner() }; im.onerror = rate; im.src = URL.createObjectURL(b) }).catch(rate);
   }
   if (x.an) try { x.an.goToAndStop(lt * 1000 % (x.an.getDuration() * 1000), false) } catch(e){ return null }
   return x.c || null;
 }
-const WEB_STK = /^https:\/\/api\.iconify\.design\/[\w-]+\/[\w-]+\.svg\?height=\d+$/;
-const stickerPropre = w => w && WEB_STK.test(w.u || "") ? {u: w.u, n: String(w.n || "").slice(0, 60), s: String(w.s || "").slice(0, 40), l: String(w.l || "").slice(0, 20), credit: !!w.credit} : undefined;
+const WEB_STK = /^https:\/\/api\.iconify\.design\/[\w-]+\/[\w-]+\.svg\?height=\d+(&color=%23ffffff)?$/;
+const stickerPropre = w => w && (WEB_STK.test(w.u || "") || (/^perso:/.test(w.u || "") && stk[w.u])) ? {u: w.u, n: String(w.n || "").slice(0, 60), s: String(w.s || "").slice(0, 40), l: String(w.l || "").slice(0, 20), credit: !!w.credit} : undefined;
 // Effet animé du web posé par-dessus l'image : le noir devient transparent
 const sur = {};
 function effetSur(s){
@@ -1404,7 +1428,7 @@ function paintScene(i, lt, d, alpha){
   const m = media[s.id];
   if (m && m.det) paintDetoure(m, s, lt, d, W, H);
   else if (m){
-    const el = m.el, iw = el.videoWidth || el.naturalWidth, ih = el.videoHeight || el.naturalHeight;
+    const el = avecAR(s, m.el), iw = el.videoWidth || el.naturalWidth || el.width, ih = el.videoHeight || el.naturalHeight || el.height;
     if (iw && ih){
       const q = Math.max(0, Math.min(1, lt / d)), mv = s.mv || "avance", am = m.kind === "img" ? .16 : .07, z = mv === "fixe" ? 1 : mv === "recule" ? 1 + am * (1 - q) : mv === "avance" ? 1 + am * q : 1 + am;
       const px = mv === "gauche" ? .5 - q : mv === "droite" ? q - .5 : 0, py = mv === "haut" ? .5 - q : 0, large = (iw / ih) / (W / H), auto = s.cadre !== "plein" && s.cadre !== "entier" && !m.stock && large > 1.5;
@@ -1933,7 +1957,7 @@ function load(){ try { const v = JSON.parse(localStorage.getItem("klipia.projet"
 function guessMusic(txt){ const t = String(txt).toLowerCase(); return /lo-?fi|calme|doux|chill|zen/.test(t) ? "lofi" : /électro|electro|techno|house/.test(t) ? "electro" : /inspir|épique|emotion|émouv|cinéma/.test(t) ? "inspi" : /suspense|myst|tension|sombre/.test(t) ? "suspense" : "pop" }
 
 function setProject(p){
-  S = p; S.scenes = (S.scenes || []).filter(s => !s.kind).map((s, i) => ({id: s.id || rid(), texte: String(s.texte || ""), duree: Math.max(.5, Math.min(15, Math.round((+s.duree || 3) * 100) / 100)), off: Math.max(0, +s.off || 0), gros: String(s.gros || "").slice(0, 60), mv: MVS.some(f => f[0] === s.mv) ? s.mv : MVS[i % 4][0], cadre: ["plein", "entier"].includes(s.cadre) ? s.cadre : "auto", vit: Math.max(.25, Math.min(3, +s.vit || 1)), grp: +s.grp || 0, poids: +s.poids > 0 ? +s.poids : 0, stick: s.stick && typeof s.stick.e === "string" && s.stick.e ? {e: [...s.stick.e].slice(0, 4).join(""), a: String(s.stick.a || "rebond").slice(0, 10), p: String(s.stick.p || "hd").slice(0, 3), t: String(s.stick.t || "m").slice(0, 1), w: stickerPropre(s.stick.w)} : null, sur: s.sur && /^https:\/\//.test(s.sur.url || "") ? s.sur : null, fx: FXS.some(f => f[0] === s.fx) ? s.fx : "aucun", sonInfo: s.sonInfo && /^https:\/\//.test(s.sonInfo.url || "") ? s.sonInfo : null,
+  S = p; S.scenes = (S.scenes || []).filter(s => !s.kind).map((s, i) => ({id: s.id || rid(), texte: String(s.texte || ""), duree: Math.max(.5, Math.min(15, Math.round((+s.duree || 3) * 100) / 100)), off: Math.max(0, +s.off || 0), gros: String(s.gros || "").slice(0, 60), mv: MVS.some(f => f[0] === s.mv) ? s.mv : MVS[i % 4][0], ar: ARS.some(x => x[0] === s.ar) ? s.ar : "", cadre: ["plein", "entier"].includes(s.cadre) ? s.cadre : "auto", vit: Math.max(.25, Math.min(3, +s.vit || 1)), grp: +s.grp || 0, poids: +s.poids > 0 ? +s.poids : 0, stick: s.stick && typeof s.stick.e === "string" && s.stick.e && (s.stick.e !== "·" || stickerPropre(s.stick.w)) ? {e: [...s.stick.e].slice(0, 4).join(""), a: String(s.stick.a || "rebond").slice(0, 10), p: String(s.stick.p || "hd").slice(0, 3), t: String(s.stick.t || "m").slice(0, 1), w: stickerPropre(s.stick.w)} : null, sur: s.sur && /^https:\/\//.test(s.sur.url || "") ? s.sur : null, fx: FXS.some(f => f[0] === s.fx) ? s.fx : "aucun", sonInfo: s.sonInfo && /^https:\/\//.test(s.sonInfo.url || "") ? s.sonInfo : null,
     couleurs: Array.isArray(s.couleurs) && s.couleurs.length === 2 && s.couleurs.every(isHex) ? s.couleurs : PAL[i % PAL.length],
     fond: FONDS.some(f => f[0] === s.fond) ? s.fond : FONDS[i % 5][0],
     filtre: FILTRES.some(f => f[0] === s.filtre) || estWeb(s.filtre) ? s.filtre : "aucun",
@@ -2245,6 +2269,7 @@ async function doExport(){
   if (!cv.captureStream || !window.MediaRecorder){ $("expStat").textContent = "Votre navigateur ne peut pas enregistrer de vidéo. Mettez à jour iOS ou utilisez Safari ou Chrome récent."; return }
   const att = S.scenes.filter(s => s.clip && !media[s.id]);
   if (att.length){ $("expStat").textContent = "Chargement des clips…"; await Promise.all(att.map(s => loadClip(s).catch(() => {}))) }
+  const ars = [...new Set(S.scenes.filter(s => s.ar && media[s.id]).map(s => s.ar))]; if (ars.length){ $("expStat").textContent = "Préparation des filtres…"; await Promise.all(ars.map(x => preparerAR(x).then(() => { delete arRate[x] }).catch(() => {}))) }
   stop(); $("exp").disabled = true; $("expStat").textContent = "Enregistrement en cours… (" + Math.round(total()) + " s, ne quittez pas la page)";
   ensureAC(); if (ac) await ac.resume();
   let stream;
@@ -2972,7 +2997,7 @@ async function micEnregistrer(field, b, t, base){
       let h = `<button class="big" data-a="bibM"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher une musique ou un son</button>`
         + (ext ? `<div class="lb">Extrait utilisé : <span id="fseExtV">${mmss(+S.musOff || 0)} → ${mmss((+S.musOff || 0) + total())}</span> (sur ${mmss(musBuf.duration)})</div><input type="range" class="fseRg" id="fseExt" min="0" max="${Math.max(0, musBuf.duration - total()).toFixed(1)}" step=".5" value="${+S.musOff || 0}" aria-label="Début de l'extrait"><button class="sec" data-a="extOk"><svg class="ic" aria-hidden="true"><use href="#i-head"/></svg> Écouter la vidéo avec cet extrait</button>` : "")
         + `<div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> Une autre vraie musique au hasard</button>${$("musSel").value === "web" && musBuf ? `<button class="sec" data-a="musNet">${ic("mic")} ${brut.has(musBuf) ? "Remettre la voix de la chanson" : "Retirer la voix de la chanson"}</button>` : ""}`
-        + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button><button class="sec" data-a="voixNet">${ic("wave")} ${brut.has(voiceBuf) ? "Remettre la voix d'origine" : "Nettoyer la voix (bruit de fond)"}</button><button class="sec" data-a="voixPy">${ic("wave")} Nettoyage en profondeur</button>` : ""}<button class="sec" data-a="vMoi"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
+        + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button><button class="sec" data-a="voixNet">${ic("wave")} ${brut.has(voiceBuf) ? "Remettre la voix d'origine" : "Nettoyer la voix (bruit de fond)"}</button><button class="sec" data-a="voixPy">${ic("wave")} Nettoyage en profondeur</button><button class="sec" data-a="ouie">${ic("file")} Écrire les sous-titres depuis la voix</button>` : ""}<button class="sec" data-a="vMoi"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
       if (s && !k) h += `<div class="lb">Effet sonore · ${esc(scT)}</div>` + chips(s.sonInfo ? [...SONS, [s.son, (s.sonInfo.titre || "Son choisi").slice(0, 24), "wave"]] : SONS, s.son, "son") + `<button class="sec" data-a="bibX"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher un effet sonore</button>`;
       if (studio.actif) h += `<div class="lb">Création par IA, payante</div><textarea id="fseSt" maxlength="1000" rows="2" aria-label="Décrire la musique" placeholder="Ex. musique de défilé, élégante et rythmée">${esc(stTexte)}</textarea><div class="ch"><button data-a="stGo" data-v="musique">${ic("music")} Créer la musique (ElevenLabs)</button><button data-a="stGo" data-v="voix">${ic("mic")} Voix ElevenLabs</button></div>`;
       feuille("Son", h);
@@ -2984,11 +3009,12 @@ async function micEnregistrer(field, b, t, base){
       sh.insertAdjacentHTML("beforeend", `<div class="lb">Écriture de toute la vidéo</div>` + chips(POLICES.map(([v, l]) => [v, l]), S.police || "auto", "police") + `<button class="sec" data-a="polImp">${ic("folder")} Importer une police (DaFont…)</button><p class="nt">Vérifiez sur le site de la police que sa licence permet votre usage.</p>`);
     } else if (t === "fx"){
       let h = `<div class="lb">Effet vidéo</div>` + chips(FXS, s.fx || "aucun", "vfx") + `<div class="lb">Effet animé du web, par-dessus l'image</div>` + (s.sur ? `<div class="ch"><button data-a="surX">${ic("x")} Retirer l'effet</button><button data-a="bibF">${ic("search")} En choisir un autre</button></div>` : `<button class="big" data-a="bibF">${ic("search")} Choisir : neige, feu, étincelles, lumières</button>`) + `<div class="lb">Transition à l'arrivée de cette scène</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Transitions du web</div>` + chips(toutesT ? [...TRANS_WEB, ...TRANS_TOUTES.filter(n => !TRANS_WEB.some(x => x[0] === "w:" + n)).map(n => ["w:" + n, nomTrans("w:" + n)])] : [...TRANS_WEB, ...(estWeb(s.trans) && !TRANS_WEB.some(x => x[0] === s.trans) ? [[s.trans, nomTrans(s.trans)]] : [])], s.trans, "tr") + (toutesT ? "" : `<button class="sec" data-a="trT">Voir les ${TRANS_TOUTES.length} transitions</button>`) + `<div class="lb">Animation du texte</div>` + chips([...ANIMS, ...ANIMS_PLUS].map(a => [a, ANIM_NOMS[a] || a]), s.anim, "anim");
+      if (media[s.id] && !media[s.id].det) h = `<div class="lb">Filtres de visage et de fond</div>` + chips(ARS, s.ar || "", "ar") + h;
       if (!media[s.id]) h += `<div class="lb">Fond animé</div>` + chips(FONDS, s.fond, "fond");
       feuille("Effets · " + scT, h);
     } else if (t === "sup"){
       const st = s.stick || {};
-      feuille("Superposition · " + scT, `<div class="lb">Sticker animé (par-dessus l'image)</div>` + `<button class="big" data-a="bibK">${ic("search")} Chercher parmi des milliers de stickers</button>` + (st.w ? `<div class="ch" style="margin-top:8px"><button class="on">${esc(st.w.n || "Sticker choisi")}</button></div>` : "") + `<div style="height:8px"></div>` + imgs([["", "Aucun"], ...EMOS.map(e => [e, e])], st.w ? "-" : st.e || "", "stk")
+      feuille("Superposition · " + scT, `<div class="lb">Sticker animé (par-dessus l'image)</div>` + `<button class="big" data-a="bibK">${ic("search")} Chercher parmi des milliers de stickers</button><button class="sec" data-a="lotImp">${ic("folder")} Importer une animation (LottieFiles)</button>` + (st.w ? `<div class="ch" style="margin-top:8px"><button class="on">${esc(st.w.n || "Sticker choisi")}</button></div>` : "") + `<div style="height:8px"></div>` + imgs([["", "Aucun"], ...EMOS.map(e => [e, e])], st.w ? "-" : st.e || "", "stk")
         + (st.e ? `<div class="lb">Animation</div>` + chips([["rebond", "Rebond"], ["flotte", "Flotte"], ["tourne", "Tourne"], ["pulse", "Pulsation"], ["secoue", "Secoue"], ["traverse", "Traverse"], ["fixe", "Fixe"]], st.a || "rebond", "stkA")
           + `<div class="lb">Position</div>` + chips([["hg", "Haut gauche"], ["hd", "Haut droite"], ["c", "Centre"], ["bg", "Bas gauche"], ["bd", "Bas droite"], ["b", "Bas"]], st.p || "hd", "stkP")
           + `<div class="lb">Taille</div>` + chips([["p", "Petit"], ["m", "Moyen"], ["g", "Grand"]], st.t || "m", "stkT") : "")
@@ -3169,9 +3195,10 @@ async function micEnregistrer(field, b, t, base){
   }
   // Wikimedia Commons, interrogé directement depuis l'appareil : vidéos du domaine public, CC0 ou CC BY
   // Dessins Streamline, demandés à Iconify depuis l'appareil
+  const DESSINS = {"streamline-flex-color": ["Streamline", "CC BY 4.0", 1], "streamline-plump-color": ["Streamline", "CC BY 4.0", 1], "streamline-kameleon-color": ["Streamline", "CC BY 4.0", 1], "streamline-stickies-color": ["Streamline", "CC BY 4.0", 1], "streamline-cyber-color": ["Streamline", "CC BY 4.0", 1], "streamline-freehand-color": ["Streamline", "CC BY 4.0", 1], "logos": ["Logos", "CC0", 0], "fa7-brands": ["Font Awesome", "CC BY 4.0", 1, 1], "fa7-solid": ["Font Awesome", "CC BY 4.0", 1, 1], "icons8": ["Icons8", "MIT", 0, 1]};
   async function streamline(q){
-    const d = await duWeb("https://api.iconify.design/search?" + new URLSearchParams({query: q, limit: "90", prefixes: ["flex", "plump", "kameleon", "stickies", "cyber", "freehand"].map(x => "streamline-" + x + "-color").join(",")}), "json");
-    return (d.icons || []).filter(n => /^streamline-[a-z]+-color:[a-z0-9-]+$/.test(n) && !/-flat$/.test(n)).map(n => { const [p, nom] = n.split(":"), u = "https://api.iconify.design/" + p + "/" + nom + ".svg?height="; return {id: "ic" + n, url: u + 512, thumb: u + 96, titre: nom.replace(/-/g, " "), auteur: "", page: "https://icon-sets.iconify.design/" + p + "/", source: "Streamline", licence: "CC BY 4.0", credit: true} });
+    const d = await duWeb("https://api.iconify.design/search?" + new URLSearchParams({query: q, limit: "120", prefixes: Object.keys(DESSINS).join(",")}), "json");
+    return (d.icons || []).filter(n => /^[a-z0-9-]+:[a-z0-9-]+$/.test(n) && DESSINS[n.split(":")[0]] && !/-flat$/.test(n)).map(n => { const [p, nom] = n.split(":"), [source, licence, credit, blanc] = DESSINS[p], u = "https://api.iconify.design/" + p + "/" + nom + ".svg?height=", c = blanc ? "&color=%23ffffff" : ""; return {id: "ic" + n, url: u + 512 + c, thumb: u + 96 + c, titre: nom.replace(/-/g, " "), auteur: "", page: "https://icon-sets.iconify.design/" + p + "/", source, licence, credit: !!credit} });
   }
   async function commons(q){
     const d = await duWeb("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({action: "query", format: "json", origin: "*", generator: "search", gsrnamespace: "6", gsrlimit: "30", gsrsearch: "filetype:video " + q, prop: "videoinfo", viprop: "url|size|extmetadata|derivatives", viurlwidth: "320"}), "json"), txt = h => { const t = new DOMParser().parseFromString(String(h || ""), "text/html"); return t.body.textContent.trim().slice(0, 80) };
@@ -3218,6 +3245,10 @@ async function micEnregistrer(field, b, t, base){
     if (a === "ok"){ fermerSh(); renderScenes(); return }
     if (a === "bibM"){ biblio("music"); return }
     if (a === "police"){ msg("Chargement de l'écriture…", 0); await choisirPolice(v); msg(S.police === "auto" || policePretes[S.police] ? "Écriture changée" : "L'écriture n'a pas pu se charger."); re(); return }
+    if (a === "lotImp"){
+      $("lotIn").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f || !S.scenes.includes(s)) return; try { const w = await importerLottie(f); s.stick = {a: "fixe", p: "c", t: "g", ...(s.stick || {}), e: "·", w}; maj(S.scenes.indexOf(s)); if (!sh.hidden && tool === "sup") re(); msg("Animation ajoutée. Elle sera à remettre si vous fermez la page.", 4500) } catch(err){ msg("Ce fichier n'est pas une animation Lottie lisible. Téléchargez le format « Lottie JSON » ou « dotLottie ».", 5000) } };
+      $("lotIn").click(); return;
+    }
     if (a === "polImp"){ apresPolice = t => { if (!sh.hidden && tool === "txt") re(); msg(t, 4000) }; $("polIn").click(); return }
     if (a === "stGo"){
       const i = curI(), s = S.scenes[i], son = v === "musique" || v === "voix", champ = sh.querySelector("#fseSt"), m = s && media[s.id]; stTexte = champ ? champ.value.trim() : "";
@@ -3232,7 +3263,7 @@ async function micEnregistrer(field, b, t, base){
       } catch(err){ msg(errStudio(err), 6000) }
       bs.forEach(x => x.disabled = false); setTimeout(() => { if (!sh.hidden && (tool === "edit" || tool === "son")) re() }, 900); return;
     }
-    if (a === "musNet" || a === "voixNet" || a === "voixPy"){ b.disabled = true; msg(a === "voixPy" && !PY.pret() ? "Préparation de l'outil, environ 30 Mo la première fois…" : "Traitement du son…", 0); await new Promise(ok => setTimeout(ok, 60)); try { msg(await (a === "musNet" ? musiqueSansVoix() : a === "voixPy" ? voixProfonde() : nettoyerVoix()), 4000) } catch(err){ msg("Ce son n'a pas pu être traité.") } re(); return }
+    if (a === "musNet" || a === "voixNet" || a === "voixPy" || a === "ouie"){ b.disabled = true; msg(a === "ouie" ? (OUIE.pret() ? "Écoute de la voix…" : "Préparation de l'écoute, environ 65 Mo la première fois…") : a === "voixPy" && !PY.pret() ? "Préparation de l'outil, environ 30 Mo la première fois…" : "Traitement du son…", 0); await new Promise(ok => setTimeout(ok, 60)); try { msg(await (a === "musNet" ? musiqueSansVoix() : a === "ouie" ? sousTitrer() : a === "voixPy" ? voixProfonde() : nettoyerVoix()), 4000) } catch(err){ msg("Ce son n'a pas pu être traité.") } re(); return }
     if (a === "extOk"){ fermerSh(); play(0); return }
     if (a === "bibX"){ biblio("sfx"); return }
     if (a === "bibV"){ biblio("videos"); return }
@@ -3272,6 +3303,10 @@ async function micEnregistrer(field, b, t, base){
     else if (a === "mv" || a === "cadre"){ s[a] = v; maj(i); re() }
     else if (a === "vit"){ s.vit = +v; maj(i); re() }
     else if (a === "surX"){ s.sur = null; maj(i); re() }
+    else if (a === "ar"){
+      if (v){ msg(arMod ? "Préparation du filtre…" : "Préparation du filtre, environ 18 Mo la première fois…", 0); try { await preparerAR(v); delete arRate[v] } catch(err){ msg("Le filtre n'a pas pu se charger, réessayez avec une bonne connexion.", 4500); return } }
+      s.ar = v; const j = S.scenes.indexOf(s); if (j >= 0){ save(); maj(j); if (!sh.hidden && tool === "fx" && curI() === j) re() } msg(v ? "Filtre posé. Sans visage à l'écran, l'image reste normale." : "Filtre retiré", 3500);
+    }
     else if (a === "vfx"){ s.fx = v; maj(i); re() }
     else if (a === "cut"){
       const lt = cur - startOf(i), d = +s.duree || 1;

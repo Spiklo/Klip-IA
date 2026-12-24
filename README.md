@@ -39,6 +39,11 @@ Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fon
 - `atelier.mjs` et `atelier.py` : Python 3.14 par Pyodide 314.0.8 (MPL-2.0), avec NumPy, Pillow, OpenCV et SciPy. Restaurer, agrandir, cinq styles de photo, voix nettoyée. Environ 30 Mo.
 - `ffmpeg.mjs` : `@ffmpeg/core` 0.13.0 (GPL-2.0-or-later). MP4, vidéo légère, MP3 après l'enregistrement. Environ 35 Mo. Safari bloque plusieurs minutes et prend près de 4 Go en préparant la partie vidéo de FFmpeg (mesuré avec WebKitGTK) : la vidéo légère y passe par l'enregistreur du navigateur. Le GIF est fait par Pillow partout.
 - Les sous-titres sortent aussi en SRT, pour CapCut sur ordinateur, Premiere et DaVinci Resolve. Cairo n'est pas ajouté : le canvas de la page fait le même travail.
+- `visage.mjs` : MediaPipe Tasks Vision 1.5.0 de Google (Apache-2.0) et ses modèles `modeles/face_landmarker.task` et `modeles/selfie_segmenter.tflite`. Trois fonds et cinq filtres de visage, sur les photos et les vidéos. Environ 18 Mo. Canvas de la page obligatoire : WebGL peut manquer dans un canvas hors écran sous Safari.
+- `ecoute.mjs` : Whisper tiny d'OpenAI (Apache-2.0) par transformers.js 4.3.2. Il écrit les sous-titres depuis la voix, 3 minutes au plus, avec des fautes à relire. Environ 65 Mo. Utiliser le moteur ONNX simple : la version `asyncify` bloque Safari.
+- Animation LottieFiles importée (`.json`, `.lottie`) : les expressions sont retirées avant lecture ; elle n'est pas gardée après fermeture.
+
+**Services étudiés, non branchés** (décembre 2026) : Banuba Video Editor (pas de version web, devis), IMG.LY CE.SDK (web, licence sur devis, filigrane sans licence, essai réservé à un environnement de test), Tenor (API arrêtée), Audius (la plupart des titres sont tous droits réservés), Storyblocks, Shutterstock, Epidemic Sound et Artlist (contrat), Unsplash et GIPHY (clé à créer).
 
 **Polices** : Google Fonts, cinq polices Fontshare, et import d'un fichier ZIP, TTF, OTF ou WOFF (DaFont). La police importée reste sur l'appareil et n'est pas gardée après fermeture.
 
@@ -50,7 +55,7 @@ Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fon
 
 OpenAI arrête ce jour-là les modèles de voix utilisés par `klipia-voice` (`gpt-4o-mini-tts` et `tts-1`). Le remplaçant annoncé, `gpt-realtime-2.1-mini`, passe par une autre interface et coûte plus cher.
 
-Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs`, `node tests/sons.test.cjs`, `node tests/ateliers.test.cjs`, `node tests/studio.test.cjs` (Playwright requis)
+Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs`, `node tests/sons.test.cjs`, `node tests/ateliers.test.cjs`, `node tests/studio.test.cjs`, `PHOTO=portrait.jpg node tests/visage.test.cjs` (Playwright requis)
 
 ## Collections du web
 
@@ -62,5 +67,6 @@ Chargées à la demande depuis l'appareil, rien n'est copié ni payant. Si l'une
 | 41 filtres | Instagram.css (jsDelivr) | MIT |
 | 117 stickers animés | Google Noto Animated Emoji, lus par lottie-web | CC BY 4.0 (crédit affiché), MIT |
 | Recherche de stickers | Iconify, 9 collections choisies dans `klipia-media` | MIT, Apache 2.0, CC BY 4.0 (crédit affiché) |
+| Logos et icônes | Iconify : Logos, Font Awesome 7, Icons8, Streamline | CC0, CC BY 4.0 (crédit affiché), MIT |
 | Vidéos | Wikimedia Commons, en plus de Pixabay et de la NASA | domaine public, CC0, CC BY (crédit affiché) |
 | Effets animés | animations Pixabay, posées par-dessus l'image (le noir devient transparent) | licence Pixabay |
