@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   const type = req.headers.get("content-type") || "audio/mp4";
   const buf = await req.arrayBuffer();
   if (!buf.byteLength) return json(req, { error: "bad_request" }, 400);
-  if (buf.byteLength > 20_000_000) return json(req, { error: "too_big" }, 413);
+  if (buf.byteLength > 5_000_000) return json(req, { error: "too_big" }, 413);
   const ext = type.includes("webm") ? "webm" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : type.includes("mpeg") ? "mp3" : "m4a";
   const call = (model: string) => {
     const f = new FormData();
