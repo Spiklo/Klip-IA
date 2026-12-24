@@ -244,14 +244,16 @@ async function stickers(q: string, page = 1){
 
 // Traduction des recherches en anglais (les banques de médias sont surtout indexées en anglais)
 const trads = new Map<string, string>();
-async function enAnglais(q: string, type = "videos"): Promise<string> {
+// null : traduction impossible pour l'instant, la recherche se fait avec les mots d'origine et n'est pas gardée en cache
+async function enAnglais(q: string, type = "videos"): Promise<string | null> {
   if (q.length < 2) return q;
   const tk = type + "|" + q; if (trads.has(tk)) return trads.get(tk)!;
-  const key = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim(); if (!key) return q;
+  const key = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim(); if (!key) return null;
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+    // Sans réflexion : elle est comptée dans max_tokens et pouvait vider la réponse, la recherche partait alors en français
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctl.signal, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 300, messages: [{ role: "user", content: (type === "music"
+      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 300, thinking: { type: "disabled" }, messages: [{ role: "user", content: (type === "music"
         ? "A user wants royalty-free music for a short video and typed this search (any language). If it names a famous song, film soundtrack or artist, describe its musical style instead (genre, mood, instruments). Reply with 2 to 4 simple English words for a music library search engine, no commas, no punctuation, nothing else.\n\n"
         : type === "sfx"
         ? "A user wants a free sound effect for a short video and typed this search (any language). Reply with 1 to 3 simple English words naming the concrete sound for a sound-effects search engine (for a theme, pick its most typical sound), no commas, no punctuation, nothing else.\n\n"
@@ -259,11 +261,12 @@ async function enAnglais(q: string, type = "videos"): Promise<string> {
         ? "Translate this sticker search (any language) into 1 simple English noun for an icon search engine. No punctuation, nothing else.\n\n"
         : "Translate this stock video or photo search (any language) into 1 to 3 simple English words describing what should be visible, for a search engine. No commas, no punctuation, nothing else.\n\n") + q }] }) });
     clearTimeout(t);
-    if (!r.ok) return q;
+    if (!r.ok) { console.log("traduction", r.status); return null }
     const d = await r.json(); const en = String((d?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join(" ")).split(/[,;\n]/)[0].replace(/["'.]/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 5).join(" ").slice(0, 60);
     if (en) { trads.set(tk, en); if (trads.size > 500) trads.clear(); return en }
-  } catch (_) {}
-  return q;
+    console.log("traduction vide", d?.stop_reason || "");
+  } catch (e) { console.log("traduction", String(e).slice(0, 80)) }
+  return null;
 }
 
 Deno.serve(async (req) => {
@@ -308,11 +311,11 @@ Deno.serve(async (req) => {
   if (!w) return json(req, { error: "login_required" }, 401);
   if (!(await hit(w, "media", 300, 3000))) return json(req, { error: "rate_limited" }, 429);
   let qw = words(q);
-  const ck = "v7|" + type + "|" + (type === "music" || type === "sfx" || type === "stickers" ? "" : ori) + "|" + page + (dejaAnglais ? "|en|" : "|") + qw.join(" ");
-  let items: any[] | null = await cacheGet(ck), pixKO = false;
+  const ck = "v8|" + type + "|" + (type === "music" || type === "sfx" || type === "stickers" ? "" : ori) + "|" + page + (dejaAnglais ? "|en|" : "|") + qw.join(" ");
+  let items: any[] | null = await cacheGet(ck), pixKO = false, traduit = true;
   if (!items) {
     const errs: unknown[] = []; let tent = 0;
-    const qo = q; if (!dejaAnglais) q = (await enAnglais(q, type)).split(/[,;]/)[0].replace(/\b(royalty[- ]free|no copyright|free|instrumental|background)\b/gi, " ").replace(/\s+/g, " ").trim() || q; if (q !== qo) qw = words(q);
+    const qo = q, en = dejaAnglais ? q : await enAnglais(q, type); traduit = en !== null; if (!dejaAnglais && en) q = en.split(/[,;]/)[0].replace(/\b(royalty[- ]free|no copyright|free|instrumental|background)\b/gi, " ").replace(/\s+/g, " ").trim() || q; if (q !== qo) qw = words(q);
     if (type === "stickers") { tent = 1; items = await stickers(q, page).catch(e => { errs.push("iconify " + e); return [] }) }
     else if (type === "music" || type === "sfx") {
       const fs = clean(Deno.env.get("FREESOUND_API_KEY"));
@@ -326,6 +329,13 @@ Deno.serve(async (req) => {
       ]);
       items = items.concat(ov, cm); if (type === "music") tent++;
       if (fs) { try { items = items.concat(await freesound(fs, q, type, page)) } catch (e) { errs.push("freesound " + e) } }
+      // Trois mots exacts ne donnent presque rien (« disco funk groovy » : un seul extrait) : on ajoute les deux premiers mots, puis le genre seul
+      const mots = q.split(" "), chansons = () => items!.filter(x => !x.dur || x.dur >= 45).length;
+      if (type === "music" && page === 1) for (const court of [...new Set([mots.slice(0, 2).join(" "), mots[0]])]) {
+        if (court === q || chansons() >= 12) continue;
+        const plus = await Promise.all([fs ? freesound(fs, court, type).catch(e => { errs.push("freesound " + e); return [] }) : [], jm ? jamendo(jm, court).catch(() => []) : [], fs || jm ? [] : openverse(court, type).catch(() => [])]);
+        items = items.concat(...plus);
+      }
       if (qo !== q) { try { items = (await openverse(qo, type, page)).concat(items) } catch (_) {} }
     } else {
       if (!pix && !pex) return json(req, { error: "not_configured" }, 503);
@@ -354,7 +364,7 @@ Deno.serve(async (req) => {
     if (pixKO) await evt("media_error", "pixabay " + errs.map(String).join(","));
     if (errs.length) console.log("media_errs", type, q, errs.map(String).join(","));
     if (page === 1 && !items.length && errs.length && errs.length >= tent) return json(req, { error: "media_error", status: errs.map(String) }, 502);
-    if (items.length) await cachePut(ck, items);
+    if (items.length && traduit) await cachePut(ck, items);
   }
   // La communauté n'est jamais mise en cache : les nouveaux partages apparaissent tout de suite
   if (page === 1 && type !== "images" && type !== "effets" && type !== "stickers") try { const q0 = (u.searchParams.get("q") || "").slice(0, 90).trim(), cm = await communaute(type, words(q0 + " " + (trads.get(type + "|" + q0) || ""))); if (cm.length) items = [...cm, ...(items || []).filter((x: any) => x.source !== "Communauté")] } catch (e) { console.log("communaute", e) }
