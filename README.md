@@ -53,6 +53,8 @@ Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fon
 
 **Création payante (`klipia-studio`), fermée par défaut** : Kling, Veo, Seedance, Luma, Pika, Hailuo, images et ElevenLabs par fal.ai. Deux conditions pour l'ouvrir : le secret Supabase `FAL_KEY`, et l'identifiant du compte dans la table `klipia_cfg`, ligne `studio_membres` (séparés par des virgules, lisible par le serveur seulement). Pour fermer : vider cette ligne. Le prix est montré, puis accepté, avant chaque lancement. Limites par jour : 6 plans filmés, 20 images, 5 musiques, 10 voix.
 
+**Lecture des photos (`klipia-ai`)** : quatre photos au plus par création, réduites sur l'appareil (1 600 points), envoyées à Claude Haiku 5.5 pour lire marque, référence, matière et couleurs. Rien n'est enregistré ni écrit dans les journaux. Le client peut décocher la case. Limites par jour : 15 lectures par compte, 150 pour tout le site. Coût calculé : environ 0,003 $ par vidéo.
+
 **Trafic Supabase** : 5 Go gratuits par mois pour toute l'organisation. L'appareil télécharge d'abord à la source ; si le site refuse, `klipia-media` relaie une version légère, dans la limite de 500 Mo par jour et 4 Go sur 30 jours (`klipia_relais`).
 
 **Mannequins IA** : la photo d'un vêtement sert de référence à MiniMax H3 (`minimax/h3/reference-to-video`, 0,06 $ la seconde en 768P). Le total est accepté avant de payer ; les plans payés restent récupérables 7 jours.

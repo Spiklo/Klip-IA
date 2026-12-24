@@ -47,7 +47,7 @@ const svg = c => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="51
   assert.match(await p.textContent("#credits"), /Crédit à ajouter.*Twemoji/); await photo("web-2-sticker");
   assert.ok(await p.evaluate(() => { const c = document.getElementById("cv"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < d.length; i += 4) if (d[i + 1] > 240 && d[i] < 20) return true }), "le sticker est dessiné");
   // Transitions et filtres proposés dans l'éditeur
-  await p.evaluate(() => document.querySelector('#fseTools [data-t="fx"]').click()); assert.equal(await p.evaluate(() => document.querySelectorAll('[data-a="tr"]').length), 18 + 48);
+  await p.evaluate(() => document.querySelector('#fseTools [data-t="fx"]').click()); assert.equal(await p.evaluate(() => document.querySelectorAll('[data-a="tr"]').length), 19 + 48);
   await clic('[data-a="trT"]'); assert.ok(await p.evaluate(() => document.querySelectorAll('[data-a="tr"]').length) > 500); await photo("web-3-effets");
   await p.evaluate(() => document.querySelector('#fseTools [data-t="flt"]').click()); assert.ok(await p.evaluate(() => document.querySelectorAll('[data-a="flt"]').length) >= 60); await photo("web-4-filtres");
   // Vidéos : Wikimedia Commons s'ajoute à Pixabay, sans les licences « partage à l'identique »

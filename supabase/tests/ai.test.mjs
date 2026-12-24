@@ -18,3 +18,9 @@ test("la réflexion du modèle a sa propre marge : la réponse n'est plus coupé
   const r = await serveur(new Request("http://x/", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify({ prompt: "x", max: 3800 }) }));
   assert.deepEqual(await r.json(), { text: "{\"a\":1}" }); assert.equal(envoye.max_tokens, 9800); assert.equal(envoye.output_config.effort, "low");
 });
+
+test("photos du client : quatre JPEG au plus, comptées à part, placées avant la consigne", async () => {
+  const lancer = photos => serveur(new Request("http://x/", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify({ prompt: "x", photos }) }));
+  assert.equal((await lancer(["/9j/AAAA"])).status, 200); assert.deepEqual(envoye.messages[0].content.map(x => x.type), ["image", "text"]); assert.equal(envoye.messages[0].content[0].source.media_type, "image/jpeg");
+  for (const faux of [Array(5).fill("/9j/AAAA"), ["https://x/y.jpg"], ["iVBORw0KGgo"], [1], ["/9j/" + "A".repeat(1600000)]]) assert.equal((await lancer(faux)).status, 400);
+});
