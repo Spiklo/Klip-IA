@@ -468,6 +468,7 @@ body.fsOn{overflow:hidden}
  <p class="stat" id="askStat" role="status"></p>
  <div class="askLog" id="askLog" aria-live="polite"></div>
 </div>
+ <div class="panel" id="mannP" hidden></div>
  <div class="panel">
   <h3>Retoucher en un geste</h3>
   <div class="gestes" id="gestes" role="group" aria-label="Retoucher"><button data-g="style"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg>Style</button><button data-g="images"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg>Images</button><button data-g="voix"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>Voix</button><button data-g="musique"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg>Musique</button><button data-g="textes"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>Textes</button><button data-g="montage"><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg>Montage</button></div>
@@ -627,7 +628,8 @@ body.fsOn{overflow:hidden}
 <details id="confidentialite"><summary>Politique de confidentialité</summary>
 <ul>
 <li><b>Votre compte.</b> Votre adresse e-mail, votre mot de passe (chiffré) et la date à laquelle vous avez accepté les conditions sont conservés sur le serveur de Klip-IA (Supabase, Union européenne) tant que votre compte existe, pour vous permettre de vous connecter. Ils ne sont jamais revendus. Pour supprimer votre compte, écrivez à troc-france@outlook.fr.</li><li><b>Sur votre appareil.</b> Vos projets et votre marque sont gardés uniquement dans votre navigateur (stockage local). Vous pouvez les effacer en vidant les données du site.</li>
-<li><b>Vos fichiers restent chez vous.</b> Vos photos, vidéos et fichiers audio ne quittent pas votre appareil : la vidéo est fabriquée sur votre téléphone ou votre ordinateur.</li>
+<li><b>Vos fichiers restent chez vous.</b> Vos photos, vidéos et fichiers audio ne quittent pas votre appareil : la vidéo est fabriquée sur votre téléphone ou votre ordinateur. Deux exceptions, seulement si vous le demandez : le partage avec la communauté et la création payante par IA.</li>
+<li><b>Création payante par IA.</b> Réservée aux comptes autorisés. Quand vous acceptez le prix d'une création, la photo choisie et votre texte sont envoyés à fal.ai (États-Unis), qui fait travailler le modèle choisi (MiniMax, Kling, Google, ElevenLabs et autres). fal.ai garde le résultat au moins 7 jours, sous une adresse web difficile à deviner. N'envoyez pas la photo d'une personne sans son accord. Une vidéo réaliste créée par IA doit être signalée comme telle quand vous la publiez.</li>
 <li><b>Fonctions d'IA.</b> Le texte que vous saisissez est envoyé par le serveur de Klip-IA à l'IA Claude (Anthropic, États-Unis) pour produire la réponse, et le texte de la voix off à OpenAI (États-Unis) pour créer la voix, puis n'est pas conservé par Klip-IA. N'y saisissez pas d'informations personnelles sensibles.</li>
 <li><b>Limite d'usage.</b> Pour éviter les abus, le serveur compte les demandes par jour à partir d'une empreinte chiffrée et irréversible de votre adresse IP, effacée régulièrement.</li>
 <li><b>Dons.</b> Le paiement se fait sur la page sécurisée de Stripe. Klip-IA ne voit jamais vos coordonnées bancaires.</li>
@@ -781,7 +783,7 @@ let duMur = []; // photos montrées par le mur
 function repartir(liste){
   const poser = (x, m) => { if (m.decor) x.clip = m.decor.clip; else delete x.clip; x.off = 0; media[x.id] = m; m.vu = true };
   // Les fiches produit prennent d'abord une photo chacune ; une fiche ou un mur sans photo ne reste pas
-  const fiches = S.scenes.filter(x => x.mise === "fiche"), reste = liste.slice(fiches.length); fiches.forEach((x, i) => { if (liste[i]) poser(x, liste[i]) });
+  liste = [...liste.filter(m => m.kind === "img"), ...liste.filter(m => m.kind !== "img")]; const fiches = S.scenes.filter(x => x.mise === "fiche"), reste = liste.slice(fiches.length); fiches.forEach((x, i) => { if (liste[i]) poser(x, liste[i]) });
   S.scenes = S.scenes.filter(x => !(x.mise === "fiche" && !media[x.id]) && !(x.mise === "mur" && liste.length < 2)); if (!S.scenes.length) S.scenes = [{id: rid(), texte: S.titre, gros: "", duree: S.sec || 15, poids: 100, couleurs: PAL[0], fond: "uni", visuel: S.sujetEn || "", off: 0}]; if (!reste.length) return;
   const reg = () => S.scenes.filter(x => !x.kind && !x.mise);
   if (!reg().length) S.scenes.unshift({...S.scenes[0], id: rid(), mise: "", gros: "", texte: "", clip: null, duree: 3, poids: 42});
@@ -1018,16 +1020,60 @@ async function duStudio(corps, brutR){
   const r = await fetch(API + "/klipia-studio", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify(corps)});
   if (!r.ok){ let d = {}; try { d = await r.json() } catch(e){} throw {code: d.error || "studio_error"} } return brutR ? r.blob() : r.json();
 }
-const etatStudio = () => duStudio({op: "etat"}).then(d => { studio = {actif: !!d.actif, modeles: Array.isArray(d.modeles) ? d.modeles : []} }).catch(() => { studio = {actif: false, modeles: []} });
+const etatStudio = () => duStudio({op: "etat"}).then(d => { studio = {actif: !!d.actif, modeles: Array.isArray(d.modeles) ? d.modeles : []} }).catch(() => { studio = {actif: false, modeles: []} }).then(() => majMann());
 const dollars = c => (c / 100).toFixed(2).replace(".", ",") + " $";
 // Premier appui : prix. Second appui, même demande : lancement. Rien ne part sans ce second appui.
 async function creerStudio(d, dit){
   const cle = JSON.stringify(d); if (!stPrix || stPrix.cle !== cle){ const p = await duStudio({op: "prix", ...d}); stPrix = {cle, prix: p.prix}; dit("Prix : " + dollars(p.prix) + ". Touchez encore le même bouton pour payer et lancer."); return null }
   const accord = stPrix.prix; stPrix = null; dit("Création en cours, une à cinq minutes. Gardez la page ouverte."); const {suivi} = await duStudio({op: "lancer", ...d, accord});
-  for (let k = 0; k < 100; k++){ await new Promise(ok => setTimeout(ok, k < 10 ? 3000 : 6000)); let e; try { e = await duStudio({op: "suivre", suivi}) } catch(err){ continue } if (e.echec) throw {code: "studio_error"}; if (e.fini) return duStudio({op: "fichier", suivi}, true) }
+  return attendreStudio(suivi);
+}
+async function attendreStudio(suivi){
+  for (let k = 0; k < 100; k++){ await new Promise(ok => setTimeout(ok, k < 10 ? 3000 : 6000)); let e; try { e = await duStudio({op: "suivre", suivi}) } catch(err){ continue } if (e.echec) throw {code: "echec"}; if (e.fini) return duStudio({op: "fichier", suivi}, true) }
   throw {code: "lent"};
 }
 const errStudio = e => ({rate_limited: "Limite du jour atteinte, réessayez demain.", no_credit: "Le compte fal.ai n'a plus de crédit ou sa clé est refusée.", price_changed: "Le prix a changé, touchez de nouveau pour le voir.", bad_request: "Écrivez ce que vous voulez voir. Pour un plan filmé, la scène doit contenir une photo.", lent: "La création est trop longue. Elle a peut-être été facturée : vérifiez sur fal.ai avant de recommencer."})[e && e.code] || "La création n'a pas marché, réessayez.";
+// ===== Mannequins IA : des plans filmés où une personne créée par IA porte le vêtement de la photo =====
+let mann = {n: 1, prix: 0, occupe: false};
+const photosMann = () => miens().filter(m => m.kind === "img");
+// Plans déjà payés, gardés sept jours : une page fermée trop tôt ne fait pas payer deux fois
+const payes = () => { try { return (JSON.parse(localStorage.getItem("klipia.payes")) || []).filter(x => x && typeof x.suivi === "string" && Date.now() - x.t < 6048e5) } catch(e){ return [] } };
+const garderPayes = l => { try { localStorage.setItem("klipia.payes", JSON.stringify(l.slice(-24))) } catch(e){} };
+function majMann(){
+  const p = $("mannP"), nb = photosMann().length, dus = payes().length, ok = studio.actif && studio.modeles.some(x => x.id === "mannequin") && (nb || dus); p.hidden = !ok; if (!ok || mann.occupe) return;
+  p.innerHTML = `<h3>Mannequins IA avec vos vêtements</h3><p class="note">Une personne créée par IA porte le vêtement de votre photo et remplace un plan filmé. Service payant, 5 secondes par plan.</p>`
+    + (nb ? `<div class="choix" role="group" aria-label="Nombre de plans">${[1, 2, 3, 4].map(n => `<button data-n="${n}" aria-pressed="${n === mann.n}">${n} plan${n > 1 ? "s" : ""}</button>`).join("")}</div><p style="margin:10px 0 0"><button class="b1" data-m="${mann.prix ? "payer" : "prix"}" style="width:100%">${mann.prix ? "Payer " + dollars(mann.prix * mann.n) + " et créer" : "Voir le prix"}</button></p>${mann.prix ? `<p class="note">Total : ${dollars(mann.prix * mann.n)} pour ${mann.n} plan${mann.n > 1 ? "s" : ""}. ${nb > 1 ? "Vos premières photos sont envoyées" : "Votre photo est envoyée"} à fal.ai.</p>` : ""}` : `<p class="note">Ajoutez une photo de vêtement pour créer un plan.</p>`)
+    + (dus ? `<p style="margin:10px 0 0"><button class="b3" data-m="reprendre" style="width:100%">Remettre mes plans déjà payés (${dus})</button></p>` : "") + `<p class="stat" id="mannStat" role="status"></p>`;
+}
+// Met un plan créé à la place d'un plan filmé, sinon dans une nouvelle scène au début
+function poserMann(b, k){
+  const f = new File([b], "mannequin", {type: b.type || "video/mp4"}), libres = S.scenes.filter(x => !x.kind && !x.mise && !x.mann && (!media[x.id] || media[x.id].stock)); let sc = libres[0];
+  if (!sc){ const i = S.scenes.findIndex(x => !x.kind); sc = {id: rid(), texte: "", gros: "", duree: 3, poids: 42, couleurs: PAL[0], fond: "uni", filtre: "aucun", son: "aucun", emoji: "", trans: "fondu", anim: "pop", off: 0}; S.scenes.splice(Math.max(0, i) + k, 0, sc) }
+  sc.mann = 1; sc.filtre = "aucun"; sc.fx = "aucun"; sc.off = 0; putMedia(sc.id, f); renderScenes(); save();
+}
+async function consignesMann(n){
+  const base = i => `Photorealistic fashion commercial. A real adult professional fashion model wears exactly the garment shown in Image 1: same pattern, colours, cut and length. ${["She walks towards the camera on a catwalk, spotlights, seated audience", "She turns slowly and smiles at the camera, half-body shot", "Side tracking shot as she walks, the fabric moves", "She stops, puts a hand on her hip and looks at the camera"][i % 4]}. Smooth camera, natural skin, elegant light. No text, no logo.`;
+  try {
+    const p = await sample.json(`Un client veut cette vidéo :\n<<<\n${$("sujet").value.trim().slice(0, 2000)}\n>>>\nÉcris ${n} plan(s) de 5 secondes pour un générateur de vidéo, en ANGLAIS, 40 à 60 mots chacun : un mannequin adulte porte exactement le vêtement de la photo, appelée "Image 1" (tu ne la vois pas, ne la décris pas). Respecte le lieu, l'ambiance et l'époque de sa demande ; même lieu et même lumière dans tous les plans, action et cadrage différents. Réaliste, une seule action par plan, aucun texte à l'écran, aucune personne célèbre.\nRéponds uniquement avec ce JSON : {"plans":["..."]}`);
+    return Array.from({length: n}, (_, i) => { const t = p && Array.isArray(p.plans) && String(p.plans[i] || "").trim(); return t ? "The adult model wears exactly the garment shown in Image 1: same pattern, colours, cut and length. " + t.slice(0, 800) : base(i) });
+  } catch(e){ return Array.from({length: n}, (_, i) => base(i)) }
+}
+$("mannP").onclick = async e => {
+  const b = e.target.closest("button"); if (!b || mann.occupe) return; const dit = t => { const o = $("mannStat"); if (o) o.textContent = t };
+  if (b.dataset.n){ mann.n = +b.dataset.n; majMann(); return }
+  const figer = on => { mann.occupe = on; $("mannP").querySelectorAll("button").forEach(x => x.disabled = on) }, format = ({"169": "16:9", "11": "1:1"})[$("format").value] || "9:16", image = m => { const c = copie(m.orig || m.el, 1280), f = toile(c.width, c.height), g = f.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, f.width, f.height); g.drawImage(c, 0, 0); return f.toDataURL("image/jpeg", .9) };
+  let fin = "";
+  if (b.dataset.m === "prix"){
+    figer(true); dit("Calcul du prix…"); try { mann.prix = (await duStudio({op: "prix", modele: "mannequin", prompt: "x", image: image(photosMann()[0]), duree: 5, format})).prix } catch(err){ fin = errStudio(err) } figer(false); majMann(); if (fin) dit(fin); return;
+  }
+  const recevoir = async (l, faits = 0) => { let ko = 0; await Promise.all(l.map(async (x, k) => { try { poserMann(await attendreStudio(x.suivi), k); faits++ } catch(err){ ko++; if (err && err.code === "echec") garderPayes(payes().filter(y => y.suivi !== x.suivi)) } dit(faits + " plan(s) sur " + l.length + " prêt(s)…") })); draw(.9); return faits + " plan(s) ajouté(s) à la vidéo." + (ko ? " " + ko + " non reçu(s) : touchez « Remettre mes plans déjà payés » dans quelques minutes, sans repayer." : "") };
+  if (b.dataset.m === "reprendre"){ figer(true); S.scenes.forEach(x => delete x.mann); dit("Récupération de vos plans…"); fin = await recevoir(payes()); figer(false); majMann(); dit(fin); return }
+  if (b.dataset.m === "payer"){
+    const n = mann.n, accord = mann.prix; mann.prix = 0; figer(true); S.scenes.forEach(x => delete x.mann); dit("Préparation des plans…"); const l = [], ph = photosMann(); let err = null;
+    try { const textes = await consignesMann(n); for (let i = 0; i < n; i++){ const {suivi} = await duStudio({op: "lancer", modele: "mannequin", prompt: textes[i], image: image(ph[i % ph.length]), duree: 5, format, accord}); l.push({suivi, t: Date.now()}); garderPayes([...payes(), l[l.length - 1]]) } } catch(x){ err = x }
+    dit(l.length ? "Création en cours, une à cinq minutes. Gardez la page ouverte." : ""); fin = l.length ? await recevoir(l) : ""; if (err) fin += (fin ? " " : "") + errStudio(err); figer(false); majMann(); dit(fin);
+  }
+};
 // ===== Filtres de visage et de fond (MediaPipe), sur les photos et les vidéos =====
 const ARS = [["", "Aucun"], ["flou", "Fond flou"], ["gris", "Fond noir et blanc"], ["couleur", "Fond coloré"], ["peau", "Peau douce"], ["levres", "Rouge à lèvres"], ["lunettes", "Lunettes"], ["oreilles", "Oreilles de chat"], ["couronne", "Couronne"]];
 let arMod = null, arFait = null; const arEtat = {}, arRate = {};
@@ -2826,7 +2872,7 @@ function vue(v){
   for (const [k, id] of [["creer", "vueCreer"], ["travail", "vueTravail"], ["resultat", "vueResultat"]]) $(id).hidden = k !== v;
   document.body.dataset.vue = v; const k = ["creer", "travail", "resultat"].indexOf(v);
   document.querySelectorAll("#etapes li").forEach((li, i) => { li.classList.toggle("ok", i < k); li.classList.toggle("on", i === k); li.querySelector(".n").textContent = i < k ? "✓" : i + 1; const b = li.querySelector("button"); b.disabled = i === 1 || (i === 2 && !videoPrete) || v === "travail"; if (i === k) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current") });
-  if (v !== "resultat"){ if (playing) stop() } else if (!playing) draw(cur);
+  if (v !== "resultat"){ if (playing) stop() } else { majMann(); if (!playing) draw(cur) }
 }
 const hautStudio = () => { const y = $("studio").getBoundingClientRect().top + scrollY - 72; scrollTo(0, Math.max(0, y)) };
 $("etapes").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b && !b.disabled) vue(b.dataset.v) });

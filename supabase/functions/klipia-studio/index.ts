@@ -1,10 +1,12 @@
 // Création payante (images, plans filmés, musique, voix) par fal.ai : une seule clé pour plusieurs modèles.
-// Fermé par défaut : il faut le secret FAL_KEY ET l'identifiant du membre dans STUDIO_MEMBRES (séparés par des virgules).
+// Fermé par défaut : il faut le secret FAL_KEY ET l'identifiant du membre dans la table klipia_cfg, ligne « studio_membres » (séparés par des virgules).
 import { cors, hit, json, member, evt } from "./common.ts";
 type Demande = { prompt: string; image?: string; duree: number; format: string };
 type Modele = { nom: string; type: "video" | "image" | "musique" | "voix"; url: (d: Demande) => string; corps: (d: Demande) => unknown; prix: (d: Demande) => number; durees?: number[] };
 // Prix en centimes de dollar, relevés sur fal.ai le 2026-12-24
 const M: Record<string, Modele> = {
+  // La photo du vêtement sert de référence : le mannequin est créé en le portant
+  mannequin: { nom: "Mannequin (MiniMax H3)", type: "video", durees: [5], url: () => "minimax/h3/reference-to-video", prix: d => 6 * d.duree, corps: d => ({ prompt: d.prompt, reference_image_urls: [d.image], duration: d.duree, resolution: "768P", aspect_ratio: d.format }) },
   hailuo: { nom: "Hailuo (MiniMax H3)", type: "video", durees: [5, 8], url: () => "minimax/h3-max-turbo/image-to-video", prix: d => 4 * d.duree, corps: d => ({ prompt: d.prompt, image_url: d.image, duration: d.duree, resolution: "768P", generate_audio: false }) },
   luma: { nom: "Luma", type: "video", durees: [5], url: () => "luma/agent/ray/v3.2/image-to-video", prix: () => 30, corps: d => ({ prompt: d.prompt, image_url: d.image, duration: "5s", resolution: "720p", aspect_ratio: d.format }) },
   pika: { nom: "Pika", type: "video", durees: [5], url: () => "fal-ai/pika/v2.2/image-to-video", prix: () => 20, corps: d => ({ prompt: d.prompt, image_url: d.image, duration: 5, resolution: "720p" }) },
@@ -26,11 +28,18 @@ export function demande(b: any): { m: Modele; d: Demande; prix: number } | null 
   const d = { prompt, image: image || undefined, duree, format: ["9:16", "16:9", "1:1"].includes(b.format) ? b.format : "9:16" };
   return { m, d, prix: Math.ceil(m.prix(d)) };
 }
+// Liste lue côté serveur seulement ; table illisible : personne n'est autorisé
+async function autorise(w: string): Promise<boolean> {
+  try {
+    const cle = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, r = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/klipia_cfg?select=v&k=eq.studio_membres", { headers: { apikey: cle, Authorization: "Bearer " + cle }, signal: AbortSignal.timeout(5000) });
+    return r.ok && String((await r.json())?.[0]?.v || "").split(",").map(x => x.trim()).includes(w);
+  } catch { return false }
+}
 export async function handler(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
   if (req.method !== "POST") return json(req, { error: "method" }, 405);
   const w = await member(req); if (!w) return json(req, { error: "login_required" }, 401);
-  const cle = (Deno.env.get("FAL_KEY") || "").trim(), ouvert = !!cle && (Deno.env.get("STUDIO_MEMBRES") || "").split(",").map(x => x.trim()).includes(w);
+  const cle = (Deno.env.get("FAL_KEY") || "").trim(), ouvert = !!cle && await autorise(w);
   if (Number(req.headers.get("content-length")) > 3_200_000) return json(req, { error: "too_big" }, 413);
   let b: any; try { b = await req.json() } catch { return json(req, { error: "bad_request" }, 400) }
   if (b?.op === "etat") return json(req, { actif: ouvert, modeles: ouvert ? Object.entries(M).map(([id, m]) => ({ id, nom: m.nom, type: m.type, durees: m.durees })) : [] });
