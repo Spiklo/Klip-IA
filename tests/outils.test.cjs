@@ -40,5 +40,5 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
   // En un geste, puis en écrivant
   await clic('#gestes [data-g="images"]'); await clic('#geste [data-a="decor"]'); await clic('#geste [data-a="decorOk"][data-v="fashion show runway"]'); await p.waitForFunction(() => /1 photo\(s\) dans le décor/.test(document.getElementById("gesteStat").textContent), null, { timeout: 60000 });
   await p.fill("#askQ", "Mets ma robe dans une abbaye"); reponse = { reponse: "Voilà.", decors: [{ scene: i, recherche: "abbey interior" }] }; const n = cherches.length; await clic("#askGo"); await fini("askGo"); assert.ok(cherches.slice(n).includes("abbey interior")); assert.match(await p.textContent("#askLog"), /Voilà\./);
-  assert.ok(envois.every(([u, l]) => /klipia-ai/.test(u) && l < 30000), "aucune photo envoyée"); assert.deepEqual(erreurs, []); await b.close(); srv.close(); console.log("OK : outils photo sur l'appareil, décors filmés");
+  assert.ok(envois.every(([u, l]) => /klipia-(ai|studio)$/.test(u) && l < 30000), "aucune photo envoyée"); assert.deepEqual(erreurs, []); await b.close(); srv.close(); console.log("OK : outils photo sur l'appareil, décors filmés");
 })().catch(e => { console.error("ÉCHEC :", e); process.exit(1) });

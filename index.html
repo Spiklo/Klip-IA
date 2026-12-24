@@ -316,10 +316,14 @@ footer a{color:inherit}
 .fseSh .ch{display:flex;flex-wrap:wrap;gap:7px}
 .fseSh .ch button{border:1px solid #ffffff33;background:#ffffff12;border-radius:999px;padding:8px 13px;min-height:40px;font-size:14px}
 .fseSh .ch button.on{background:#fff;color:#111;border-color:#fff;font-weight:700}
+.formats{display:flex;flex-wrap:wrap;gap:8px}
+.formats button{border:1px solid var(--line,#8886);background:none;color:inherit;border-radius:999px;padding:9px 14px;min-height:44px;font:inherit;font-size:14px}
+.formats button:disabled{opacity:.5}
 .fseSh .ch.defil{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
 .fseSh .ch.defil button{flex:none}
 .fseSh .ch.emo button{font-size:24px;padding:4px 9px;min-width:48px}
 .fseSh textarea{width:100%;background:#ffffff12;border:1px solid #ffffff33;color:#fff;border-radius:14px;padding:11px 13px;min-height:74px;font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
+.fseSh #fseDec{background:#ffffff12;border:1px solid #ffffff33;color:#fff;border-radius:999px;padding:9px 14px;min-height:40px;font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
 .fseSh .big{width:100%;min-height:46px;border:0;border-radius:999px;background:var(--grad);font-weight:700;margin-top:10px}
 .fseSh .sec{width:100%;min-height:44px;border:1px solid #ffffff33;border-radius:999px;background:#ffffff12;font-weight:600;margin-top:8px}
 .fseSh .nt{font-size:13px;color:#ffffffb3;margin:8px 0 0}
@@ -481,6 +485,7 @@ body.fsOn{overflow:hidden}
   <div id="scenes"></div>
   <p style="margin:12px 0 0"><button class="b3" id="add" style="width:100%">+ Ajouter une scène</button></p>
   <input type="file" id="med" accept="image/*,video/*" hidden>
+  <input type="file" id="polIn" accept=".ttf,.otf,.woff,.woff2,.zip,font/*,application/zip" hidden>
   <h3 style="margin-top:18px">Son</h3>
   <label for="musSel">Musique</label>
   <select id="musSel">
@@ -908,7 +913,7 @@ async function detourer(m){
   px.putImageData(d, 0, 0); const g = src.getContext("2d"); g.globalCompositeOperation = "destination-in"; g.imageSmoothingQuality = "high"; g.drawImage(p, 0, 0, src.width, src.height);
   const kx = src.width / N, ky = src.height / N, bx = Math.max(0, x0 - 3) * kx, by = Math.max(0, y0 - 3) * ky, bw = Math.min(src.width - bx, (x1 - x0 + 7) * kx), bh = Math.min(src.height - by, (y1 - y0 + 7) * ky), c = toile(bw, bh);
   c.getContext("2d").drawImage(src, bx, by, bw, bh, 0, 0, c.width, c.height);
-  const im = await enImage(c); m.orig = m.orig || m.el; m.el = im; m.det = true; m.coupe = y1 > N - 5;
+  const im = await enImage(c); m.orig = m.orig || m.el; m.el = im; m.det = true; delete m.base; delete m.art; m.coupe = y1 > N - 5;
 }
 // Lumière, contraste, couleurs et netteté, sans inventer de détail
 async function ameliorer(m){
@@ -921,7 +926,7 @@ async function ameliorer(m){
     const i = (y * W + x) * 4, y0 = l(i), net = x && y && x < W - 1 && y < H - 1 && o[i + 3] > 250 ? (y0 - (l(i - 4) + l(i + 4) + l(i - W * 4) + l(i + W * 4)) / 4) * .7 : 0;
     for (let c = 0; c < 3; c++) d[i + c] = (y0 + (o[i + c] - y0) * 1.04 + net - lo) * e;
   }
-  g.putImageData(im, 0, 0); const r = await enImage(c); m.orig = m.orig || m.el; m.el = r; m.net = true;
+  g.putImageData(im, 0, 0); const r = await enImage(c); m.orig = m.orig || m.el; m.el = r; m.net = true; delete m.base; delete m.art;
 }
 // Détoure la photo et la pose devant un vrai plan filmé (défilé, rue, plage…)
 async function decorer(s, q, en){
@@ -930,15 +935,55 @@ async function decorer(s, q, en){
   try { await clipPour(t, q, false, en).catch(() => photoPour(t, q, false, en)).catch(() => clipPour(t, q, true, en)); if (media[s.id] !== m) return; if (m.decor && m.decor.kind === "video") m.decor.el.pause(); m.decor = {el: media[t.id].el, kind: media[t.id].kind, clip: t.clip}; if (!m.stock) s.clip = t.clip }
   finally { delete media[t.id] }
 }
-function sansOutils(s){ const m = media[s.id]; if (!m || !m.orig) return; if (m.decor){ if (m.decor.kind === "video") m.decor.el.pause(); if (!m.stock) s.clip = null } m.el = m.orig; delete m.orig; delete m.det; delete m.coupe; delete m.net; delete m.decor }
+function sansOutils(s){ const m = media[s.id]; if (!m || !m.orig) return; if (m.decor){ if (m.decor.kind === "video") m.decor.el.pause(); if (!m.stock) s.clip = null } m.el = m.orig; delete m.orig; delete m.det; delete m.coupe; delete m.net; delete m.decor; delete m.base; delete m.art; delete m.restaurer; delete m.agrandir }
 // Toutes les photos du client devant les décors demandés ; une planche de plusieurs vues reste entière
 async function decorerMiens(mots, dit){
   const l = S.scenes.filter(x => media[x.id] && !media[x.id].stock && media[x.id].kind === "img" && !media[x.id].decor && (media[x.id].det || media[x.id].el.naturalWidth <= media[x.id].el.naturalHeight * 1.3)), fait = new Set(); let n = 0, k = 0;
   for (const x of l){ const m = media[x.id]; if (fait.has(m)) continue; fait.add(m); if (dit) dit(++k, l.length); try { await decorer(x, mots[(k - 1) % mots.length], true); n++ } catch(e){ if (e && e.code === "dl" && !detPret) break } }
   return n;
 }
+// ===== Ateliers : Python et FFmpeg dans un fil séparé, sur l'appareil. Arrêtés après 2 min sans usage pour libérer la mémoire =====
+function atelier(fichier){
+  let w = null, n = 0, fin = 0; const att = new Map();
+  const arret = err => { if (w) w.terminate(); w = null; for (const x of att.values()) x.ko({code: err}); att.clear() };
+  return {pret: () => !!w, faire(m, transfert, dit){
+    clearTimeout(fin); if (!w){ w = new Worker(new URL("outils/" + fichier, location.href), {type: "module"}); w.onerror = () => arret("dl"); w.onmessage = ({data: d}) => { const x = att.get(d.id); if (!x) return; if (d.pc != null) return x.dit && x.dit(d.pc); att.delete(d.id); d.err ? x.ko({code: d.err}) : x.ok(d.r); if (d.err && !att.size) return arret(d.err); if (!att.size) fin = setTimeout(arret, 120000) } }
+    return new Promise((ok, ko) => { const id = ++n; att.set(id, {ok, ko, dit}); try { w.postMessage({id, ...m}, transfert) } catch(e){ att.delete(id); ko(e) } });
+  }};
+}
+const PY = atelier("atelier.mjs"), FF = atelier("ffmpeg.mjs");
+const ARTS = [["crayon", "Crayon"], ["peinture", "Peinture"], ["bd", "Bande dessinée"], ["deuxtons", "Deux tons"], ["neon", "Néon"]];
+// Restaurer, agrandir ou redessiner une photo ; un style remplace le précédent
+async function atelierPhoto(m, op){
+  if (m.kind !== "img") throw {code: "video"}; const art = ARTS.some(x => x[0] === op), src = art && m.base || m.el;
+  if (op === "agrandir" && Math.max(src.naturalWidth || src.width, src.naturalHeight || src.height) >= 1900) throw {code: "grande"};
+  const c = copie(src, op === "agrandir" ? 1900 : 1280), d = c.getContext("2d").getImageData(0, 0, c.width, c.height), r = await PY.faire({op, pixels: d.data, w: c.width, h: c.height}, [d.data.buffer]);
+  const o = toile(r.w, r.h); o.getContext("2d").putImageData(new ImageData(r.pixels, r.w, r.h), 0, 0); const im = await enImage(o);
+  m.orig = m.orig || m.el; if (art){ m.base = src; m.art = op } else { delete m.base; delete m.art; m[op] = true } m.el = im;
+}
+// Nettoyage de la voix fréquence par fréquence (SciPy)
+async function voixProfonde(){
+  if (!voiceBuf) return "Ajoutez d'abord une voix."; const b = voiceBuf, o = brut.get(b) || b, x = o.numberOfChannels > 1 ? (await rendu(o, 1, (c, n) => n.connect(c.destination))).getChannelData(0).slice() : o.getChannelData(0).slice();
+  const r = await PY.faire({op: "voix", son: x, sr: o.sampleRate}, [x.buffer]); if (voiceBuf !== b) return "La voix a changé, recommencez."; ensureAC(); const y = ac.createBuffer(1, r.son.length, o.sampleRate); y.getChannelData(0).set(r.son); brut.set(y, o); voiceBuf = y; return "Voix nettoyée en profondeur";
+}
+// ===== Création par fal.ai (Kling, Veo, Seedance, Luma, Pika, Hailuo, ElevenLabs) : visible seulement pour un compte autorisé =====
+let studio = {actif: false, modeles: []}, stPrix = null, stTexte = "";
+async function duStudio(corps, brutR){
+  const r = await fetch(API + "/klipia-studio", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify(corps)});
+  if (!r.ok){ let d = {}; try { d = await r.json() } catch(e){} throw {code: d.error || "studio_error"} } return brutR ? r.blob() : r.json();
+}
+const etatStudio = () => duStudio({op: "etat"}).then(d => { studio = {actif: !!d.actif, modeles: Array.isArray(d.modeles) ? d.modeles : []} }).catch(() => { studio = {actif: false, modeles: []} });
+const dollars = c => (c / 100).toFixed(2).replace(".", ",") + " $";
+// Premier appui : prix. Second appui, même demande : lancement. Rien ne part sans ce second appui.
+async function creerStudio(d, dit){
+  const cle = JSON.stringify(d); if (!stPrix || stPrix.cle !== cle){ const p = await duStudio({op: "prix", ...d}); stPrix = {cle, prix: p.prix}; dit("Prix : " + dollars(p.prix) + ". Touchez encore le même bouton pour payer et lancer."); return null }
+  const accord = stPrix.prix; stPrix = null; dit("Création en cours, une à cinq minutes. Gardez la page ouverte."); const {suivi} = await duStudio({op: "lancer", ...d, accord});
+  for (let k = 0; k < 100; k++){ await new Promise(ok => setTimeout(ok, k < 10 ? 3000 : 6000)); let e; try { e = await duStudio({op: "suivre", suivi}) } catch(err){ continue } if (e.echec) throw {code: "studio_error"}; if (e.fini) return duStudio({op: "fichier", suivi}, true) }
+  throw {code: "lent"};
+}
+const errStudio = e => ({rate_limited: "Limite du jour atteinte, réessayez demain.", no_credit: "Le compte fal.ai n'a plus de crédit ou sa clé est refusée.", price_changed: "Le prix a changé, touchez de nouveau pour le voir.", bad_request: "Écrivez ce que vous voulez voir. Pour un plan filmé, la scène doit contenir une photo.", lent: "La création est trop longue. Elle a peut-être été facturée : vérifiez sur fal.ai avant de recommencer."})[e && e.code] || "La création n'a pas marché, réessayez.";
 const DECORS = [["Défilé", "fashion show runway"], ["Studio", "studio background"], ["Abbaye", "abbey interior"], ["Ville", "city street"], ["Plage", "beach waves"], ["Nature", "forest sunlight"], ["Luxe", "luxury interior"], ["Lumières", "bokeh lights"]];
-const errPhoto = e => e && e.code === "sujet" ? "Le sujet n'est pas assez net pour enlever le fond de cette photo." : e && e.code === "empty" ? "Aucun décor trouvé, essayez un autre mot." : "L'outil n'a pas pu se charger, réessayez avec une bonne connexion.";
+const errPhoto = e => e && e.code === "sujet" ? "Le sujet n'est pas assez net pour enlever le fond de cette photo." : e && e.code === "empty" ? "Aucun décor trouvé, essayez un autre mot." : e && e.code === "grande" ? "Cette photo est déjà assez grande." : e && e.code === "calcul" ? "Cette photo n'a pas pu être traitée, essayez-en une autre." : "L'outil n'a pas pu se charger, réessayez avec une bonne connexion.";
 // Un plan filmé trop long devient deux plans différents sur le même sujet
 async function couperLongs(){
   const lim = Math.max(4.5, (STYLES[S.montage] || STYLES.naturel).plan * 1.6), l = S.scenes.filter(x => !x.kind && x.visuel && media[x.id] && media[x.id].stock && x.duree > lim).slice(0, Math.max(0, 20 - S.scenes.length));
@@ -1081,13 +1126,29 @@ function wrap(words, maxW){
 }
 function rnd(i){ const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x) }
 // Écritures Google Fonts (licences libres), chargées seulement si on les choisit
-const POLICES = [["auto", "Klip-IA"], ["Bebas Neue", "Affiche", 400], ["Playfair Display", "Élégante", 700], ["Cormorant Garamond", "Luxe", 700], ["Great Vibes", "Signature", 400], ["Pacifico", "Ronde", 400], ["Caveat", "Manuscrite", 700], ["Permanent Marker", "Feutre", 400], ["Montserrat", "Moderne", 800], ["Poppins", "Nette", 700], ["Anton", "Titre choc", 400], ["Oswald", "Presse", 700], ["Abril Fatface", "Magazine", 400], ["Orbitron", "Futur", 800], ["Bangers", "BD", 400], ["Press Start 2P", "Jeu vidéo", 400], ["Cinzel", "Antique", 700], ["Lobster", "Rétro", 400]];
+const POLICES = [["auto", "Klip-IA"], ["Bebas Neue", "Affiche", 400], ["Playfair Display", "Élégante", 700], ["Cormorant Garamond", "Luxe", 700], ["Great Vibes", "Signature", 400], ["Pacifico", "Ronde", 400], ["Caveat", "Manuscrite", 700], ["Permanent Marker", "Feutre", 400], ["Montserrat", "Moderne", 800], ["Poppins", "Nette", 700], ["Anton", "Titre choc", 400], ["Oswald", "Presse", 700], ["Abril Fatface", "Magazine", 400], ["Orbitron", "Futur", 800], ["Bangers", "BD", 400], ["Press Start 2P", "Jeu vidéo", 400], ["Cinzel", "Antique", 700], ["Lobster", "Rétro", 400], ["Shrikhand", "Gourmande", 400], ["Josefin Sans", "Géométrique", 700], ["Clash Display", "Impact", 700, "clash-display"], ["Cabinet Grotesk", "Studio", 800, "cabinet-grotesk"], ["Boska", "Couture", 700, "boska"], ["Chubbo", "Douce", 700, "chubbo"], ["Tanker", "Géante", 400, "tanker"]];
 const policePretes = {};
 function chargerPolice(n){
   const p = POLICES.find(x => x[0] === n && x[2]); if (!p) return Promise.resolve();
-  return policePretes[n] || (policePretes[n] = new Promise((ok, ko) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=" + n.replace(/ /g, "+") + ":wght@" + p[2] + "&display=swap"; l.onload = ok; l.onerror = ko; document.head.appendChild(l) }).then(() => document.fonts.load(p[2] + ' 40px "' + n + '"', "AÉaé")).then(() => { if (!playing) draw(cur) }).catch(() => { delete policePretes[n] }));
+  return policePretes[n] || (policePretes[n] = new Promise((ok, ko) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = p[3] ? "https://api.fontshare.com/v2/css?f[]=" + p[3] + "@" + p[2] + "&display=swap" : "https://fonts.googleapis.com/css2?family=" + n.replace(/ /g, "+") + ":wght@" + p[2] + "&display=swap"; l.onload = ok; l.onerror = ko; document.head.appendChild(l) }).then(() => document.fonts.load(p[2] + ' 40px "' + n + '"', "AÉaé")).then(() => { if (!playing) draw(cur) }).catch(() => { delete policePretes[n] }));
 }
 const ecriture = (f, sinon) => { const p = S.police && POLICES.find(x => x[0] === S.police && x[2]); return p ? `${p[2]} ${f}px "${p[0]}", Inter, sans-serif` : sinon };
+// Police du client (DaFont, etc.) : fichier TTF, OTF, WOFF ou l'archive ZIP telle que téléchargée ; elle reste sur l'appareil
+async function policeDuZip(b){
+  const v = new DataView(b), n = v.byteLength; let e = n - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw {code: "police"};
+  for (let k = v.getUint16(e + 10, true), p = v.getUint32(e + 16, true); k-- && p + 46 <= n; ){
+    const m = v.getUint16(p + 10, true), t = v.getUint32(p + 20, true), brute = v.getUint32(p + 24, true), l = v.getUint16(p + 28, true), nom = new TextDecoder().decode(new Uint8Array(b, p + 46, l)), o = v.getUint32(p + 42, true);
+    if (/^(?!__MACOSX).*\.(ttf|otf)$/i.test(nom) && brute < 1e7 && (m === 0 || m === 8)){ const d = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), c = b.slice(d, d + t); return m ? new Response(new Blob([c]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer() : c }
+    p += 46 + l + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  throw {code: "police"};
+}
+async function importerPolice(f){
+  if (f.size > 2e7) throw {code: "police"}; let b = await f.arrayBuffer(); if (new DataView(b).getUint32(0) === 0x504b0304) b = await policeDuZip(b);
+  const nom = "Klip perso " + rid(), p = new FontFace(nom, b); await p.load(); document.fonts.add(p); const i = POLICES.findIndex(x => /^Klip perso /.test(x[0])); if (i > 0) POLICES.splice(i, 1);
+  POLICES.push([nom, "Ma police", 400]); policePretes[nom] = Promise.resolve(); await choisirPolice(nom); draw(cur);
+}
+let apresPolice = () => {};
 const choisirPolice = n => { S.police = POLICES.some(x => x[0] === n) ? n : "auto"; save(); return chargerPolice(S.police) };
 function fond(type, W, H, lt){
   cx.fillStyle = "#ffffff26"; cx.strokeStyle = "#ffffff40"; cx.lineWidth = Math.max(3, W / 150);
@@ -1778,6 +1839,7 @@ function putMedia(id, f){
     v.onloadeddata = () => mettre({el: v, kind: "video"}); v.onerror = fini; v.load();
   } else { const im = new Image(); im.onload = () => mettre({el: im, kind: "img"}); im.onerror = fini; im.src = url }
 }
+$("polIn").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; let t = "Police ajoutée à toute la vidéo"; try { await importerPolice(f) } catch(err){ t = "Ce fichier ne contient pas de police lisible. Choisissez le fichier ZIP, TTF ou OTF téléchargé." } apresPolice(t) };
 $("med").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f || !pickFor) return; putMedia(pickFor, f) };
 $("musSel").onchange = async () => {
   const v = $("musSel").value;
@@ -2152,6 +2214,33 @@ let askChoice = function(go, titre){
 };
 addEventListener("keydown", e => { if (e.key === "Escape") $("choix").hidden = true });
 $("exp").onclick = () => { stop(); askChoice(doExport) };
+// Safari met des minutes à préparer la partie vidéo de FFmpeg : il utilise son propre enregistreur pour la version légère
+const SAFARI = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Android/.test(navigator.userAgent);
+async function lireFilm(blob, muet){ const v = document.createElement("video"), u = URL.createObjectURL(blob); v.muted = muet; v.playsInline = true; v.preload = "auto"; v.src = u; try { await new Promise((ok, ko) => { v.onloadeddata = ok; v.onerror = () => ko({code: "calcul"}); v.load() }) } catch(e){ URL.revokeObjectURL(u); throw e } return {v, fin: () => { v.pause(); v.removeAttribute("src"); v.load(); URL.revokeObjectURL(u) }} }
+async function filmLeger(blob, duree, dit){
+  ensureAC(); if (ac.state !== "running") await ac.resume(); const {v, fin} = await lireFilm(blob, false), k = 480 / v.videoWidth, c = toile(480, Math.round(v.videoHeight * k / 2) * 2), g = c.getContext("2d"), son = ac.createMediaStreamDestination(), n = ac.createMediaElementSource(v); n.connect(son);
+  try {
+    const flux = c.captureStream(25); son.stream.getAudioTracks().forEach(t => flux.addTrack(t)); const mime = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4"].find(t => MediaRecorder.isTypeSupported(t)); if (!mime) throw {code: "calcul"};
+    const r = new MediaRecorder(flux, {mimeType: mime, videoBitsPerSecond: 8e5, audioBitsPerSecond: 96000}), m = []; r.ondataavailable = e => e.data.size && m.push(e.data); const arret = new Promise(ok => r.onstop = ok); g.drawImage(v, 0, 0, c.width, c.height); r.start(250); await v.play();
+    const t0 = performance.now(); while (!v.ended && performance.now() - t0 < duree * 1500 + 5000){ g.drawImage(v, 0, 0, c.width, c.height); dit(Math.min(99, Math.round(v.currentTime / duree * 100))); await new Promise(ok => setTimeout(ok, 33)) }
+    r.stop(); await arret; return new Blob(m, {type: "video/mp4"});
+  } finally { n.disconnect(); fin() }
+}
+async function enGif(blob, duree, dit){
+  const {v, fin} = await lireFilm(blob, true), ms = 125, n = Math.max(1, Math.floor(Math.min(8, duree) * 1000 / ms)), c = toile(240, 240 * v.videoHeight / v.videoWidth), g = c.getContext("2d", {willReadFrequently: true}), px = new Uint8ClampedArray(n * c.width * c.height * 4);
+  try { for (let i = 0; i < n; i++){ if (i) await new Promise(ok => { const s = setTimeout(ok, 2000); v.onseeked = () => { clearTimeout(s); ok() }; v.currentTime = i * ms / 1000 }); g.drawImage(v, 0, 0, c.width, c.height); px.set(g.getImageData(0, 0, c.width, c.height).data, i * c.width * c.height * 4); dit(Math.round(i / n * 60)) } } finally { fin() }
+  return PY.faire({op: "gif", pixels: px, w: c.width, h: c.height, n, ms}, [px.buffer]);
+}
+const FORMATS = [["mp4", "MP4", ".mp4"], ["leger", "Vidéo légère", "-legere.mp4"], ["gif", "GIF, 8 s max", ".gif"], ["mp3", "Son seul (MP3)", ".mp3"], ["srt", "Sous-titres (SRT)", ".srt"]];
+function enSrt(){
+  const h = t => { const m = Math.round(t * 1000), z = (x, n = 2) => String(x).padStart(n, "0"); return z(Math.floor(m / 3600000)) + ":" + z(Math.floor(m / 60000) % 60) + ":" + z(Math.floor(m / 1000) % 60) + "," + z(m % 1000, 3) }; let t = 0, n = 0;
+  return S.scenes.map(s => { const a = t; t += +s.duree || 0; const x = String(s.texte || "").replace(/\s*\n\s*/g, "\n").trim(); return x ? ++n + "\n" + h(a) + " --> " + h(t) + "\n" + x + "\n" : "" }).filter(Boolean).join("\n");
+}
+async function donner(blob, nom){
+  try { const file = new File([blob], nom, {type: blob.type}); if (navigator.canShare && navigator.canShare({files: [file]})){ await navigator.share({files: [file], title: "Ma vidéo Klip-IA"}); $("expStat").textContent = "Fichier prêt à partager."; return } } catch(e){ if (e && e.name === "AbortError") return }
+  const a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  $("expStat").textContent = "Fichier enregistré dans vos téléchargements.";
+}
 async function doExport(){
   if (!cv.captureStream || !window.MediaRecorder){ $("expStat").textContent = "Votre navigateur ne peut pas enregistrer de vidéo. Mettez à jour iOS ou utilisez Safari ou Chrome récent."; return }
   const att = S.scenes.filter(s => s.clip && !media[s.id]);
@@ -2170,14 +2259,17 @@ async function doExport(){
     const type = rec.mimeType || mime || "video/webm", ext = type.includes("mp4") ? "mp4" : "webm";
     const blob = new Blob(chunks, {type}), url = URL.createObjectURL(blob), name = "klip-ia-" + Date.now() + "." + ext;
     const out = $("out"); out.hidden = false;
-    out.innerHTML = `<video controls playsinline src="${url}"></video><p style="margin:8px 0 0"><button class="b1" id="dl" style="width:100%">Enregistrer la vidéo (${ext.toUpperCase()})</button></p><p class="note" style="margin:8px 0 0">Sur iPhone : touchez le bouton, puis « Enregistrer dans Fichiers » ou partagez vers Photos.</p>`;
-    $("dl").onclick = async () => {
-      try {
-        const file = new File([blob], name, {type});
-        if (navigator.canShare && navigator.canShare({files: [file]})){ await navigator.share({files: [file], title: "Ma vidéo Klip-IA"}); $("expStat").textContent = "Vidéo prête à partager."; return }
-      } catch(e){ if (e && e.name === "AbortError") return }
-      const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-      $("expStat").textContent = "Vidéo enregistrée dans vos téléchargements.";
+    const srt = enSrt(), duree = total(); out.innerHTML = `<video controls playsinline src="${url}"></video><p style="margin:8px 0 0"><button class="b1" id="dl" style="width:100%">Enregistrer la vidéo (${ext.toUpperCase()})</button></p><p class="note" style="margin:8px 0 0">Sur iPhone : touchez le bouton, puis « Enregistrer dans Fichiers » ou partagez vers Photos.</p>`;
+    $("dl").onclick = () => donner(blob, name);
+    out.insertAdjacentHTML("beforeend", `<p class="note" style="margin:12px 0 6px">Autres formats, préparés sur votre appareil :</p><div class="formats">${FORMATS.filter(x => x[0] === "mp4" ? ext !== "mp4" && !SAFARI : x[0] !== "srt" || srt).map(x => `<button type="button" data-f="${x[0]}">${x[1]}</button>`).join("")}</div><p class="note" id="ffStat" role="status"></p><p class="note" style="margin:0">Pour continuer dans CapCut, InShot, Canva, Premiere ou DaVinci Resolve : enregistrez la vidéo, puis importez-la dans l'application. Premiere, DaVinci Resolve et CapCut sur ordinateur lisent aussi le fichier SRT.</p>`);
+    out.querySelector(".formats").onclick = async e => {
+      const b = e.target.closest("button"); if (!b) return; const st = $("ffStat"), bs = [...out.querySelectorAll(".formats button")], F = FORMATS.find(x => x[0] === b.dataset.f);
+      if (F[0] === "srt") b.fait = new Blob(["\ufeff" + srt], {type: "application/x-subrip"});
+      if (b.fait) return donner(b.fait, name.replace(/\.\w+$/, "") + F[2]);
+      bs.forEach(x => x.disabled = true); const natif = F[0] === "leger" && SAFARI, dit = pc => { st.textContent = "Conversion… " + pc + " %" }; st.textContent = natif || (F[0] === "gif" ? PY : FF).pret() ? "Conversion…" : "Préparation de l'outil, environ 35 Mo la première fois…";
+      try { b.fait = natif ? await filmLeger(blob, duree, dit) : F[0] === "gif" ? await enGif(blob, duree, dit) : await FF.faire({op: F[0], film: await blob.arrayBuffer(), duree}, [], dit); b.textContent = "Enregistrer : " + F[1]; st.textContent = "Prêt (" + (b.fait.size / 1048576).toFixed(1).replace(".", ",") + " Mo). Touchez « " + b.textContent + " »." }
+      catch(err){ st.textContent = err && err.code === "dl" ? "L'outil n'a pas pu se charger, réessayez avec une bonne connexion." : "La conversion n'a pas marché. Votre vidéo d'origine reste disponible." }
+      bs.forEach(x => x.disabled = false);
     };
     $("expStat").textContent = "Vidéo prête !"; $("exp").disabled = false;
   };
@@ -2418,6 +2510,7 @@ $("authTabs").onclick = e => { const b = e.target.closest("button"); if (b) setA
 async function hasMember(uid){ const {data, error} = await sb.from("klipia_members").select("id").eq("id", uid).maybeSingle(); return !error && !!data }
 async function addMember(user){ const {error} = await sb.from("klipia_members").upsert({id: user.id, email: user.email, cgu_version: CGU_V, accepted_at: new Date().toISOString()}); return !error }
 function enter(){
+  etatStudio();
   memberOk = true; $("cguM").hidden = true; $("aOut").hidden = false; $("aiState").textContent = "Connecté(e). IA prête.";
   const f = cguNext; cguNext = null; if (f) f();
 }
@@ -2635,7 +2728,7 @@ function geste(g){
     : g === "images" ? `<button class="b3" data-a="autres">${ic("refresh")} Chercher d'autres images</button><button class="b3" data-a="photos">${ic("camera")} Ajouter mes photos et vidéos</button>${miens().some(m => m.kind === "img") ? `<button class="b3" data-a="decor">${ic("sparkles")} Mettre mes photos dans un décor</button>` : ""}<button class="b3" data-a="bib">${ic("search")} Choisir dans la bibliothèque</button>`
     : g === "voix" ? chG([["non", "Sans voix"], ...[...$("voixType").options].map(o => [o.value, o.text])], voiceBuf ? $("voixType").value : "non", "voix") + `<p class="note" style="margin:8px 0 0">Voix créées par l'IA. Touchez-en une : elle est enregistrée tout de suite.</p>`
     : g === "musique" ? chG([["pop", "Joyeuse"], ["lofi", "Calme"], ["electro", "Électro"], ["inspi", "Inspirante"], ["suspense", "Suspense"], ["aucune", "Sans musique"]], $("musSel").value === "aucune" ? "aucune" : S.ambMus, "mus") + `<button class="b3" data-a="autreMus">${ic("refresh")} Une autre dans ce style</button>`
-    : `<p class="lbl">Écriture</p>` + chG(POLICES.map(([v, l]) => [v, l]), S.police || "auto", "police") + `<p class="lbl">Titres</p>` + chG([["1", "Grands titres"], ["0", "Sans titres"]], S.gros === false ? "0" : "1", "gros") + `<p class="lbl">Sous-titres</p>` + chG([...$("stSel").options].map(o => [o.value, o.text.replace(/ \(.*/, "")]), $("stSel").value, "sub");
+    : `<p class="lbl">Écriture</p>` + chG(POLICES.map(([v, l]) => [v, l]), S.police || "auto", "police") + `<button class="b3" data-a="polImp" style="margin-top:8px">${ic("folder")} Importer une police (DaFont…)</button><p class="lbl">Titres</p>` + chG([["1", "Grands titres"], ["0", "Sans titres"]], S.gros === false ? "0" : "1", "gros") + `<p class="lbl">Sous-titres</p>` + chG([...$("stSel").options].map(o => [o.value, o.text.replace(/ \(.*/, "")]), $("stSel").value, "sub");
 }
 $("gestes").onclick = e => { const b = e.target.closest("button"); if (!b) return; const g = b.dataset.g; if (g === "montage"){ geste(""); cv.click(); return } geste(gesteOn === g ? "" : g) };
 $("geste").onclick = async e => {
@@ -2643,6 +2736,7 @@ $("geste").onclick = async e => {
   if (a === "photos"){ $("medMulti").click(); return } if (a === "bib"){ cv.click(); $("fseTools").querySelector('[data-t="bib"]').click(); return }
   stop();
   if (a === "style"){ appliquerStyle(v); renderScenes(); save(); play(0) }
+  if (a === "polImp"){ apresPolice = t => { st(t); if (gesteOn === "textes") geste("textes") }; $("polIn").click(); return }
   if (a === "police"){ st("Chargement de l'écriture…"); choisirPolice(v).then(() => { st(v === "auto" || policePretes[v] ? "" : "L'écriture n'a pas pu se charger."); if (!playing) draw(cur) }) }
   if (a === "gros"){ S.gros = v === "1"; save(); draw(Math.min(cur, total() - .1)) }
   if (a === "sub"){ $("stSel").value = v; $("stSel").onchange() }
@@ -2866,7 +2960,8 @@ async function micEnregistrer(field, b, t, base){
         + (vd ? `<div class="lb">Début du clip : <span id="fseOffV">${(+s.off || 0).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseOff" min="0" max="${Math.max(0, vd - .3).toFixed(1)}" step=".1" value="${+s.off || 0}" aria-label="Début du clip">` : "")
         + (vd ? `<div class="lb">Vitesse</div>` + chips([[.5, "Ralenti ×0,5"], [.75, "×0,75"], [1, "Normale"], [1.5, "×1,5"], [2, "Accéléré ×2"]], +s.vit || 1, "vit") : "")
         + (m ? `<div class="lb">Mouvement de caméra</div>` + chips(MVS, s.mv, "mv") + `<div class="lb">Cadrage</div>` + chips([["auto", "Automatique"], ["plein", "Plein écran"], ["entier", "Image entière"]], s.cadre || "auto", "cadre") : "")
-        + (m && m.kind === "img" ? `<div class="lb">Outils photo</div><div class="ch"><button data-a="pDet" class="${m.det ? "on" : ""}">${ic("cut")} Enlever le fond</button><button data-a="pNet" class="${m.net ? "on" : ""}">${ic("sun")} Améliorer la photo</button>${m.orig ? `<button data-a="pOrig">${ic("undo")} Photo d'origine</button>` : ""}</div><div class="lb">Placer devant un décor filmé</div>` + chips(DECORS.map(([n, q]) => [q, n]), m.decor && m.decor.clip && m.decor.clip.q, "pDec") + `<div class="ch"><input id="fseDec" maxlength="60" placeholder="Autre décor, ex. plage au coucher du soleil" aria-label="Autre décor" style="flex:1;min-width:0"><button data-a="pDecL">Placer</button></div>` : "")
+        + (m && m.kind === "img" ? `<div class="lb">Outils photo</div><div class="ch"><button data-a="pDet" class="${m.det ? "on" : ""}">${ic("cut")} Enlever le fond</button><button data-a="pNet" class="${m.net ? "on" : ""}">${ic("sun")} Améliorer la photo</button>${m.orig ? `<button data-a="pOrig">${ic("undo")} Photo d'origine</button>` : ""}<button data-a="pPy" data-v="restaurer" class="${m.restaurer ? "on" : ""}">${ic("refresh")} Restaurer une vieille photo</button><button data-a="pPy" data-v="agrandir" class="${m.agrandir ? "on" : ""}">${ic("photo")} Agrandir</button></div><div class="lb">Transformer la photo</div>` + chips(ARTS, m.art, "pPy") + `<div class="lb">Placer devant un décor filmé</div>` + chips(DECORS.map(([n, q]) => [q, n]), m.decor && m.decor.clip && m.decor.clip.q, "pDec") + `<div class="ch"><input id="fseDec" maxlength="60" placeholder="Autre décor, ex. plage au coucher du soleil" aria-label="Autre décor" style="flex:1;min-width:0"><button data-a="pDecL">Placer</button></div>` : "")
+        + (studio.actif && !s.kind ? `<div class="lb">Création par IA, payante</div><textarea id="fseSt" maxlength="1000" rows="2" aria-label="Décrire l'image ou le mouvement" placeholder="Ex. une mannequin porte cette robe et défile dans une abbaye">${esc(stTexte)}</textarea><div class="ch"><button data-a="stGo" data-v="image">${ic("photo")} Créer l'image</button>${m && m.kind === "img" ? studio.modeles.filter(x => x.type === "video").map(x => `<button data-a="stGo" data-v="${esc(x.id)}">${ic("play")} Animer : ${esc(x.nom)}</button>`).join("") : ""}</div><p class="nt">Le prix s'affiche avant de payer. La photo de la scène est envoyée à fal.ai pour cette création.</p>` : "")
         + `<div class="lb">Image de la scène</div><button class="big" data-a="bibV"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher un clip ou une photo</button><div class="ch" style="margin-top:8px"><button data-a="clip"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg> ${s.clip ? "Autre clip au hasard" : "Clip au hasard"}</button><button data-a="photo"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Photo au hasard</button><button data-a="mien"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma photo ou vidéo</button>${m ? `<button data-a="rm">Retirer l'image</button>` : ""}</div>`);
       const rd = sh.querySelector("#fseDur"); rd.oninput = () => { s.poids = 0; s.duree = Math.round(+rd.value * 10) / 10; sh.querySelector("#fseDurV").textContent = s.duree.toFixed(1) + " s"; save(); draw(Math.min(cur, startOf(i) + s.duree - .05)) }; rd.onchange = () => { renderScenes(); cle = "" };
       const ro = sh.querySelector("#fseOff"); if (ro) ro.oninput = () => { s.off = Math.round(+ro.value * 10) / 10; sh.querySelector("#fseOffV").textContent = s.off.toFixed(1) + " s"; m.el.currentTime = s.off; m.el.onseeked = () => { m.el.onseeked = null; draw(startOf(i) + .05) }; save() };
@@ -2877,15 +2972,16 @@ async function micEnregistrer(field, b, t, base){
       let h = `<button class="big" data-a="bibM"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher une musique ou un son</button>`
         + (ext ? `<div class="lb">Extrait utilisé : <span id="fseExtV">${mmss(+S.musOff || 0)} → ${mmss((+S.musOff || 0) + total())}</span> (sur ${mmss(musBuf.duration)})</div><input type="range" class="fseRg" id="fseExt" min="0" max="${Math.max(0, musBuf.duration - total()).toFixed(1)}" step=".5" value="${+S.musOff || 0}" aria-label="Début de l'extrait"><button class="sec" data-a="extOk"><svg class="ic" aria-hidden="true"><use href="#i-head"/></svg> Écouter la vidéo avec cet extrait</button>` : "")
         + `<div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> Une autre vraie musique au hasard</button>${$("musSel").value === "web" && musBuf ? `<button class="sec" data-a="musNet">${ic("mic")} ${brut.has(musBuf) ? "Remettre la voix de la chanson" : "Retirer la voix de la chanson"}</button>` : ""}`
-        + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button><button class="sec" data-a="voixNet">${ic("wave")} ${brut.has(voiceBuf) ? "Remettre la voix d'origine" : "Nettoyer la voix (bruit de fond)"}</button>` : ""}<button class="sec" data-a="vMoi"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
+        + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button><button class="sec" data-a="voixNet">${ic("wave")} ${brut.has(voiceBuf) ? "Remettre la voix d'origine" : "Nettoyer la voix (bruit de fond)"}</button><button class="sec" data-a="voixPy">${ic("wave")} Nettoyage en profondeur</button>` : ""}<button class="sec" data-a="vMoi"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
       if (s && !k) h += `<div class="lb">Effet sonore · ${esc(scT)}</div>` + chips(s.sonInfo ? [...SONS, [s.son, (s.sonInfo.titre || "Son choisi").slice(0, 24), "wave"]] : SONS, s.son, "son") + `<button class="sec" data-a="bibX"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher un effet sonore</button>`;
+      if (studio.actif) h += `<div class="lb">Création par IA, payante</div><textarea id="fseSt" maxlength="1000" rows="2" aria-label="Décrire la musique" placeholder="Ex. musique de défilé, élégante et rythmée">${esc(stTexte)}</textarea><div class="ch"><button data-a="stGo" data-v="musique">${ic("music")} Créer la musique (ElevenLabs)</button><button data-a="stGo" data-v="voix">${ic("mic")} Voix ElevenLabs</button></div>`;
       feuille("Son", h);
       const rx = sh.querySelector("#fseExt"); if (rx) rx.oninput = () => { S.musOff = +rx.value; sh.querySelector("#fseExtV").textContent = mmss(S.musOff) + " → " + mmss(S.musOff + total()); save() };
     } else if (t === "txt"){
       feuille("Texte · " + scT, `<div class="lb">Grand titre</div><textarea id="fseGros" rows="1" style="min-height:48px" aria-label="Grand titre de la scène" placeholder="2 à 4 mots">${esc(s.gros || "")}</textarea><div class="lb">Sous-titre</div><textarea id="fseTxt" aria-label="Texte de la scène">${esc(s.texte || "")}</textarea><div class="lb">Couleurs de la scène</div><div class="ch">${PAL.map((c, j) => `<button data-a="col" data-v="${j}" aria-label="Couleurs ${j + 1}" style="width:40px;height:40px;padding:0;background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join("")}</div>`);
       const tg = sh.querySelector("#fseGros"); tg.oninput = () => { s.gros = tg.value.slice(0, 60); if (s.gros) S.gros = true; save(); draw(vueDe(i)) };
       const ta = sh.querySelector("#fseTxt"); attachMic(ta); ta.oninput = () => { s.texte = ta.value; save(); draw(cur) };
-      sh.insertAdjacentHTML("beforeend", `<div class="lb">Écriture de toute la vidéo</div>` + chips(POLICES.map(([v, l]) => [v, l]), S.police || "auto", "police"));
+      sh.insertAdjacentHTML("beforeend", `<div class="lb">Écriture de toute la vidéo</div>` + chips(POLICES.map(([v, l]) => [v, l]), S.police || "auto", "police") + `<button class="sec" data-a="polImp">${ic("folder")} Importer une police (DaFont…)</button><p class="nt">Vérifiez sur le site de la police que sa licence permet votre usage.</p>`);
     } else if (t === "fx"){
       let h = `<div class="lb">Effet vidéo</div>` + chips(FXS, s.fx || "aucun", "vfx") + `<div class="lb">Effet animé du web, par-dessus l'image</div>` + (s.sur ? `<div class="ch"><button data-a="surX">${ic("x")} Retirer l'effet</button><button data-a="bibF">${ic("search")} En choisir un autre</button></div>` : `<button class="big" data-a="bibF">${ic("search")} Choisir : neige, feu, étincelles, lumières</button>`) + `<div class="lb">Transition à l'arrivée de cette scène</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Transitions du web</div>` + chips(toutesT ? [...TRANS_WEB, ...TRANS_TOUTES.filter(n => !TRANS_WEB.some(x => x[0] === "w:" + n)).map(n => ["w:" + n, nomTrans("w:" + n)])] : [...TRANS_WEB, ...(estWeb(s.trans) && !TRANS_WEB.some(x => x[0] === s.trans) ? [[s.trans, nomTrans(s.trans)]] : [])], s.trans, "tr") + (toutesT ? "" : `<button class="sec" data-a="trT">Voir les ${TRANS_TOUTES.length} transitions</button>`) + `<div class="lb">Animation du texte</div>` + chips([...ANIMS, ...ANIMS_PLUS].map(a => [a, ANIM_NOMS[a] || a]), s.anim, "anim");
       if (!media[s.id]) h += `<div class="lb">Fond animé</div>` + chips(FONDS, s.fond, "fond");
@@ -3122,7 +3218,21 @@ async function micEnregistrer(field, b, t, base){
     if (a === "ok"){ fermerSh(); renderScenes(); return }
     if (a === "bibM"){ biblio("music"); return }
     if (a === "police"){ msg("Chargement de l'écriture…", 0); await choisirPolice(v); msg(S.police === "auto" || policePretes[S.police] ? "Écriture changée" : "L'écriture n'a pas pu se charger."); re(); return }
-    if (a === "musNet" || a === "voixNet"){ b.disabled = true; msg("Traitement du son…", 0); await new Promise(ok => setTimeout(ok, 60)); try { msg(await (a === "musNet" ? musiqueSansVoix() : nettoyerVoix()), 4000) } catch(err){ msg("Ce son n'a pas pu être traité.") } re(); return }
+    if (a === "polImp"){ apresPolice = t => { if (!sh.hidden && tool === "txt") re(); msg(t, 4000) }; $("polIn").click(); return }
+    if (a === "stGo"){
+      const i = curI(), s = S.scenes[i], son = v === "musique" || v === "voix", champ = sh.querySelector("#fseSt"), m = s && media[s.id]; stTexte = champ ? champ.value.trim() : "";
+      const d = {op: "", modele: v, prompt: v === "voix" ? (S.voixoff || S.scenes.map(x => x.texte).join(". ")).trim().slice(0, 1500) : stTexte, duree: son ? Math.ceil(total()) : Math.min(8, Math.max(4, Math.round(s.duree))), format: ({"169": "16:9", "11": "1:1"})[$("format").value] || "9:16"}; delete d.op;
+      if (!son && m && m.kind === "img"){ const c = copie(m.el, 1280), f = toile(c.width, c.height), g = f.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, f.width, f.height); g.drawImage(c, 0, 0); d.image = f.toDataURL("image/jpeg", .88) }
+      const bs = [...sh.querySelectorAll('[data-a="stGo"]')]; bs.forEach(x => x.disabled = true); msg("Calcul du prix…", 0);
+      try {
+        const b = await creerStudio(d, t => msg(t, 0)); if (!b){ bs.forEach(x => x.disabled = false); return }
+        if (v === "voix"){ await setVoice(b, "Voix ElevenLabs") } else if (v === "musique"){ musBuf = await decodeBlob(b); musInfo = {titre: "Musique créée par IA", auteur: "ElevenLabs", source: "fal.ai", licence: ""}; S.musOff = 0; $("musSel").value = "web" }
+        else if (S.scenes.includes(s)) putMedia(s.id, new File([b], "creation", {type: b.type || (v === "image" ? "image/jpeg" : "video/mp4")}));
+        msg("Création ajoutée à la vidéo", 4000);
+      } catch(err){ msg(errStudio(err), 6000) }
+      bs.forEach(x => x.disabled = false); setTimeout(() => { if (!sh.hidden && (tool === "edit" || tool === "son")) re() }, 900); return;
+    }
+    if (a === "musNet" || a === "voixNet" || a === "voixPy"){ b.disabled = true; msg(a === "voixPy" && !PY.pret() ? "Préparation de l'outil, environ 30 Mo la première fois…" : "Traitement du son…", 0); await new Promise(ok => setTimeout(ok, 60)); try { msg(await (a === "musNet" ? musiqueSansVoix() : a === "voixPy" ? voixProfonde() : nettoyerVoix()), 4000) } catch(err){ msg("Ce son n'a pas pu être traité.") } re(); return }
     if (a === "extOk"){ fermerSh(); play(0); return }
     if (a === "bibX"){ biblio("sfx"); return }
     if (a === "bibV"){ biblio("videos"); return }
@@ -3186,10 +3296,10 @@ async function micEnregistrer(field, b, t, base){
       } catch(err){ if (a === "clip" && prev){ s.clip = prev; if (prevM) media[s.id] = prevM } msg(a === "clip" ? "Aucun autre clip trouvé pour cette scène." : "Aucune photo trouvée pour cette scène.") }
       maj(i); re();
     }
-    else if (["pDet", "pNet", "pDec", "pDecL"].includes(a)){
-      const m = media[s.id], q = a === "pDecL" ? sh.querySelector("#fseDec").value.trim() : v; if (!m || (a === "pDecL" && !q) || (a === "pDet" && m.det) || (a === "pNet" && m.net)) return;
-      sh.querySelectorAll("button").forEach(x => { if (x.dataset.a !== "ok") x.disabled = true }); msg(a === "pNet" ? "Amélioration…" : detPret ? "Préparation…" : "Préparation de l'outil, environ 20 Mo la première fois…", 0);
-      try { await new Promise(ok => setTimeout(ok, 60)); a === "pDet" ? await detourer(m) : a === "pNet" ? await ameliorer(m) : await decorer(s, q, a === "pDec"); msg(a === "pNet" ? "Photo améliorée" : a === "pDet" ? "Fond enlevé" : "Décor en place") } catch(err){ msg(errPhoto(err), 4500) }
+    else if (["pDet", "pNet", "pDec", "pDecL", "pPy"].includes(a)){
+      const m = media[s.id], q = a === "pDecL" ? sh.querySelector("#fseDec").value.trim() : v; if (!m || (a === "pDecL" && !q) || (a === "pDet" && m.det) || (a === "pNet" && m.net) || (a === "pPy" && (m[v] || m.art === v))) return;
+      sh.querySelectorAll("button").forEach(x => { if (x.dataset.a !== "ok") x.disabled = true }); msg(a === "pNet" ? "Amélioration…" : a === "pPy" ? (PY.pret() ? "Transformation…" : "Préparation de l'outil, environ 30 Mo la première fois…") : detPret ? "Préparation…" : "Préparation de l'outil, environ 20 Mo la première fois…", 0);
+      try { await new Promise(ok => setTimeout(ok, 60)); a === "pDet" ? await detourer(m) : a === "pNet" ? await ameliorer(m) : a === "pPy" ? await atelierPhoto(m, v) : await decorer(s, q, a === "pDec"); msg(a === "pPy" ? {restaurer: "Photo restaurée", agrandir: "Photo agrandie"}[v] || "Photo transformée" : a === "pNet" ? "Photo améliorée" : a === "pDet" ? "Fond enlevé" : "Décor en place") } catch(err){ msg(errPhoto(err), 4500) }
       const j = S.scenes.indexOf(s); renderMeta(); if (j >= 0){ maj(j); if (!sh.hidden && tool === "edit" && curI() === j) re() }
     }
     else if (a === "pOrig"){ sansOutils(s); maj(i); re() }

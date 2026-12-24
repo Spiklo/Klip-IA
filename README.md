@@ -35,13 +35,22 @@ Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fon
 
 **Écritures, fonds et sons** : 17 polices Google Fonts (licences libres, chargées au choix), 12 fonds animés dessinés par la page, stickers Streamline demandés à Iconify (CC BY 4.0, crédit affiché). « Retirer la voix de la chanson » (musique stéréo, licences sans clause ND) et « Nettoyer la voix » se font sur l'appareil.
 
+**Ateliers (`outils/`)** : des outils complets, chargés à la première utilisation et exécutés sur l'appareil, sans envoi.
+- `atelier.mjs` et `atelier.py` : Python 3.14 par Pyodide 314.0.8 (MPL-2.0), avec NumPy, Pillow, OpenCV et SciPy. Restaurer, agrandir, cinq styles de photo, voix nettoyée. Environ 30 Mo.
+- `ffmpeg.mjs` : `@ffmpeg/core` 0.13.0 (GPL-2.0-or-later). MP4, vidéo légère, MP3 après l'enregistrement. Environ 35 Mo. Safari bloque plusieurs minutes et prend près de 4 Go en préparant la partie vidéo de FFmpeg (mesuré avec WebKitGTK) : la vidéo légère y passe par l'enregistreur du navigateur. Le GIF est fait par Pillow partout.
+- Les sous-titres sortent aussi en SRT, pour CapCut sur ordinateur, Premiere et DaVinci Resolve. Cairo n'est pas ajouté : le canvas de la page fait le même travail.
+
+**Polices** : Google Fonts, cinq polices Fontshare, et import d'un fichier ZIP, TTF, OTF ou WOFF (DaFont). La police importée reste sur l'appareil et n'est pas gardée après fermeture.
+
+**Création payante (`klipia-studio`), fermée par défaut** : Kling, Veo, Seedance, Luma, Pika, Hailuo, images et ElevenLabs par fal.ai. Rien n'est visible ni dépensé sans deux secrets Supabase : `FAL_KEY` et `STUDIO_MEMBRES` (identifiants des comptes autorisés, séparés par des virgules). Le prix est montré, puis accepté, avant chaque lancement. Limites par jour et par compte : 6 plans filmés, 20 images, 5 musiques, 10 voix. Avant d'ouvrir : ajouter fal.ai à la page de confidentialité, puis faire un essai réel (tous les tests actuels simulent fal.ai). Prix dans `index.ts`, à revérifier sur fal.ai.
+
 **Barre de lecture** : le petit cercle se glisse pour avancer ou reculer ; un toucher sur la barre et les flèches du clavier marchent aussi.
 
 ## À prévoir avant le 6 janvier 2027
 
 OpenAI arrête ce jour-là les modèles de voix utilisés par `klipia-voice` (`gpt-4o-mini-tts` et `tts-1`). Le remplaçant annoncé, `gpt-realtime-2.1-mini`, passe par une autre interface et coûte plus cher.
 
-Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs`, `node tests/sons.test.cjs` (Playwright requis)
+Tests : `node --experimental-strip-types --test supabase/tests/*.test.mjs` et `node tests/sujet.test.cjs`, `node tests/affichage.test.cjs`, `node tests/photos.test.cjs`, `node tests/montage.test.cjs`, `node tests/web.test.cjs`, `node tests/fidelite.test.cjs`, `node tests/outils.test.cjs`, `node tests/sons.test.cjs`, `node tests/ateliers.test.cjs`, `node tests/studio.test.cjs` (Playwright requis)
 
 ## Collections du web
 
