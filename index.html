@@ -287,10 +287,11 @@ footer a{color:inherit}
 .fseTop .ex{border:0;border-radius:12px;background:var(--grad);font-weight:700;font-size:16px;padding:10px 18px;min-height:44px}
 .fseStage{flex:1;min-height:0;position:relative}
 .fseStage canvas{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;width:auto!important;height:auto!important;border-radius:0;cursor:pointer}
-.fseCtl{display:flex;align-items:center;padding:6px 14px}
+.fseCtl{position:relative;display:flex;align-items:center;padding:4px 14px;flex:none;min-height:52px}
 .fseCtl button{border:0;background:none;width:46px;height:44px;display:grid;place-items:center}
 .fseCtl button:disabled{opacity:.35}
-.fseCtl .pp{margin:0 auto}
+.fseCtl .pp{position:absolute;left:50%;transform:translateX(-50%)}
+.fseCtl .fseTime{margin-right:auto;padding:0;gap:4px}
 .fseCtl .pp svg{width:30px;height:30px}
 .fseTime{display:flex;align-items:center;gap:6px;padding:0 14px;font-size:14px;color:#ffffffe6;font-variant-numeric:tabular-nums;height:24px}
 .fseTime span{color:#ffffff80}
@@ -308,25 +309,30 @@ footer a{color:inherit}
 .fseBl.clip em{font-style:normal;font-size:20px;line-height:1}
 .fseBl.clip span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fseBl.on{border-color:#fff;box-shadow:0 0 0 1px #000}
-.fseBl.mus{height:34px;background:#1f5f66}
+.fseBl.mus{height:34px;background:#4a52c9 left center/100% 100% no-repeat}
+.fseBl .fseS{position:absolute;right:26px;top:4px;padding:1px 6px;border-radius:6px;background:#000a;font-size:11px;font-style:normal;display:none}
+.fseBl.on .fseS{display:block}
 .fseBl.vx{height:34px;background:#3b3fd8}
 .fseBl.txt{height:34px;background:#e8730c}
 .fseBl.none{height:34px;background:#ffffff10;border:1.5px dashed #ffffff40;color:#ffffffa0}
-.fseAdd{position:absolute;top:0;width:52px;height:62px;border-radius:10px;border:0;background:#fff;color:#111;font-size:30px;line-height:1;display:grid;place-items:center}
+.fse .fseAdd{padding:0;min-height:0;position:absolute;right:10px;top:38px;width:46px;height:46px;border-radius:14px;border:0;z-index:4;box-shadow:0 2px 10px #000a;background:#fff;color:#111;font-size:30px;line-height:1;display:grid;place-items:center}
 .fseTools{display:flex;overflow-x:auto;scrollbar-width:none;padding:8px 4px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid #ffffff14;flex:none}
 .fseTools::-webkit-scrollbar{display:none}
 .fseTools button{flex:none;width:76px;border:0;background:none;display:grid;justify-items:center;gap:5px;padding:6px 0;font-size:13px;font-weight:600}
 .fseTools button.on{color:#7fd6ff}
-.fse.shOn .fseTools,.fse.shOn .fseTime,.fse.bibOn .fseTl{display:none}
-.fse.shOn .fseTl{height:98px}
-.fse.shOn .fseSh{max-height:40vh}
-.fse.bibOn .fseSh{max-height:46vh}
+.fse.shOn .fseTools{display:none}
+/* Un outil ouvert : la bande et la musique restent, seule la règle des secondes se replie */
+.fse.shOn .fseTl{height:110px}
+.fse.shOn .fseTl .in{top:-26px;height:calc(100% + 26px)}
+.fse.shOn .fseAdd{top:9px}
+.fse.shOn .fseSh{max-height:min(42vh,calc(100vh - 390px));max-height:min(42dvh,calc(100dvh - 390px));min-height:150px}
+@media (max-height:560px){.fse.shOn .fseTl{height:72px}.fse.shOn .fseSh{max-height:40vh}}
 .fsePo{display:none;position:absolute;top:0;bottom:0;width:20px;background:#fff;touch-action:none;cursor:ew-resize;z-index:2}
 .fsePo::after{content:"";position:absolute;inset:18px 8px;border-radius:2px;background:#111}
 .fsePo.g{left:0}.fsePo.d{right:0}
 .fseBl.on .fsePo{display:block}
 .fseBl.clip.on em,.fseBl.clip.on span{margin-left:18px}
-.fse.solo .fseTools,.fse.solo .fseTl,.fse.solo .fseTime{display:none}
+.fse.solo .fseTools,.fse.solo .fseTl{display:none}
 .fseSh{position:relative;flex:none;overflow-x:hidden;z-index:5;background:#1c1d21;border-radius:20px 20px 0 0;padding:14px 16px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-height:46vh;overflow-y:auto;box-shadow:0 -10px 30px #0008}
 .fseSh[hidden]{display:none}
 .fseSh .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -349,7 +355,9 @@ footer a{color:inherit}
 .fseSh .nt{font-size:13px;color:#ffffffb3;margin:8px 0 0}
 .fseMsg{position:absolute;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);z-index:6;background:#000c;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;max-width:86vw;text-align:center;pointer-events:none;transition:opacity .3s}
 body.fsOn{overflow:hidden}
-.fseOut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 4px}
+.fseOut{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -16px 4px;padding:0 16px}
+.fseOut::-webkit-scrollbar{display:none}
+.fseOut button{flex:none;width:82px}
 .fseOut button{border:0;background:#ffffff12;border-radius:14px;padding:9px 2px;display:grid;justify-items:center;gap:3px;font-size:11.5px;font-weight:600}
 .fseOut button b{font-size:20px;line-height:1.1}
 .fseRg{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:none}
@@ -381,8 +389,8 @@ body.fsOn{overflow:hidden}
 #bibBar b{flex:1 1 50%;font-size:14px}
 #bibBar button{flex:1 1 40%;margin:0;min-height:46px;padding:6px 10px;font-size:14px}
 #bibBar button.vide{flex:0 0 auto;width:auto;min-height:44px;padding:6px 14px}
-.fse.choisir .fseStage,.fse.choisir .fseCtl,.fse.choisir #fseOk{display:none}
-.fse.choisir .fseSh{flex:1;max-height:none;border-radius:0}
+.fse.choisir .fseTl,.fse.choisir .fseStage,.fse.choisir .fseCtl,.fse.choisir #fseOk{display:none}
+.fse.choisir .fseSh{flex:1;max-height:none!important;border-radius:0}
 .fseBibG .ph{position:absolute;inset:0;display:grid;place-items:center;align-content:center;font-style:normal;font-size:12px;padding:6px;text-align:center;line-height:1.3}
 .fseBibA .sig{flex:none;border:0;background:none;color:#ffffff80;font-size:16px;width:30px;min-height:36px}
 /* ===== Micro ===== */
@@ -725,12 +733,13 @@ body.fsOn{overflow:hidden}
  </div>
  <div class="fseStage" id="fseStage"></div>
  <div class="fseCtl">
-  <button id="fseSolo" aria-label="Aperçu seul"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <div class="fseTime"><b id="fseT0">00:00</b><span>/</span><span id="fseT1">00:00</span></div>
   <button class="pp" id="fsePP" aria-label="Lecture"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></button>
   <button id="fseUndo" aria-label="Annuler la dernière modification"><svg viewBox="0 0 24 24"><path d="M9 7H15a5 5 0 010 10H8M9 7l3-3M9 7l3 3"/></svg></button>
+  <button id="fseRedo" aria-label="Rétablir la modification annulée"><svg viewBox="0 0 24 24"><path d="M15 7H9a5 5 0 000 10h7M15 7l-3-3M15 7l-3 3"/></svg></button>
+  <button id="fseSolo" aria-label="Aperçu seul"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
  </div>
- <div class="fseTime"><b id="fseT0">00:00</b><span>/</span><span id="fseT1">00:00</span></div>
- <div class="fseTl" id="fseTl"><div class="tsc" id="fseSc"><div class="in" id="fseIn"></div></div><div class="head"></div></div>
+ <div class="fseTl" id="fseTl"><div class="tsc" id="fseSc"><div class="in" id="fseIn"></div></div><div class="head"></div><button class="fseAdd" id="fsePlus" aria-label="Ajouter une scène"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
  <div class="fseTools" id="fseTools">
   <button data-t="bib"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Bibliothèque</button>
   <button data-t="edit"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16L18 3M16 16L6 3"/></svg>Modifier</button>
@@ -2475,13 +2484,13 @@ function renderMeta(){
 }
 $("cpy").onclick = async () => { try { await navigator.clipboard.writeText(S.description + "\n\n" + (S.hashtags || []).join(" ")); $("cpy").textContent = "Copié" } catch(e){ $("cpy").textContent = "Copie impossible" } setTimeout(() => $("cpy").textContent = "Copier description et hashtags", 1800) };
 
-let hist = [], lastSnap = null, lastPush = 0, restoring = false;
+let hist = [], refait = [], lastSnap = null, lastPush = 0, restoring = false;
 function save(){
   const snap = JSON.stringify(S);
   if (!restoring && lastSnap && snap !== lastSnap){
     const now = Date.now();
     if (now - lastPush > 800 || !hist.length){ hist.push(lastSnap); if (hist.length > 40) hist.shift() }
-    lastPush = now;
+    lastPush = now; refait = [];
   }
   if (snap !== lastSnap) lastSnap = snap;
   const u = document.getElementById("undo"); if (u) u.disabled = !hist.length;
@@ -2489,12 +2498,16 @@ function save(){
 }
 function undo(){
   if (!hist.length) return;
-  stop(); const snap = hist.pop(); restoring = true;
+  stop(); refait.push(lastSnap); remettre(hist.pop());
+  $("genStat").textContent = "Dernière modification annulée.";
+}
+function refaire(){ if (!refait.length) return; stop(); hist.push(lastSnap); remettre(refait.pop()); $("genStat").textContent = "Modification rétablie." }
+function remettre(snap){
+  restoring = true;
   // Une image remplacée revient aussi : sans cela, l'ancien texte resterait sur la nouvelle image
   const avant = new Map(S.scenes.map(x => [x.id, x.clip ? x.clip.url : ""])), p = JSON.parse(snap); (p.scenes || []).forEach(x => { if (x.clip && avant.has(x.id) && avant.get(x.id) !== x.clip.url) delete media[x.id] });
   try { setProject(p) } finally { restoring = false }
-  lastSnap = JSON.stringify(S); $("undo").disabled = !hist.length;
-  $("genStat").textContent = "Dernière modification annulée.";
+  lastSnap = JSON.stringify(S); $("undo").disabled = !hist.length; lastPush = 0;
 }
 function load(){ try { const v = JSON.parse(localStorage.getItem("klipia.projet")); if (v && Array.isArray(v.scenes) && v.scenes.length) return v } catch(e){} return null }
 function guessMusic(txt){ const t = String(txt).toLowerCase(); return /lo-?fi|calme|doux|chill|zen/.test(t) ? "lofi" : /électro|electro|techno|house/.test(t) ? "electro" : /inspir|épique|emotion|émouv|cinéma/.test(t) ? "inspi" : /suspense|myst|tension|sombre/.test(t) ? "suspense" : "pop" }
@@ -3650,7 +3663,9 @@ async function micEnregistrer(field, b, t, base){
   $("fseX").onclick = () => fermer();
   $("fsePP").onclick = jouer;
   $("fseSolo").onclick = () => { fermerSh(); F.classList.toggle("solo") };
-  $("fseUndo").onclick = () => { if ($("undo").disabled) return; stop(); $("undo").click(); cle = ""; msg("Modification annulée") };
+  const revenir = (f, t) => { stop(); const c = cur; f(); cle = ""; draw(Math.max(0, Math.min(c, total() - .05))); if (!sh.hidden && tool && tool !== "bib") outil(tool); msg(t) };
+  $("fseUndo").onclick = () => { if (hist.length) revenir(undo, "Modification annulée") };
+  $("fseRedo").onclick = () => { if (refait.length) revenir(refaire, "Modification rétablie") };
   $("fseOk").onclick = () => { fermer(); setTimeout(() => { $("exp").scrollIntoView({block: "center"}); $("exp").click() }, 60) };
   addEventListener("keydown", e => { if (e.key === "Escape" && open){ if (!sh.hidden) fermerSh(); else fermer() } });
 
@@ -3684,17 +3699,25 @@ async function micEnregistrer(field, b, t, base){
   inn.addEventListener("click", e => {
     if (performance.now() - glisse < 350 || e.target.closest(".fsePo")) return;
     const b = e.target.closest("[data-i],[data-k]"); if (!b) return;
-    if (b.dataset.k === "add"){ ajouter(); return }
     if (b.dataset.k === "son"){ outil("son"); return }
     if (b.dataset.k === "txt"){ voir(+b.dataset.i); outil("txt"); return }
     // Un panneau ouvert reste le même : il passe à la scène touchée
     const i = +b.dataset.i; if (i !== curI()) voir(i); else stop(); outil(!sh.hidden && PAR_SCENE.includes(tool) ? tool : "edit");
   });
+  $("fsePlus").onclick = () => { ajouterScene(); biblio("videos"); msg("Nouvelle scène à la fin : choisissez son image", 3500) };
   const PAR_SCENE = ["edit", "txt", "fx", "sup", "flt", "son"];
-  function ajouter(){ $("add").click(); const i = S.scenes.findLastIndex(x => !x.kind); cle = ""; voir(i); renderScenes(); msg("Scène ajoutée") }
+  function ajouterScene(){ $("add").click(); const i = S.scenes.findLastIndex(x => !x.kind); cle = ""; voir(i); renderScenes(); msg("Scène ajoutée") }
 
   // Image de la scène dans la frise, comme une pellicule
   function film(s, w){ const m = media[s.id]; if (!m || (m.kind === "video" && m.el.readyState < 2)) return ""; if (!m.pel){ try { m.pel = vignette(m, 40, 62).toDataURL("image/jpeg", .6) } catch(e){ return "" } } return `linear-gradient(#0003,#0006),url(${m.pel})` }
+  // Forme d'onde de la vraie musique, sur l'extrait utilisé
+  let ondeK = "", ondeU = "";
+  function onde(T){
+    if ($("musSel").value === "aucune" || !musBuf || !T) return ""; const k = [musInfo && musInfo.url, musBuf.length, +S.musOff || 0, T].join(); if (k === ondeK) return ondeU; ondeK = k;
+    const W = Math.min(900, Math.round(T * 24)), H = 34, c = document.createElement("canvas"), g = c.getContext("2d"), d = musBuf.getChannelData(0), sr = musBuf.sampleRate, o = Math.floor((+S.musOff || 0) * sr), pas = T * sr / W, l = []; c.width = W; c.height = H;
+    for (let x = 0; x < W; x++){ let m = 0; const a = o + Math.floor(x * pas), q = Math.max(1, Math.floor(pas / 40)); for (let j = a; j < a + pas; j += q){ const v = Math.abs(d[j % d.length]); if (v > m) m = v } l.push(m) }
+    const max = Math.max(.01, ...l); g.fillStyle = "#8f97ff"; l.forEach((m, x) => { const h = Math.max(1, m / max * (H - 6)); g.fillRect(x, (H - h) / 2, 1, h) }); return ondeU = `background-image:url(${c.toDataURL()});`;
+  }
   function frise(){
     const W = sc.clientWidth || 360, T = total(), pad = W / 2;
     const v = $("musSel").value, mt = v === "web" && musInfo ? (musInfo.titre || "Musique réelle") : v === "aucune" ? "" : ($("musSel").selectedOptions[0] || {}).text || "";
@@ -3704,10 +3727,10 @@ async function micEnregistrer(field, b, t, base){
     S.scenes.forEach((s, i) => {
       const c = s.couleurs || PAL[0], x = pad + startOf(i) * PX, w = Math.max(20, (+s.duree || 1) * PX - 3);
       const lab = s.kind ? (s.kind === "intro" ? "Ouverture" : "Fin") : (s.texte || "Scène " + numDe(i));
-      h += `<div class="fseBl clip" data-i="${i}" style="left:${x}px;width:${w}px;background:${film(s, w) || `linear-gradient(135deg,${esc(c[0])},${esc(c[1] || c[0])})`}"><em>${media[s.id] ? (media[s.id].kind === "video" ? ic("video") : ic("photo")) : esc(s.emoji || "")}</em><span>${esc(lab)}</span>${s.kind ? "" : `<i class="fsePo g"></i><i class="fsePo d"></i>`}</div>`;
+      h += `<div class="fseBl clip" data-i="${i}" style="left:${x}px;width:${w}px;background:${film(s, w) || `linear-gradient(135deg,${esc(c[0])},${esc(c[1] || c[0])})`}"><em>${media[s.id] ? (media[s.id].kind === "video" ? ic("video") : ic("photo")) : esc(s.emoji || "")}</em><span>${esc(lab)}</span>${s.kind ? "" : `<i class="fseS">${(+s.duree || 1).toFixed(1).replace(".", ",")} s</i><i class="fsePo g"></i><i class="fsePo d"></i>`}</div>`;
     });
-    h += `<button class="fseAdd" data-k="add" aria-label="Ajouter une scène" style="left:${pad + T * PX + 6}px"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>`;
-    h += `<div class="fseTr" style="top:98px">` + (mt ? `<div class="fseBl mus" data-k="son" style="left:${pad}px;width:${T * PX - 3}px"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg> ${esc(mt.replace(/\s*\((générée|fichier)\)/, ""))}</div>` : `<div class="fseBl none" data-k="son" style="left:${pad}px;width:${Math.min(T * PX, 220)}px"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg> Ajouter une musique</div>`) + `</div>`;
+    h += `</div>`;
+    h += `<div class="fseTr" style="top:98px">` + (mt ? `<div class="fseBl mus" data-k="son" style="${onde(T)}left:${pad}px;width:${T * PX - 3}px"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg> ${esc(mt.replace(/\s*\((générée|fichier)\)/, ""))}</div>` : `<div class="fseBl none" data-k="son" style="left:${pad}px;width:${Math.min(T * PX, 220)}px"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg> Ajouter une musique</div>`) + `</div>`;
     h += `<div class="fseTr" style="top:136px">` + (voiceBuf ? `<div class="fseBl vx" data-k="son" style="left:${pad}px;width:${Math.min(T, voiceBuf.duration) * PX - 3}px"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> Voix off</div>` : ``);
     S.scenes.forEach((s, i) => { if (s.kind || !s.texte || voiceBuf) return; h += `<div class="fseBl txt" data-k="txt" data-i="${i}" style="left:${pad + startOf(i) * PX}px;width:${Math.max(20, (+s.duree || 1) * PX - 3)}px">T ${esc(s.texte)}</div>` });
     h += `</div>`;
@@ -3720,13 +3743,13 @@ async function micEnregistrer(field, b, t, base){
     const T = total(), now = performance.now();
     $("fseT0").textContent = mmss(cur); $("fseT1").textContent = mmss(T);
     $("fsePP").innerHTML = playing ? IC_PAUSE : IC_PLAY; $("fsePP").setAttribute("aria-label", playing ? "Pause" : "Lecture");
-    $("fseUndo").disabled = $("undo").disabled;
+    $("fseUndo").disabled = !hist.length; $("fseRedo").disabled = !refait.length;
     $("fseTitre").textContent = S.titre || "";
-    F.classList.toggle("shOn", !sh.hidden); const enBib = !sh.hidden && tool === "bib"; F.classList.toggle("bibOn", enBib);
-    if (enBib || prise || F.classList.contains("solo")){ rafU = requestAnimationFrame(boucle); return }
+    F.classList.toggle("shOn", !sh.hidden); 
+    if (bib.creer || prise || F.classList.contains("solo")){ rafU = requestAnimationFrame(boucle); return }
     if (now - cleT > 250){
       cleT = now;
-      const k = JSON.stringify([S.scenes.map(s => [s.id, s.duree, s.texte, s.couleurs, s.emoji, s.kind, !!media[s.id]]), $("musSel").value, musInfo && musInfo.url, voiceBuf && voiceBuf.duration, sc.clientWidth]);
+      const k = JSON.stringify([S.scenes.map(s => [s.id, s.duree, s.texte, s.couleurs, s.emoji, s.kind, !!media[s.id]]), $("musSel").value, musInfo && musInfo.url, musBuf && musBuf.length, S.musOff, voiceBuf && voiceBuf.duration, sc.clientWidth]);
       if (k !== cle){ cle = k; frise() }
     }
     if (!touche && now > libreJusque){ const x = Math.round(cur * PX); if (Math.abs(sc.scrollLeft - x) > 1){ progJusque = now + 120; sc.scrollLeft = x } }
@@ -3738,12 +3761,12 @@ async function micEnregistrer(field, b, t, base){
   }
 
   // Panneaux d'outils
-  function fermerSh(){ try { pre.pause() } catch(e){} feuI = -1; F.classList.remove("bibOn"); sh.hidden = true; sh.innerHTML = ""; tool = ""; F.classList.remove("shOn"); [...$("fseTools").children].forEach(b => b.classList.remove("on")); cle = "" }
+  function fermerSh(){ try { pre.pause() } catch(e){} feuI = -1; sh.hidden = true; sh.innerHTML = ""; tool = ""; F.classList.remove("shOn"); [...$("fseTools").children].forEach(b => b.classList.remove("on")); cle = "" }
   const chips = (list, val, a, cls) => `<div class="ch${cls ? " " + cls : ""}">${list.map(([v, l, i]) => `<button data-a="${a}" data-v="${esc(v)}" class="${String(val) === String(v) ? "on" : ""}">${i ? ic(i) + " " : ""}${esc(l)}</button>`).join("")}</div>`;
   // Stickers montrés avec le dessin moderne de Google, et non celui de l'appareil
   const imgs = (list, val, a) => `<div class="ch emo">${list.map(([v, l]) => `<button data-a="${a}" data-v="${esc(v)}" class="${val === v ? "on" : ""}">${v ? `<img alt="${esc(l)}" loading="lazy" src="${NOTO}${animId(v)}/emoji.svg">` : esc(l)}</button>`).join("")}</div>`;
   let toutesT = false;
-  function feuille(titre, html){ sh.innerHTML = `<div class="hd"><b>${esc(titre)}</b><button data-a="ok">OK</button></div>` + html; sh.hidden = false; feuI = curI(); F.classList.add("shOn"); F.classList.toggle("bibOn", tool === "bib") }
+  function feuille(titre, html){ sh.innerHTML = `<div class="hd"><b>${esc(titre)}</b><button data-a="ok">OK</button></div>` + html; sh.hidden = false; feuI = curI(); F.classList.add("shOn") }
   function outil(t){
     stop(); tool = t; F.classList.remove("solo");
     [...$("fseTools").children].forEach(b => b.classList.toggle("on", b.dataset.t === t));
@@ -3754,11 +3777,11 @@ async function micEnregistrer(field, b, t, base){
     if (t === "edit"){
       const m = media[s.id];
       const vd = m && m.kind === "video" && m.el.duration ? m.el.duration : 0;
-      feuille("Modifier · " + scT, `<p class="nt" style="margin:0 0 8px">Faites glisser la bande : la ligne blanche montre où couper. Tirez les bords blancs de la scène pour la raccourcir.</p><div class="fseOut"><button data-a="cut"><b><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg></b>Couper ici</button><button data-a="cutG"><b><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></b>Enlever avant</button><button data-a="cutD"><b><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></b>Enlever après</button><button data-a="dup"><b><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></b>Dupliquer</button><button data-a="mvG"><b><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></b>Avancer</button><button data-a="mvD"><b><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></b>Reculer</button><button data-a="del"><b><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></b>Supprimer</button><button data-a="add"><b><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></b>Ajouter</button></div>`
+      feuille("Modifier · " + scT, `<div class="fseOut"><button data-a="cut"><b><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg></b>Couper ici</button><button data-a="bibV"><b><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></b>Remplacer</button><button data-a="del"><b><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></b>Supprimer</button>${vd ? `<button data-a="vers" data-v="fseVit"><b><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></b>Vitesse</button>` : ""}${m ? `<button data-a="vers" data-v="fseCad"><b><svg class="ic" aria-hidden="true"><use href="#i-screen"/></svg></b>Recadrer</button>` : ""}<button data-a="cutG"><b><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></b>Enlever avant</button><button data-a="cutD"><b><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></b>Enlever après</button><button data-a="dup"><b><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></b>Dupliquer</button><button data-a="mvG"><b><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></b>Avancer</button><button data-a="mvD"><b><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></b>Reculer</button><button data-a="add"><b><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></b>Ajouter</button></div><p class="nt" style="margin:8px 0 0">Faites glisser la bande : la ligne blanche montre où couper. Tirez les bords blancs pour raccourcir.</p>`
         + `<div class="lb">Durée : <span id="fseDurV">${(+s.duree).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseDur" min=".5" max="15" step=".1" value="${+s.duree}" aria-label="Durée de la scène">`
         + (vd ? `<div class="lb">Début du clip : <span id="fseOffV">${(+s.off || 0).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseOff" min="0" max="${Math.max(0, vd - .3).toFixed(1)}" step=".1" value="${+s.off || 0}" aria-label="Début du clip">` : "")
-        + (vd ? `<div class="lb">Vitesse</div>` + chips([[.5, "Ralenti ×0,5"], [.75, "×0,75"], [1, "Normale"], [1.5, "×1,5"], [2, "Accéléré ×2"]], +s.vit || 1, "vit") : "")
-        + (m ? `<div class="lb">Mouvement de caméra</div>` + chips(enTete(MVS, "fixe"), s.mv, "mv") + `<div class="lb">Cadrage</div>` + chips([["auto", "Automatique"], ["plein", "Plein écran"], ["entier", "Image entière"]], s.cadre || "auto", "cadre") : "")
+        + (vd ? `<div class="lb" id="fseVit">Vitesse</div>` + chips([[.5, "Ralenti ×0,5"], [.75, "×0,75"], [1, "Normale"], [1.5, "×1,5"], [2, "Accéléré ×2"]], +s.vit || 1, "vit") : "")
+        + (m ? `<div class="lb">Mouvement de caméra</div>` + chips(enTete(MVS, "fixe"), s.mv, "mv") + `<div class="lb" id="fseCad">Cadrage</div>` + chips([["auto", "Automatique"], ["plein", "Plein écran"], ["entier", "Image entière"]], s.cadre || "auto", "cadre") : "")
         + `<div class="lb">Mise en page</div>` + chips(MISES.filter(x => !x[0] || x[0] === "fin" || x[0] === "titre" || (["fiche", "carte", "macro"].includes(x[0]) ? m && !m.stock : miens().length > 1)), s.mise || "", "mise") + (s.mise === "fiche" || s.mise === "fin" ? `<div class="ch"><input id="fseNom" maxlength="40" value="${esc(s.nomP || "")}" placeholder="${s.mise === "fin" ? "Votre marque" : "Nom du produit"}" aria-label="Nom" style="flex:1;min-width:0"><input id="fseDet" maxlength="60" value="${esc(s.detail || "")}" placeholder="Détail" aria-label="Détail" style="flex:1;min-width:0"></div>` : "")
         + (m && m.kind === "img" ? `<div class="lb">Outils photo</div><div class="ch"><button data-a="pDet" class="${m.det ? "on" : ""}">${ic("cut")} Enlever le fond</button><button data-a="pNet" class="${m.net ? "on" : ""}">${ic("sun")} Améliorer la photo</button>${m.orig ? `<button data-a="pOrig">${ic("undo")} Photo d'origine</button>` : ""}<button data-a="pPy" data-v="restaurer" class="${m.restaurer ? "on" : ""}">${ic("refresh")} Restaurer une vieille photo</button><button data-a="pPy" data-v="agrandir" class="${m.agrandir ? "on" : ""}">${ic("photo")} Agrandir</button></div><div class="lb">Transformer la photo</div>` + chips([["", "Aucune"], ...ARTS], m.art || "", "pPy") + `<div class="lb">Placer devant un décor filmé</div>` + chips([["", "Aucun"], ...DECORS.map(([n, q]) => [q, n])], m.decor && m.decor.clip && m.decor.clip.q || "", "pDec") + `<div class="ch"><input id="fseDec" maxlength="60" placeholder="Autre décor, ex. plage au coucher du soleil" aria-label="Autre décor" style="flex:1;min-width:0"><button data-a="pDecL">Placer</button></div>` : "")
         + (studio.actif && !s.kind ? `<div class="lb">Création par IA, payante</div><textarea id="fseSt" maxlength="1000" rows="2" aria-label="Décrire l'image ou le mouvement" placeholder="Ex. la vapeur monte du plat, la caméra avance doucement">${esc(stTexte)}</textarea><div class="ch"><button data-a="stGo" data-v="image">${ic("photo")} Créer l'image</button>${m && m.kind === "img" ? studio.modeles.filter(x => x.type === "video").map(x => `<button data-a="stGo" data-v="${esc(x.id)}">${ic("play")} Animer : ${esc(x.nom)}</button>`).join("") : ""}</div><p class="nt">Le prix s'affiche avant de payer. La photo de la scène est envoyée à fal.ai pour cette création.</p>` : "")
@@ -4069,6 +4092,7 @@ async function micEnregistrer(field, b, t, base){
     if (a === "musNet" || a === "voixNet" || a === "voixPy" || a === "ouie"){ b.disabled = true; msg(a === "ouie" ? (OUIE.pret() ? "Écoute de la voix…" : "Préparation de l'écoute, environ 65 Mo la première fois…") : a === "voixPy" && !PY.pret() ? "Préparation de l'outil, environ 30 Mo la première fois…" : "Traitement du son…", 0); await new Promise(ok => setTimeout(ok, 60)); try { msg(await (a === "musNet" ? musiqueSansVoix() : a === "ouie" ? sousTitrer() : a === "voixPy" ? voixProfonde() : nettoyerVoix()), 4000) } catch(err){ msg("Ce son n'a pas pu être traité.") } re(); return }
     if (a === "extOk"){ fermerSh(); play(0); return }
     if (a === "bibX"){ biblio("sfx"); return }
+    if (a === "vers"){ const c = sh.querySelector("#" + v); if (c) sh.scrollTo({top: c.offsetTop - 10, behavior: "smooth"}); return }
     if (a === "bibV"){ biblio("videos"); return }
     if (a === "bibK" || a === "bibF"){ bib.items = []; bib.q = ""; biblio(a === "bibK" ? "stickers" : "effets"); return }
     if (a === "trT"){ toutesT = true; const y = sh.scrollTop; re(); sh.scrollTop = y; return }
@@ -4094,7 +4118,7 @@ async function micEnregistrer(field, b, t, base){
     if (a === "vIA"){ b.disabled = true; msg("L'IA enregistre la voix…", 0); const ok = await voixIA(); msg(ok ? "Voix off prête ✓" : $("voiceName").textContent, 4000); renderScenes(); re(); return }
     if (a === "vRm"){ vtChoisi = false; voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Voix retirée."; re(); return }
     if (a === "vMoi"){ $("voiceIn").click(); return }
-    if (a === "add"){ ajouter(); re(); return }
+    if (a === "add"){ ajouterScene(); re(); return }
     if (a === "iaS"){ sh.querySelector("#fseIa").value = b.textContent; return }
     if (a === "iaScr"){ const ta = sh.querySelector("#fseIa"), stt = sh.querySelector("#fseIaSt"); b.disabled = true; const ok = await executerScript(ta.value, t => { if (stt) stt.textContent = t }); b.disabled = false; if (ok){ cle = ""; lastI = -1; fermerSh(); draw(0) } return }
     if (a === "iaGo"){ const ta = sh.querySelector("#fseIa"), q = ta.value.trim(); if (!q){ ta.focus(); return } $("askQ").value = q; b.disabled = true; const st = sh.querySelector("#fseIaSt"); const t = setInterval(() => { if (st) st.textContent = $("askStat").textContent }, 300); try { await $("askGo").onclick() } finally { clearInterval(t); if (st) st.textContent = $("askStat").textContent; b.disabled = false; ta.value = ""; cle = "" } return }
