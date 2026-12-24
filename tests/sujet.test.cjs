@@ -7,7 +7,7 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }), prompts = [], erreurs = [], medias = [];
   p.on("pageerror", e => erreurs.push(e.message));
-  let sansSujet = false, biblioPleine = false;
+  let sansSujet = false, nouvelle = false, biblioPleine = false;
   await p.route(/^https?:/, async r => {
     const u = r.request().url(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
     if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: cors });
@@ -15,6 +15,7 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
     if (u.includes("/klipia-ai")) {
       const q = JSON.parse(r.request().postData()).prompt; prompts.push(q);
       if (q.startsWith("Propose 3 idées")) return r.fulfill({ headers: cors, json: { text: JSON.stringify({ items: [1, 2, 3, 4].map(i => ({ titre: "Idée " + i, idee: "<img src=x> phrase" })) }) } });
+      if (nouvelle && q.startsWith("Tu es l'assistant")) return r.fulfill({ headers: cors, json: { text: '{"nouvelle":"Tokyo la nuit"}' } });
       const scenes = [{ n: -1, texte: "Bienvenue à Istanbul", duree: 3, visuel: "istanbul" }, { n: -1, texte: "Le Grand Bazar", duree: 3, visuel: "grand bazaar" }];
       const o = { reponse: "Voilà", titre: "Istanbul express", scenes }; if (!sansSujet) o.sujet = "Visite d'Istanbul";
       return r.fulfill({ headers: cors, json: { text: JSON.stringify(o) } });
@@ -27,26 +28,30 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
     return r.abort();
   });
   const pret = () => p.waitForFunction(() => /Connecté/.test(document.getElementById("aiState").textContent));
+  const ecrire = (id, t) => p.evaluate(([i, v]) => { document.getElementById(i).value = v }, [id, t]);
   const clic = id => p.evaluate(i => document.getElementById(i).click(), id);
   const fini = id => p.waitForFunction(i => !document.getElementById(i).disabled, id, { timeout: 40000 });
   const clicSh = s => p.evaluate(x => document.querySelector("#fseSh " + x).click(), s);
-  const demander = async t => { await p.fill("#askQ", t); await clic("askGo"); await fini("askGo") };
+  const demander = async t => { await ecrire("askQ", t); await clic("askGo"); await fini("askGo") };
 
   await p.goto(page0); await pret();
   await p.evaluate(() => { document.getElementById("voixOn").checked = false });
   await clic("gen"); await p.waitForTimeout(300);
   assert.equal(prompts.length, 0, "sujet vide : aucune demande payante ne doit partir");
-  assert.match(await p.textContent("#genStat"), /Écrivez d'abord le sujet/);
+  assert.match(await p.textContent("#genStat"), /Écrivez d'abord ce que vous voulez/);
 
   await demander("Fais-moi visiter Istanbul");
   assert.equal(await p.inputValue("#sujet"), "Visite d'Istanbul");
   await clic("gen"); await fini("gen");
-  assert.match(prompts.at(-1), /Sujet : Visite d'Istanbul/);
-  assert.doesNotMatch(prompts.at(-1).split("Ton :")[0], /économiser/);
+  assert.match(prompts.at(-1), /<<<\nVisite d'Istanbul\n>>>/);
+  assert.doesNotMatch(prompts.at(-1), /économiser/);
+  // Une demande de nouvelle vidéo relance toute la création avec ce sujet
+  nouvelle = true; await demander("Fais plutôt une vidéo sur Tokyo"); assert.match(prompts.at(-1), /<<<\nTokyo la nuit\n>>>/); assert.equal(await p.inputValue("#sujet"), "Tokyo la nuit"); nouvelle = false;
 
-  sansSujet = true; await p.fill("#sujet", "Ancien sujet"); await demander("Fais-moi visiter Istanbul");
+  sansSujet = true; await ecrire("sujet", "Ancien sujet"); await demander("Fais-moi visiter Istanbul");
   assert.equal(await p.inputValue("#sujet"), "Istanbul express");
 
+  await p.evaluate(() => document.querySelector('#etapes [data-v="creer"]').click());
   // Idées : un métier touché donne 3 idées sans appel payant ; une activité écrite passe par l'IA
   let n = prompts.length;
   await p.click('#idM button[data-m="Boulangerie"]');
@@ -56,7 +61,7 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
   assert.match(prompts.at(-1), /bijoux faits main/);
   assert.equal(await p.locator("#tl .tr").count(), 3); assert.equal(await p.locator("#tl img").count(), 0);
   await p.evaluate(() => document.querySelector("#tl button").click()); await fini("gen");
-  assert.match(prompts.at(-1), /Sujet : Idée 1 \(bijoux faits main\)/);
+  assert.match(prompts.at(-1), /<<<\nIdée 1 \(bijoux faits main\)/);
 
   // Bibliothèque : 6 familles, thèmes sans traduction, « Voir plus », recherche libre
   biblioPleine = true; medias.length = 0;

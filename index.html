@@ -59,33 +59,47 @@ nav a.don{background:var(--grad);color:#fff;border-radius:999px;padding-inline:1
 .hero .ai{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:var(--glow);margin-bottom:12px}
 .hero .ai i{width:8px;height:8px;border-radius:50%;background:var(--grad);box-shadow:0 0 0 4px #5b5bf622}
 .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .w{padding-block:28px 22px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between}
-.hero h1{font-size:clamp(32px,5.4vw,52px);max-width:15ch}
+.hero .w{padding-block:20px 16px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between}
+.hero h1{font-size:clamp(28px,5.4vw,46px);max-width:15ch}
 .hero p{margin:0;max-width:44ch;font-size:17px;color:var(--mute)}
 .hero strong{display:block;font-size:19px;color:var(--ink)}
 .bandeau{background:var(--grad);color:#fff;font-size:14px;font-weight:600;text-align:center;padding:9px 16px}
 .bandeau a{color:#fff;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-.hgo{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hgo{display:flex;gap:10px;flex-wrap:wrap}#vueCreer .plusb{display:none}#vueCreer .micw>textarea{padding-right:62px!important}#vueCreer .mict{right:62px}
+.gestes+.geste+.stat+.row{margin-top:12px}
 .hgo .b1{font-size:17px;padding:14px 22px}
-.etapes{display:block!important;margin-left:0!important;overflow:visible!important;position:sticky;top:72px;z-index:4;background:#fff;border:1px solid var(--line);border-radius:20px;padding:10px 12px;margin-bottom:16px;box-shadow:0 10px 30px -18px #2f3a7a55}
-.etapes ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.etapes{display:block!important;margin-left:0!important;overflow:visible!important;background:#fff;border:1px solid var(--line);border-radius:20px;padding:10px 12px;margin-bottom:16px;box-shadow:0 10px 30px -18px #2f3a7a55}
+.etapes ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .etapes button{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:4px 2px;min-height:48px;font-size:12px;font-weight:600;color:var(--mute);line-height:1.15;text-align:center}
 .etapes .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);font-size:14px;color:var(--mute);transition:.3s}
 .etapes li.on .n{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 0 0 4px #7c5cff33,0 0 16px #00c2ff99}
 .etapes li.on button{color:var(--ink)}
 .etapes li.ok .n{background:#16b364;border-color:#16b364;color:#fff}
 .etapes li.ok button{color:#16794a}
-.etapes .hint{margin:8px 2px 0;font-size:14px;font-weight:600;text-align:center;color:var(--ink)}
-.etapes .hint b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.glow{position:relative;z-index:3;outline:3px solid #7c5cff;outline-offset:4px;animation:glw 1.5s ease-in-out 3}
-@keyframes glw{0%,100%{box-shadow:0 0 0 0 #7c5cff99,0 0 16px 4px #00c2ff55}50%{box-shadow:0 0 0 10px #7c5cff00,0 0 36px 14px #00c2ffaa}}
-#wiz .sheet{max-width:480px}
-.wdots{display:flex;gap:6px;justify-content:center;margin:0 0 12px}
-.wdots i{width:28px;height:6px;border-radius:9px;background:var(--line)}.wdots i.on{background:var(--grad)}
-.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.wgrid button{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px;padding:8px}
-.wgrid button.sel{border-color:#7c5cff;background:#f2efff;box-shadow:0 0 0 3px #7c5cff33}
-.wnav{display:flex;gap:8px;margin-top:16px}.wnav>*{flex:1}
+.large{max-width:680px;margin:0 auto}
+.large h2{font-size:clamp(24px,6vw,32px);margin-bottom:6px}
+.lbl{font-size:14px;font-weight:600;margin:16px 0 6px}
+.choix{display:flex;gap:8px;flex-wrap:wrap}
+.choix button,.geste .ch button{background:#fff;border:1.5px solid var(--line);padding:9px 15px;font-size:15px}
+.choix button[aria-pressed=true],.geste .ch button.on{border-color:#5b5bf6;background:#eef0ff;color:#3b3fd8;box-shadow:0 0 0 1px #5b5bf6}
+.grand{width:100%;min-height:56px;font-size:18px;margin-top:20px}
+.mesv{display:flex;gap:8px;overflow-x:auto}.mesv:not(:empty){margin-top:10px}
+.mesv span{position:relative;flex:none;width:64px;height:84px;border-radius:12px;overflow:hidden;background:#0b1020}
+.mesv canvas{width:100%;height:100%;border-radius:0}
+.mesv button{position:absolute;right:2px;top:2px;width:28px;height:28px;min-height:0;padding:0;background:#0b1020cc;color:#fff;display:grid;place-items:center;font-size:12px}
+.compris{background:#eef0ff;border-radius:16px;padding:12px 14px;margin:10px 0 0}
+.avance{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px;font-weight:600}
+.avance li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;color:var(--mute)}
+.avance li::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:#fff}
+.avance li.on{color:var(--ink)}.avance li.on::before{border-color:#5b5bf6;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 12px #5b5bf6}
+.avance li.ok{color:#16794a}.avance li.ok::before{content:"✓";display:grid;place-items:center;background:#16b364;border-color:#16b364;color:#fff;font-size:13px}
+.gestes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.gestes button{display:grid;justify-items:center;gap:4px;border-radius:16px;background:var(--bg);border:1px solid var(--line);padding:12px 4px;font-size:14px}
+.gestes button[aria-pressed=true]{border-color:#5b5bf6;background:#eef0ff;color:#3b3fd8}
+.gestes .ic{width:24px;height:24px}
+.geste{margin-top:12px}.geste .ch{display:flex;flex-wrap:wrap;gap:8px}.geste .b3{width:100%;margin-top:10px}
+#studio .stat:empty{display:none}
+body[data-vue=travail] :is(.hero,#exemples,#tendances,#biblio,#plusOutils,#dons,.bandeau),body[data-vue=resultat] :is(.hero,#exemples,#tendances,.bandeau){display:none}
 .askc{background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:2px solid transparent;border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:var(--glow)}
 .askc h3{font-size:19px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
 .ic,.fse .ic{width:1.3em;height:1.3em;display:inline-block;vertical-align:-.28em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -98,9 +112,8 @@ nav a.don{background:var(--grad);color:#fff;border-radius:999px;padding-inline:1
 .askLog .c{justify-self:start;background:#f2efff;border-radius:16px 16px 16px 4px;padding:10px 12px;max-width:94%;font-size:14px}
 .askLog .c a{display:inline-block;margin:6px 6px 0 0;padding:7px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#3b3fd8;font-weight:600;text-decoration:none;font-size:13px}
 #studio{padding-block:24px 40px}
-.st{display:grid;gap:22px;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,340px);align-items:start}
-@media(max-width:1050px){.st{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pv{grid-row:1/3;grid-column:2}}
-@media(max-width:700px){.st{grid-template-columns:minmax(0,1fr)}.pv{grid-row:auto;grid-column:auto;position:static}}
+.st{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;max-width:980px;margin:0 auto}
+@media(max-width:700px){.st{grid-template-columns:minmax(0,1fr)}.pv{position:static}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 1px 2px #0b10200a,0 12px 32px -18px #2f3a7a33}
 .panel h3{font-size:19px;margin-bottom:4px}
 .plus{border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-top:14px}
@@ -272,7 +285,7 @@ footer a{color:inherit}
 .fseRu b{position:absolute;top:10px;width:3px;height:3px;border-radius:50%;background:#ffffff60;transform:translateX(-50%)}
 .fseTr{position:absolute;left:0;height:0}
 .fseBl{position:absolute;top:0;border-radius:8px;overflow:hidden;display:flex;align-items:center;gap:6px;padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap;border:2px solid transparent;cursor:pointer;color:#fff}
-.fseBl.clip{height:62px;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-shadow:0 1px 3px #0009;white-space:normal;line-height:1.2}
+.fseBl.clip{background-size:auto 100%!important;background-position:0 0!important;height:62px;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-shadow:0 1px 3px #0009;white-space:normal;line-height:1.2}
 .fseBl.clip em{font-style:normal;font-size:20px;line-height:1}
 .fseBl.clip span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fseBl.on{border-color:#fff;box-shadow:0 0 0 1px #000}
@@ -354,54 +367,41 @@ body.fsOn{overflow:hidden}
 </div></header>
 <div class="bandeau">Klip-IA est 100 % gratuit (inscription gratuite) : nous comptons sur vos dons pour améliorer le site. <a href="#dons">Faire un don</a></div>
 <section class="hero"><div class="w">
-<div><span class="ai"><i></i>Propulsé par l'IA · 100 % gratuit</span><h1>Votre vidéo, écrite et montée par <em>l'IA</em></h1></div>
-<p><strong>Tous vos projets sont gratuits. Vos dons font grandir Klip-IA.</strong>Choisissez votre métier ou décrivez votre idée : scénario, vrais clips filmés, sous-titres, musique et hashtags en quelques secondes.</p>
-<div class="hgo"><button class="b1" id="wizBtn"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg> Créer ma première vidéo</button><button class="b3" id="pvBtn" type="button" style="padding:12px 18px;color:var(--ink)"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Mes projets</button></div>
+<div><h1>Votre vidéo, montée par <em>l'IA</em></h1></div>
+<p>Décrivez-la avec vos mots, Klip-IA fait le reste. Gratuit.</p>
+<div class="hgo"><button class="b3" id="pvBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Mes projets</button></div>
 </div></section>
-<section id="exemples" class="w">
-<div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between"><h2>KLIP-IA CATÉGORIES</h2><span class="note">Touchez une catégorie : l'IA crée votre vidéo avec de vrais clips filmés.</span></div>
-<div class="kcats" id="exs"></div>
-<p class="note" id="catCred" style="margin:0"></p>
-</section>
 <section id="studio" class="w">
 <nav class="etapes" id="etapes" aria-label="Étapes de création">
  <ol>
-  <li><button data-k="0"><span class="n">1</span>Idée</button></li>
-  <li><button data-k="1"><span class="n">2</span>Vidéo IA</button></li>
-  <li><button data-k="2"><span class="n">3</span>Regarder</button></li>
-  <li><button data-k="3"><span class="n">4</span>Enregistrer</button></li>
+  <li><button data-v="creer"><span class="n">1</span>Décrire</button></li>
+  <li><button data-v="travail" disabled><span class="n">2</span>L'IA crée</button></li>
+  <li><button data-v="resultat" disabled><span class="n">3</span>Modifier et enregistrer</button></li>
  </ol>
- <p class="hint" id="eHint" role="status"></p>
 </nav>
-<div class="st">
- <div class="panel">
-  <h3>1. Votre idée</h3>
+<div id="vueCreer" class="panel large">
+  <h2>Quelle vidéo voulez-vous ?</h2>
   <p class="note" id="aiState">IA prête.</p>
-  <label style="display:none">Modèles par métier</label>
   <div class="chips" id="tpl" style="display:none" role="group" aria-label="Modèles par métier"></div>
-  <label for="sujet">Sujet de la vidéo</label>
-  <textarea id="sujet" rows="3" placeholder="Ex. 3 astuces pour économiser sur ses courses"></textarea>
-  <label class="chk"><input type="checkbox" id="clipsOn" checked> Vrais clips, photos, musiques et sons téléchargés automatiquement</label>
-  <label class="chk" style="margin-top:0"><input type="checkbox" id="voixOn" checked> Voix off IA automatique</label>
-  <p style="margin:10px 0 0"><button class="b1" id="gen" style="width:100%">Générer avec l'IA</button></p>
-  <p class="stat" id="genStat" role="status"></p>
-  <button class="b3" id="addPh" style="width:100%;margin-top:8px"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Ajouter mes photos et vidéos (elles se placent toutes seules)</button>
+  <label for="sujet">Décrivez-la comme à un ami : qui, quoi, où, quelle ambiance</label>
+  <textarea id="sujet" rows="4" placeholder="Ex. Présente ma boutique de robes à Paris : des femmes qui marchent en ville, les tissus de près, ambiance chic, musique douce"></textarea>
+  <button class="b3" id="addPh" type="button" style="width:100%;margin-top:10px"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Ajouter mes photos et vidéos</button>
   <input type="file" id="medMulti" accept="image/*,video/*" multiple hidden>
+  <div class="mesv" id="mesv" aria-live="polite"></div>
+  <p class="lbl" id="lVoix">Voix</p>
+  <div class="choix" id="chVoix" role="group" aria-labelledby="lVoix"><button data-v="auto">Au choix de l'IA</button><button data-v="f">Femme</button><button data-v="h">Homme</button><button data-v="non">Sans voix</button></div>
+  <p class="lbl" id="lDuree">Durée</p>
+  <div class="choix" id="chDuree" role="group" aria-labelledby="lDuree"><button data-v="15">15 s</button><button data-v="30">30 s</button><button data-v="60">1 min</button></div>
+  <p class="lbl" id="lFormat">Pour</p>
+  <div class="choix" id="chFormat" role="group" aria-labelledby="lFormat"><button data-v="916">TikTok, Reels</button><button data-v="169">YouTube</button><button data-v="11">Carré</button></div>
+  <button class="b1 grand" id="gen"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg> Créer ma vidéo</button>
   <details class="plus" id="plusOpt"><summary>Plus d'options</summary>
-  <p class="note" style="margin:0">Ton, durée, format, langue, traduction et nom de votre entreprise.</p>
+  <p class="note" style="margin:0">Langue, ambiance et nom de votre entreprise.</p>
   <div class="row">
-   <div><label for="ton">Ton</label><select id="ton"><option>Dynamique</option><option>Drôle</option><option>Inspirant</option><option>Pédagogique</option><option>Luxe</option><option>Émouvant</option></select></div>
-   <div><label for="duree">Durée</label><select id="duree"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></div>
-  </div>
-  <div class="row">
-   <div><label for="format">Format</label><select id="format"><option value="916">Vertical 9:16 (TikTok, Reels)</option><option value="11">Carré 1:1</option><option value="169">Paysage 16:9 (YouTube)</option></select></div>
+   <div><label for="ton">Ambiance</label><select id="ton"><option value="Selon la demande">Selon ma demande</option><option>Dynamique</option><option>Drôle</option><option>Inspirant</option><option>Pédagogique</option><option>Luxe</option><option>Émouvant</option></select></div>
    <div><label for="langue">Langue</label><select id="langue"><option>Français</option><option>English</option><option>Español</option><option>العربية</option><option>Deutsch</option><option>Italiano</option><option>Português</option></select></div>
   </div>
-  <label for="lcible">Décliner la vidéo dans une autre langue</label>
-  <div class="row" style="flex-wrap:nowrap">
-   <select id="lcible"><option>English</option><option>Español</option><option>العربية</option><option>Deutsch</option><option>Italiano</option><option>Português</option><option>Français</option></select>
-   <button class="b2" id="trad" style="flex:none">Traduire</button>
-  </div>
+  <div hidden><select id="duree" aria-label="Durée"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select><select id="format" aria-label="Format"><option value="916">Vertical 9:16 (TikTok, Reels)</option><option value="11">Carré 1:1</option><option value="169">Paysage 16:9 (YouTube)</option></select><input type="checkbox" id="clipsOn" checked aria-label="Vrais clips"><input type="checkbox" id="voixOn" checked aria-label="Voix off"></div>
   <h3 style="margin-top:20px">Ma marque</h3>
   <p class="note" style="margin:2px 0 0">Ouverture et fin animées avec votre nom, sur toutes vos vidéos.</p>
   <label for="bNom">Nom de votre entreprise</label>
@@ -410,26 +410,25 @@ body.fsOn{overflow:hidden}
   <input type="text" id="bCompte" placeholder="Ex. @salonlina">
   <label class="chk"><input type="checkbox" id="bOn"> Ajouter l'ouverture et la fin</label>
   </details>
-  <h3 style="margin-top:18px;scroll-margin-top:90px" id="mesprojets">Mes projets</h3>
-  <p class="note" style="margin:2px 0 8px">Gardés sur cet appareil. Les clips se rechargent tout seuls ; vos propres photos et voix sont à rajouter.</p>
-  <div class="row">
-   <button class="b1" id="pSave">Enregistrer ce projet</button>
-   <button class="b3" id="pNew" style="flex:none">Nouveau</button>
-  </div>
-  <div id="pList" style="margin-top:10px"></div>
- </div>
+</div>
+<div id="vueTravail" class="panel large" hidden>
+  <h2>L'IA crée votre vidéo</h2>
+  <p class="compris" id="compris" hidden></p>
+  <ul class="avance" id="avance"></ul>
+  <p class="note" style="margin:12px 0 0">Gardez cette page ouverte. Cela prend en général une à deux minutes.</p>
+</div>
+<p class="stat" id="genStat" role="status"></p>
+<div id="vueResultat" hidden>
+<div class="st">
  <div class="pv">
   <div class="phone" id="phone"><canvas id="cv" width="720" height="1280" aria-label="Aperçu de la vidéo"></canvas></div>
   <div class="bar"><i id="prog"></i></div>
   <div class="ctl">
    <button class="b2" id="play">Lecture</button>
-   <button class="b3" id="vir">Note virale</button>
    <button class="b3" id="undo" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg> Annuler</button>
-   <button class="b1" id="exp">Exporter la vidéo</button>
-   <button class="b3" id="newP">＋ Nouveau projet</button>
   </div>
+  <button class="b1 grand" id="exp" style="max-width:330px">Enregistrer la vidéo</button>
   <p class="stat" id="expStat" role="status"></p>
-  <div class="box" id="viral" hidden></div>
   <div class="box" id="out" hidden></div>
   <div class="modal" id="choix" hidden role="dialog" aria-modal="true" aria-labelledby="choixT">
    <div class="sheet">
@@ -447,8 +446,26 @@ body.fsOn{overflow:hidden}
    </div>
   </div>
  </div>
+ <div>
+ <div class="askc" id="askBox" style="margin:0 0 14px">
+ <h3><i><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg></i> Que faut-il changer ?</h3>
+ <p class="note" style="margin:0 0 8px">Dites-le avec vos mots, l'IA modifie la vidéo.</p>
+ <textarea id="askQ" placeholder="Ex. Mets la mer au début et une musique plus calme"></textarea>
+ <div class="askx" id="askX"><button>Plus dynamique</button><button>Change la scène 2</button><button>Ajoute « Ouvert 7j/7 » à la fin</button><button>Une voix plus joyeuse</button></div>
+ <p style="margin:10px 0 0"><button class="b1" id="askGo" style="width:100%">Modifier la vidéo</button></p>
+ <p class="stat" id="askStat" role="status"></p>
+ <div class="askLog" id="askLog" aria-live="polite"></div>
+</div>
  <div class="panel">
-  <details class="plus" id="plusMontage"><summary>Modifier les scènes et le son</summary>
+  <h3>Retoucher en un geste</h3>
+  <div class="gestes" id="gestes" role="group" aria-label="Retoucher"><button data-g="style"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg>Style</button><button data-g="images"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg>Images</button><button data-g="voix"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>Voix</button><button data-g="musique"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg>Musique</button><button data-g="textes"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>Textes</button><button data-g="montage"><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg>Montage</button></div>
+  <div class="geste" id="geste" hidden></div>
+  <p class="stat" id="gesteStat" role="status"></p>
+  <div class="row">
+   <button class="b3" id="pSave">Garder ce projet</button>
+   <button class="b3" id="newP">Nouvelle vidéo</button><button id="pNew" hidden>Nouveau</button>
+  </div>
+  <details class="plus" id="plusMontage"><summary>Réglages scène par scène</summary>
   <h3 style="margin-top:10px">Scènes et montage</h3>
   <p class="note">Texte, durée, couleur, vrai clip, image IA, filtre, effet sonore, ou votre photo ou vidéo pour chaque scène.</p>
   <label for="stSel">Style des sous-titres</label>
@@ -465,7 +482,7 @@ body.fsOn{overflow:hidden}
   <p class="note" id="musName">Musiques créées par Klip-IA, libres de droits, incluses dans l'export.</p>
   <label for="voixType">Voix off IA</label>
   <div class="row" style="flex-wrap:nowrap">
-   <select id="voixType" class="mini" style="flex:1"><option value="coral">Femme chaleureuse</option><option value="nova">Femme dynamique</option><option value="shimmer">Femme douce</option><option value="ash">Homme posé</option><option value="onyx">Homme grave</option><option value="echo">Homme jeune</option></select>
+   <select id="voixType" class="mini" style="flex:1"><option value="marin">Femme naturelle</option><option value="coral">Femme chaleureuse</option><option value="shimmer">Femme douce</option><option value="sage">Femme posée</option><option value="nova">Femme dynamique</option><option value="cedar">Homme chaleureux</option><option value="ash">Homme posé</option><option value="onyx">Homme grave</option><option value="echo">Homme jeune</option><option value="verse">Homme dynamique</option></select>
    <button class="b1" id="voixIA" style="flex:none;min-height:38px;padding:6px 14px;font-size:14px"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> Créer la voix</button>
   </div>
   <label>Ou votre propre voix</label>
@@ -477,7 +494,7 @@ body.fsOn{overflow:hidden}
   <p class="note" id="voiceName">Enregistrez-vous avec l'app Dictaphone de votre téléphone en lisant le texte ci-dessous, puis ajoutez le fichier : votre voix sera dans la vidéo.</p>
   <p id="voText" style="margin:0;font-size:15px"></p>
   </details>
-  <h3 style="margin-top:18px">2. Publication</h3>
+  <details class="plus" id="plusPub"><summary>Texte et hashtags à publier</summary>
   <label>Description</label>
   <p id="desc" style="margin:0"></p>
   <label>Hashtags</label>
@@ -485,17 +502,28 @@ body.fsOn{overflow:hidden}
   <p class="note" id="musique"></p>
   <p class="note" id="credits"></p>
   <button class="mini" id="cpy" style="margin-top:10px">Copier description et hashtags</button>
+  </details>
+  <details class="plus"><summary>Traduire, noter, mes projets</summary>
+  <label for="lcible">Décliner la vidéo dans une autre langue</label>
+  <div class="row" style="flex-wrap:nowrap">
+   <select id="lcible"><option>English</option><option>Español</option><option>العربية</option><option>Deutsch</option><option>Italiano</option><option>Português</option><option>Français</option></select>
+   <button class="b2" id="trad" style="flex:none">Traduire</button>
+  </div>
+  <button class="b3" id="vir" style="width:100%;margin-top:12px">Note virale</button>
+  <div class="box" id="viral" style="max-width:none;margin-top:10px" hidden></div>
+  <h3 style="margin-top:18px;scroll-margin-top:90px" id="mesprojets">Mes projets</h3>
+  <p class="note" style="margin:2px 0 8px">Gardés sur cet appareil. Les clips se rechargent tout seuls ; vos propres photos et voix sont à rajouter.</p>
+  <div id="pList" style="margin-top:10px"></div>
+  </details>
+ </div>
  </div>
 </div>
-<div class="askc" id="askBox" style="margin-top:18px">
- <h3><i><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg></i> Changer la vidéo avec l'IA</h3>
- <p class="note" style="margin:0 0 8px">Écrivez ou dites ce que vous voulez changer, avec vos mots. L'IA le fait pour vous.</p>
- <textarea id="askQ" placeholder="Ex. Ajoute une scène avec nos horaires, mets une musique calme et un clip de boulanger"></textarea>
- <div class="askx" id="askX"><button>Mets un vrai clip de boulanger qui sort le pain du four</button><button>Mets une musique plus dynamique et des transitions flash</button><button>Mets une vraie photo de croissants dorés</button><button>Ajoute une scène « Ouvert 7j/7 »</button><button>Passe tout en couleurs dorées</button></div>
- <p style="margin:10px 0 0"><button class="b1" id="askGo" style="width:100%">Envoyer à l'IA</button></p>
- <p class="stat" id="askStat" role="status"></p>
- <div class="askLog" id="askLog" aria-live="polite"></div>
 </div>
+</section>
+<section id="exemples" class="w">
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between"><h2>Ou partez d'un exemple</h2><span class="note">Touchez une image : la vidéo se crée toute seule.</span></div>
+<div class="kcats" id="exs"></div>
+<p class="note" id="catCred" style="margin:0"></p>
 </section>
 <section id="tendances" class="w">
 <h2>Pas d'idée ? On vous aide</h2>
@@ -594,32 +622,6 @@ body.fsOn{overflow:hidden}
 </ul>
 </details>
 </section>
-<div class="modal" id="wiz" hidden role="dialog" aria-modal="true" aria-labelledby="wizT">
- <div class="sheet">
-  <div class="wdots"><i></i><i></i><i></i></div>
-  <div data-w="0">
-   <h3 id="wizT">Étape 1 sur 3 : votre projet</h3>
-   <p class="note">Touchez votre métier, ou écrivez votre idée.</p>
-   <div class="wgrid" id="wMet"></div>
-   <label for="wIdee">Ou décrivez votre idée</label>
-   <input type="text" id="wIdee" placeholder="Ex. Ma boulangerie fête ses 10 ans">
-  </div>
-  <div data-w="1" hidden>
-   <h3>Étape 2 sur 3 : le style</h3>
-   <p class="note">Quelle ambiance ?</p>
-   <div class="wgrid" id="wTon"><button data-v="Dynamique"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> Dynamique</button><button data-v="Drôle"><svg class="ic" aria-hidden="true"><use href="#i-smile"/></svg> Drôle</button><button data-v="Inspirant"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg> Inspirant</button><button data-v="Émouvant"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg> Émouvant</button><button data-v="Luxe"><svg class="ic" aria-hidden="true"><use href="#i-gem"/></svg> Luxe</button><button data-v="Pédagogique"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg> Pédagogique</button></div>
-   <p class="note" style="margin-top:14px">Où allez-vous la publier ?</p>
-   <div class="wgrid" id="wFmt"><button data-v="916"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg> TikTok, Reels</button><button data-v="169"><svg class="ic" aria-hidden="true"><use href="#i-screen"/></svg> YouTube</button></div>
-  </div>
-  <div data-w="2" hidden>
-   <h3>Étape 3 sur 3 : c'est parti</h3>
-   <p class="note" id="wRecap"></p>
-   <p class="note">L'IA écrit le scénario, choisit de vrais clips filmés, les sous-titres et la musique. Ensuite, suivez le cadre lumineux : il vous montre toujours où toucher.</p>
-  </div>
-  <p class="stat" id="wErr" role="status"></p>
-  <div class="wnav"><button class="b3" id="wBack">Retour</button><button class="b1" id="wNext">Suivant</button></div>
- </div>
-</div>
 <div class="pv" id="pvM" hidden role="dialog" aria-modal="true" aria-labelledby="pvT">
  <div class="pvh"><h2 id="pvT"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Mes projets</h2><button class="b1" id="pvNew" type="button" style="min-height:40px;padding:8px 14px;font-size:14px">＋ Nouveau</button><button class="b3" id="pvX" type="button" aria-label="Fermer" style="min-height:40px;padding:8px 14px"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
  <p class="note" style="max-width:1100px;margin:10px auto 0;padding:0 16px;line-height:1.4">Vos projets enregistrés sur cet appareil, du plus récent au plus ancien. Touchez un projet pour l'ouvrir.</p>
@@ -733,6 +735,53 @@ const sample = Object.assign((p, o) => callAI(p, o), {
 });
 // Voix de lecture : synthèse vocale du navigateur
 const tts = "speechSynthesis" in window ? {speak: async txt => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); const lg = {"English":"en-US","Español":"es-ES","العربية":"ar-SA","Deutsch":"de-DE","Italiano":"it-IT","Português":"pt-PT"}[$("langue").value] || "fr-FR"; u.lang = lg; speechSynthesis.speak(u) }} : null;
+
+// ===== Styles de montage : transitions, mouvements, couleurs et sons cohérents entre eux =====
+const STYLES = {
+  naturel:   {nom: "Naturel", plan: 2.8, trans: ["fondu", "fondu", "glisse"], mv: ["avance", "droite", "recule", "gauche"], filtre: "aucun", fx: ["aucun"], sons: ["aucun", "aucun", "whoosh"], anim: "monte"},
+  energique: {nom: "Énergique", plan: 1.9, trans: ["zoom", "pousse", "flash", "glisse", "tourne"], mv: ["avance", "gauche", "recule", "droite", "haut"], filtre: "contraste", fx: ["aucun", "zoomcoup", "aucun", "aucun"], sons: ["whoosh", "aucun", "pop"], anim: "rebond"},
+  cinema:    {nom: "Cinéma", plan: 3.2, trans: ["fondu", "noir", "fondu"], mv: ["avance", "gauche", "recule", "droite"], filtre: "tealo", fx: ["bandes"], sons: ["aucun", "aucun", "aucun", "boum"], anim: "fondu"},
+  chic:      {nom: "Chic", plan: 2.5, trans: ["fondu", "rideau", "blanc", "fondu"], mv: ["recule", "gauche", "avance", "haut"], filtre: "fade", fx: ["aucun"], sons: ["aucun"], anim: "fondu"},
+  doux:      {nom: "Doux", plan: 3, trans: ["fondu", "cercle", "fondu"], mv: ["avance", "droite", "recule"], filtre: "chaud", fx: ["aucun", "aucun", "lumiere"], sons: ["aucun"], anim: "monte"},
+  retro:     {nom: "Rétro", plan: 2.2, trans: ["glitch", "flash", "glitch", "pousse"], mv: ["avance", "droite", "recule"], filtre: "vintage", fx: ["vhs", "aucun", "grain"], sons: ["clic", "aucun"], anim: "pop"}
+};
+function appliquerStyle(k){
+  const y = STYLES[k] ? k : "naturel", m = STYLES[y], de = (l, i) => l[i % l.length]; S.montage = y;
+  S.scenes.filter(x => !x.kind).forEach((x, i) => { x.trans = de(m.trans, i); x.mv = de(m.mv, i); x.filtre = m.filtre; x.fx = de(m.fx, i); x.anim = m.anim; x.son = i ? de(m.sons, i) : "aucun" });
+}
+// Chaque idée de l'IA devient un ou plusieurs plans courts, comme dans un vrai montage
+function developper(l, sec, k){
+  const m = STYLES[k] || STYLES.naturel, brut = l.reduce((a, x) => a + (+x.duree || 3), 0) || 1, max = sec <= 15 ? 8 : sec <= 30 ? 12 : 16, out = [];
+  l.forEach((x, i) => {
+    const vis = [...new Set((Array.isArray(x.visuels) ? x.visuels : [x.visuel || x.texte]).map(v => String(v || "").trim()).filter(Boolean))].slice(0, 3), d = (+x.duree || 3) / brut * sec;
+    const n = Math.max(1, Math.min(vis.length || 1, Math.round(d / m.plan), max - out.length - (l.length - 1 - i))), mots = String(x.texte || "").split(/\s+/).filter(Boolean), par = Math.ceil(mots.length / n), poids = Math.max(4, String(x.dit || "").length || d * 14);
+    for (let j = 0; j < n; j++) out.push({grp: i + 1, texte: mots.slice(j * par, (j + 1) * par).join(" "), gros: j ? "" : String(x.gros || ""), visuel: vis[j] || "", duree: d / n, poids: poids / n, couleurs: x.couleurs, fond: x.fond || "uni", off: .4});
+  });
+  return out;
+}
+// Répartit les photos et vidéos du client dans tout le montage, entre les clips filmés, au lieu de les aligner au début
+function repartir(liste){
+  if (!liste.length) return; const reg = () => S.scenes.filter(x => !x.kind), vise = Math.min(20, Math.ceil(liste.length / .6));
+  while (reg().length < Math.max(vise, liste.length)){ const x = reg().reduce((a, b) => (b.poids || b.duree) > (a.poids || a.duree) ? b : a), c = {...x, id: rid(), gros: "", texte: "", clip: null}; x.poids = c.poids = (x.poids || x.duree * 14) / 2; x.duree = c.duree = Math.max(.5, x.duree / 2); S.scenes.splice(S.scenes.indexOf(x) + 1, 0, c) }
+  const l = reg(), n = l.length; liste.forEach((m, i) => { const x = l[Math.floor(i * n / liste.length)]; delete x.clip; x.off = 0; media[x.id] = m; m.vu = true });
+}
+// Temps forts de la musique (secondes depuis le début de l'extrait)
+function temps(buf, o, len){
+  if (!buf) return []; const sr = buf.sampleRate, hop = 512, a = Math.floor(o * sr), n = Math.floor(Math.min(len, buf.duration - o) * sr / hop), ch = buf.getChannelData(0), fl = new Float32Array(Math.max(0, n)); let av = 0;
+  for (let i = 0; i < n; i++){ let e = 0; for (let k = 0; k < hop; k += 4){ const v = ch[a + i * hop + k] || 0; e += v * v } e = Math.log1p(e * 40); fl[i] = Math.max(0, e - av); av = e }
+  const im = sr / hop; let best = 0, lag = 0; if (n < im * 3) return [];
+  for (let L = Math.floor(im * 60 / 160); L <= im * 60 / 75; L++){ let c = 0; for (let i = 0; i + L < n; i++) c += fl[i] * fl[i + L]; c /= n - L; if (c > best){ best = c; lag = L } }
+  if (!lag) return []; let ph = 0, bp = -1; for (let q = 0; q < lag; q++){ let c = 0; for (let i = q; i < n; i += lag) c += fl[i] + .5 * (fl[i + 1] || 0); if (c > bp){ bp = c; ph = q } }
+  const out = []; for (let i = ph; i < n; i += lag) out.push(i / im); return out;
+}
+// Cale les plans sur la voix, puis sur le rythme de la musique
+function calerDurees(){
+  const reg = S.scenes.filter(x => !x.kind); if (!reg.length || !reg.every(x => x.poids > 0)) return false;
+  const intro = S.scenes[0].kind ? +S.scenes[0].duree : 0, vise = Math.max(reg.length * .7, voiceBuf ? voiceBuf.duration + .8 - intro : +S.sec || reg.reduce((a, x) => a + x.duree, 0)), tot = reg.reduce((a, x) => a + x.poids, 0);
+  const bt = $("musSel").value === "web" && musBuf ? temps(musBuf, +S.musOff || 0, intro + vise + 1) : [], tol = voiceBuf ? .25 : .6; let ac0 = 0, av = 0;
+  reg.forEach((x, i) => { ac0 += x.poids / tot * vise; let f = ac0; if (i < reg.length - 1 && bt.length){ const b = bt.reduce((a, c) => Math.abs(c - intro - f) < Math.abs(a - intro - f) ? c : a) - intro; if (Math.abs(b - f) <= tol && b - av >= .7) f = b } f = Math.max(f, av + .6); x.duree = Math.min(15, Math.round((f - av) * 100) / 100); av = f });
+  return true;
+}
 
 // ===== Vrais médias (Pixabay, Pexels, musiques et sons libres via le serveur) =====
 const oriNow = () => $("format").value === "169" ? "landscape" : $("format").value === "11" ? "square" : "portrait";
@@ -855,9 +904,6 @@ async function sonsWeb(){
 }
 
 const PAL = [["#2f6bff","#7c5cff"],["#7c5cff","#00c2ff"],["#0b1020","#5b5bf6"],["#ff4fd8","#7c5cff"],["#00c2ff","#2f6bff"],["#0ea5a4","#2f6bff"],["#ffb02e","#ff4fd8"],["#111827","#00c2ff"]];
-const EMO_K = [[/coiff|cheveu|balayage|coupe/,"✂️"],[/restau|plat|cuisine|chef|recette|manger/,"🍽️"],[/boulang|pain|croissant|viennois/,"🥐"],[/gâteau|anniv|fête|10 ans|ans\b/,"🎉"],[/immo|appart|maison|visite/,"🏠"],[/chantier|rénov|artisan|travaux/,"🛠️"],[/sport|coach|muscu|fitness/,"💪"],[/mode|robe|vêtement|boutique/,"👗"],[/beauté|esthé|soin|ongle|maquill/,"💅"],[/argent|économ|prix|€|promo|offert|gratuit/,"💰"],[/astuce|idée|conseil/,"💡"],[/abonne|suivez|follow/,"🔔"],[/commentaire|dites/,"💬"],[/enregistre|garde/,"📌"],[/résultat|surpren|wow/,"🤩"],[/temps|heure|vite|rapide/,"⏱️"],[/ia\b|intelligence|robot/,"🤖"],[/vidéo|film|montage/,"🎬"],[/voix|musique|son/,"🎵"]];
-const EMO_DEF = ["✨","🔥","🚀","👉","🎯","⭐","💥","🙌"];
-function emoFor(t, i){ t = String(t || "").toLowerCase(); for (const [r, e] of EMO_K) if (r.test(t)) return e; return EMO_DEF[i % EMO_DEF.length] }
 const TRANS = [["fondu","Fondu"],["glisse","Glissé"],["zoom","Zoom"],["flash","Flash"],["noir","Fondu au noir"],["monte","Glisse vers le haut"],["rideau","Rideau"],["cercle","Cercle"],["tourne","Rotation"],["pousse","Poussée"],["dezoom","Dézoom"],["volet","Volet vertical"],["glitch","Glitch"],["blanc","Fondu au blanc"],["losange","Losange"],["stores","Stores"],["coin","Coin"],["descend","Glisse vers le bas"]];
 const ANIMS = ["pop","rebond","monte"], ANIMS_PLUS = ["fondu","gauche","tourne","geant","chute"];
 const ANIM_NOMS = {pop: "Pop", rebond: "Rebond", monte: "Monte", fondu: "Fondu", gauche: "Glisse", tourne: "Tourne", geant: "Géant", chute: "Chute"};
@@ -876,6 +922,7 @@ function loadIllu(sc){
 }
 const FONDS = [["bulles","Bulles"],["vagues","Vagues"],["confettis","Confettis"],["etoiles","Étoiles"],["cercles","Cercles"],["uni","Uni"]];
 const FILTRES = [["aucun","Sans filtre"],["nb","Noir et blanc"],["vintage","Vintage"],["chaud","Chaud"],["froid","Froid"],["cine","Ciné"],["sepia","Sépia"],["dore","Doré"],["rose","Rose"],["menthe","Menthe"],["nuit","Nuit"],["fade","Pastel"],["contraste","Contrasté"],["sombre","Sombre"],["tealo","Ciné bleu-orange"],["vhs","Rétro VHS"],["vignette","Vignette"],["soleil","Coucher de soleil"],["glace","Glacé"],["lilas","Lilas"]];
+const MVS = [["avance","Avance"],["droite","Vers la droite"],["recule","Recule"],["gauche","Vers la gauche"],["haut","Vers le haut"],["fixe","Fixe"]];
 const SONS = [["aucun","Sans son"],["whoosh","Whoosh"],["pop","Pop"],["ding","Ding"],["clic","Clic"],["boum","Boum"]];
 const isHex = c => /^#[0-9a-f]{6}$/i.test(c);
 const rid = () => Math.random().toString(36).slice(2, 9);
@@ -903,7 +950,7 @@ let pickFor = null, sel = -1;
 function localScript(sujet, sec){
   const n = sec <= 15 ? 4 : sec <= 30 ? 6 : 9, d = Math.round(sec / n * 10) / 10;
   const base = [`Vous ne connaissez pas encore ça ?`, sujet, `Astuce n°1 : commencez simplement`, `Astuce n°2 : soyez régulier`, `Astuce n°3 : partagez autour de vous`, `Le résultat va vous surprendre`, `Enregistrez cette vidéo`, `Abonnez-vous pour la suite`, `Dites-moi en commentaire !`];
-  return {titre: sujet, scenes: base.slice(0, n).map((t, i) => ({id: rid(), texte: t, duree: d, couleurs: PAL[i % PAL.length], fond: FONDS[i % 5][0], emoji: emoFor(t, i), trans: TRANS[i % 4][0], anim: ANIMS[i % 3]})),
+  return {titre: sujet, scenes: base.slice(0, n).map((t, i) => ({id: rid(), texte: t, duree: d, couleurs: PAL[i % PAL.length], fond: FONDS[i % 5][0], emoji: "", trans: TRANS[i % 4][0], anim: ANIMS[i % 3]})),
     voixoff: base.slice(0, n).join(". "), description: sujet + " : à tester dès aujourd'hui !", hashtags: ["#astuce","#tuto","#conseil","#bonplan","#creation"], musique: "Pop énergique", style: "aucun"};
 }
 
@@ -994,6 +1041,27 @@ function paintBrand(s, lt, d, W, H, fs){
   }
   cx.globalAlpha = a0;
 }
+// Fond flou sans filtre du navigateur (absent de Safari) : l'image est réduite puis agrandie
+const petit = document.createElement("canvas"); petit.width = 18; petit.height = 32;
+function fondFlou(el, iw, ih, W, H){
+  const g = petit.getContext("2d"), k = Math.max(18 / iw, 32 / ih); try { g.drawImage(el, (18 - iw * k) / 2, (32 - ih * k) / 2, iw * k, ih * k); cx.imageSmoothingQuality = "high"; cx.drawImage(petit, 1, 1, 16, 30, 0, 0, W, H) } catch(e){}
+  cx.fillStyle = "#0b102066"; cx.fillRect(0, 0, W, H);
+}
+// Grand titre animé, mot par mot
+function grosTitre(s, lt, d, W, H, bas){
+  const mots = String(s.gros || "").toUpperCase().split(/\s+/).filter(Boolean).slice(0, 7); if (!mots.length) return;
+  const st = S.montage || "naturel", fin = st === "chic" || st === "doux" || st === "cinema", a0 = cx.globalAlpha; let f = Math.min(W, H) * (fin ? .085 : .115);
+  const police = () => cx.font = fin ? `600 ${f}px "Space Grotesk", Inter, sans-serif` : `800 ${f}px Syne, Inter, sans-serif`; police();
+  const large = Math.max(...mots.map(w => cx.measureText(w).width)); if (large > W * .86){ f *= W * .86 / large; police() }
+  const li = wrap(mots, W * .86), lh = f * 1.12, y0 = H * (bas ? .72 : .2) - (li.length - 1) * lh / 2, sortie = Math.max(0, Math.min(1, (d - lt) / .25)); let k = 0;
+  cx.save(); cx.textAlign = "left"; cx.textBaseline = "middle";
+  li.forEach((l, n) => {
+    const w = cx.measureText(l).width, y = y0 + n * lh; let x = (W - w) / 2;
+    if (!fin && n === li.length - 1 && li.length > 1){ const p = ease((lt - .12 * k) / .35); cx.globalAlpha = a0 * sortie; cx.fillStyle = "#5b5bf6"; cx.beginPath(); rr(x - f * .22, y - f * .58, (w + f * .44) * p, f * 1.12, f * .16); cx.fill() }
+    l.split(" ").forEach(m => { const p = ease((lt - .12 * k++) / (fin ? .6 : .32)), mw = cx.measureText(m).width; cx.save(); cx.globalAlpha = a0 * p * sortie; cx.translate(x + mw / 2, y + (1 - p) * f * (fin ? .25 : .7)); const z = fin ? 1 : 1.35 - .35 * p; cx.scale(z, z); cx.shadowColor = "#000a"; cx.shadowBlur = f * .25; cx.fillStyle = "#fff"; cx.fillText(m, -mw / 2, 0); cx.restore(); x += mw + cx.measureText(" ").width });
+  });
+  cx.restore();
+}
 function paintScene(i, lt, d, alpha){
   const s = S.scenes[i]; if (!s) return;
   const W = cv.width, H = cv.height, c = (s.couleurs || PAL[0]);
@@ -1004,10 +1072,12 @@ function paintScene(i, lt, d, alpha){
   if (m){
     const el = m.el, iw = el.videoWidth || el.naturalWidth, ih = el.videoHeight || el.naturalHeight;
     if (iw && ih){
-      const zoom = 1 + 0.06 * (lt / d), r = Math.max(W / iw, H / ih) * zoom, w = iw * r, h = ih * r;
-      try { cx.drawImage(el, (W - w) / 2, (H - h) / 2, w, h) } catch(e){}
-      const sh = cx.createLinearGradient(0, H * .35, 0, H); sh.addColorStop(0, "#0000"); sh.addColorStop(1, "#000c");
-      cx.fillStyle = sh; cx.fillRect(0, 0, W, H);
+      const q = Math.max(0, Math.min(1, lt / d)), mv = s.mv || "avance", am = m.kind === "img" ? .16 : .07, z = mv === "fixe" ? 1 : mv === "recule" ? 1 + am * (1 - q) : mv === "avance" ? 1 + am * q : 1 + am;
+      const px = mv === "gauche" ? .5 - q : mv === "droite" ? q - .5 : 0, py = mv === "haut" ? .5 - q : 0, entier = s.cadre === "entier" || (s.cadre !== "plein" && !m.stock && (iw / ih) / (W / H) > 1.5);
+      const pose = r => { const w = iw * r, h = ih * r; try { cx.drawImage(el, (W - w) / 2 + px * Math.max(0, w - W) * .8, (H - h) / 2 + py * Math.max(0, h - H) * .8, w, h) } catch(e){} };
+      if (entier){ fondFlou(el, iw, ih, W, H); cx.save(); cx.shadowColor = "#0009"; cx.shadowBlur = W * .04; pose(Math.min(W / iw, H / ih) * (.94 + (z - 1) * .5)); cx.restore() }
+      else pose(Math.max(W / iw, H / ih) * z);
+      if ((S.style && S.style !== "aucun" && s.texte) || (s.gros && S.gros !== false)){ const sh = cx.createLinearGradient(0, H * .4, 0, H); sh.addColorStop(0, "#0000"); sh.addColorStop(1, "#000a"); cx.fillStyle = sh; cx.fillRect(0, 0, W, H) }
     }
   } else fond(s.fond || "bulles", W, H, lt);
   filtre(s.filtre, W, H);
@@ -1039,6 +1109,11 @@ function paintScene(i, lt, d, alpha){
     if (lt < .9){ const p = lt / .9, bx = -W * .5 + p * W * 2; const g3 = cx.createLinearGradient(bx - W * .25, 0, bx + W * .25, H * .3); g3.addColorStop(0, "#ffffff00"); g3.addColorStop(.5, "#ffffff40"); g3.addColorStop(1, "#ffffff00"); cx.globalAlpha = a0; cx.fillStyle = g3; cx.fillRect(0, 0, W, H) }
     cx.globalAlpha = a0; }
   const st = S.style || "classique", up = st === "majuscules";
+  if (S.gros !== false){
+    // Le titre reste affiché pendant tous les plans de la même idée
+    let a = i, z = i; if (!s.gros && s.grp){ while (a > 0 && !S.scenes[a].gros && S.scenes[a - 1].grp === s.grp) a-- }
+    const t = S.scenes[a]; if (t.gros){ while (t.grp && S.scenes[z + 1] && S.scenes[z + 1].grp === t.grp && !S.scenes[z + 1].gros) z++; const deb = startOf(a); grosTitre(t, lt + startOf(i) - deb, startOf(z + 1) - deb, W, H, st === "aucun") }
+  }
   if (st === "aucun"){ cx.font = `800 ${Math.round(fs * .3)}px Syne, sans-serif`; cx.textAlign = "right"; cx.fillStyle = "#ffffffcc"; cx.fillText("Klip-IA", W - fs * .5, H - fs * .5); cx.globalAlpha = 1; return }
   cx.font = `800 ${fs}px Syne, Inter, sans-serif`; cx.textBaseline = "middle";
   const words = String(s.texte || "").split(/\s+/).filter(Boolean).map(w => up ? w.toUpperCase() : w);
@@ -1087,7 +1162,7 @@ function paintScene(i, lt, d, alpha){
   });
   cx.shadowBlur = 0;
   const first = S.scenes.findIndex(x => !x.kind);
-  if (i === first && S.titre){
+  if (i === first && S.titre && !s.gros){
     cx.font = `600 ${Math.round(fs * .38)}px Inter, sans-serif`; cx.textAlign = "center";
     const t = S.titre.slice(0, 60), tw = Math.min(cx.measureText(t).width + fs * .8, W * .9);
     cx.fillStyle = "#000a"; cx.beginPath(); rr(W / 2 - tw / 2, H * .08, tw, fs * .75, fs * .37); cx.fill();
@@ -1207,7 +1282,12 @@ function draw(t){
   if (i !== sel){ sel = i; document.querySelectorAll(".sc").forEach((e, j) => e.classList.toggle("on", j === i)); syncVideos(i); if (playing) sfx(S.scenes[i].son) }
 }
 function syncVideos(i){
-  S.scenes.forEach((s, j) => { const m = media[s.id]; if (m && m.kind === "video"){ if (playing && (j === i || j === i + 1)){ if (j === i){ const o = +s.off || 0, du = m.el.duration || 0; m.el.currentTime = du ? Math.min(o, Math.max(0, du - .2)) : o } m.el.play().catch(()=>{}) } else m.el.pause() } });
+  const cale = (s, m) => { const o = +s.off || 0, du = m.el.duration || 0, v = du ? Math.min(o, Math.max(0, du - .2)) : o; if (Math.abs(m.el.currentTime - v) > .12) m.el.currentTime = v; m.el.playbackRate = Math.max(.25, Math.min(3, +s.vit || 1)) };
+  const m0 = S.scenes[i] && media[S.scenes[i].id];
+  S.scenes.forEach(s => { const m = media[s.id]; if (m && m.kind === "video" && !(playing && m0 && m.el === m0.el)) m.el.pause() });
+  if (!playing) return;
+  if (m0 && m0.kind === "video"){ cale(S.scenes[i], m0); m0.el.play().catch(() => {}) }
+  const s1 = S.scenes[i + 1], m1 = s1 && media[s1.id]; if (m1 && m1.kind === "video" && (!m0 || m1.el !== m0.el)) cale(s1, m1);
 }
 
 // ===== Moteur audio =====
@@ -1250,7 +1330,7 @@ function schedule(s, i, t){
   if (st === 0){ const third = s.minor || s.prog[bar] === 9 ? 3 : 4; [0, third, 7].forEach(n => tone(t, hz(root + n), q * 4, s.pad, .045, 1400)) }
   if (s.arp && st % 2 === 0){ const third = s.minor || s.prog[bar] === 9 ? 3 : 4; tone(t, hz(root + 12 + [0, third, 7, 12][(st / 2) % 4]), q * .45, "square", .03, 2600) }
 }
-function startMusic(){
+function startMusic(de = 0){
   stopMusic(); if (!ensureAC()) return;
   const v = $("musSel").value;
   musGain.gain.value = voiceEl ? .35 : .8;
@@ -1260,7 +1340,7 @@ function startMusic(){
       const D = musBuf.duration, len = Math.min(D, Math.max(5, total() + .5)), o = Math.max(0, Math.min(+S.musOff || 0, D - len));
       musNode = ac.createBufferSource(); musNode.buffer = musBuf; musNode.loop = true; musNode.loopStart = o; musNode.loopEnd = o + len; musNode.connect(musGain);
       const t = ac.currentTime + .02; musGain.gain.setValueAtTime(0, t); musGain.gain.linearRampToValueAtTime(voiceEl ? .22 : .55, t + .6);
-      musNode.start(t, o) } catch(e){} }
+      musNode.start(t, o + de % len) } catch(e){} }
     return;
   }
   const s = STY[v]; if (!s) return;
@@ -1271,7 +1351,7 @@ function stopMusic(){ clearInterval(genTimer); genTimer = 0; if (musEl) musEl.pa
 function sfx(type){
   if (!type || type === "aucun" || !ensureAC()) return;
   const t = ac.currentTime + .01, g = ac.createGain(); g.connect(master);
-  if (sfxBuf[type]){ try { const s = ac.createBufferSource(); s.buffer = sfxBuf[type]; g.gain.value = .7; s.connect(g); s.start(t); s.stop(t + Math.min(2.5, sfxBuf[type].duration)) } catch(e){} return }
+  if (sfxBuf[type]){ try { const s = ac.createBufferSource(); s.buffer = sfxBuf[type]; g.gain.value = voiceBuf ? .3 : .5; s.connect(g); s.start(t); s.stop(t + Math.min(2.5, sfxBuf[type].duration)) } catch(e){} return }
   if (type === "whoosh"){
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = noise; f.type = "bandpass"; f.Q.value = 1.2;
     f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3500, t + .35);
@@ -1292,7 +1372,7 @@ let playing = false, t0 = 0, raf = 0, onEnd = null;
 function play(from = 0){
   ensureAC(); ac && ac.resume();
   playing = true; t0 = performance.now() - from * 1000; $("play").textContent = "Pause"; sel = -1;
-  startMusic();
+  startMusic(from);
   if (voiceBuf && ac){ try { voiceNode = ac.createBufferSource(); voiceNode.buffer = voiceBuf; const g = ac.createGain(); g.gain.value = 1.15; voiceNode.connect(g); g.connect(master); if (from < voiceBuf.duration) voiceNode.start(ac.currentTime + .02, from) } catch(e){} }
   const loop = () => {
     const t = (performance.now() - t0) / 1000;
@@ -1337,7 +1417,7 @@ $("scenes").addEventListener("input", e => {
   const card = e.target.closest(".sc"); if (!card) return; const i = +card.dataset.i, s = S.scenes[i], k = e.target.dataset.k;
   if (k === "t") s.texte = e.target.value;
   if (k === "c"){ const c = e.target.value; s.couleurs = [c, shade(c)] }
-  if (k === "d") s.duree = +e.target.value;
+  if (k === "d"){ s.duree = +e.target.value; s.poids = 0 }
   if (k === "f") s.fond = e.target.value;
   if (k === "g") s.filtre = e.target.value;
   if (k === "s"){ s.son = e.target.value; sfx(s.son) }
@@ -1364,7 +1444,7 @@ $("scenes").addEventListener("click", e => {
   }
 });
 function shade(h){ const n = parseInt(h.slice(1), 16); const v = [n >> 16, n >> 8 & 255, n & 255].map(x => Math.max(0, Math.min(255, Math.round(x * .55 + 40)))); return "#" + v.map(x => x.toString(16).padStart(2, "0")).join("") }
-$("add").onclick = () => { const sc = {id: rid(), texte: "Nouvelle scène", duree: 3, couleurs: PAL[S.scenes.length % PAL.length], fond: "bulles", filtre: "aucun", son: "whoosh", emoji: "✨", trans: "glisse", anim: "pop"}; const end = S.scenes.at(-1)?.kind === "outro" ? S.scenes.length - 1 : S.scenes.length; S.scenes.splice(end, 0, sc); renderScenes(); save() };
+$("add").onclick = () => { const sc = {id: rid(), texte: "Nouvelle scène", duree: 3, couleurs: PAL[S.scenes.length % PAL.length], fond: "bulles", filtre: "aucun", son: "whoosh", emoji: "", trans: "glisse", anim: "pop"}; const end = S.scenes.at(-1)?.kind === "outro" ? S.scenes.length - 1 : S.scenes.length; S.scenes.splice(end, 0, sc); renderScenes(); save() };
 // Photos et vidéos du client : elles ne sont jamais perdues quand l'IA écrit ou modifie la vidéo
 const enCharge = new Set();
 const miens = () => [...new Set(S.scenes.map(x => media[x.id]).filter(m => m && !m.stock))];
@@ -1418,16 +1498,24 @@ async function setVoice(blob, nom){
   voiceEl = true;
   const d = voiceBuf.duration;
   $("voiceName").textContent = nom + " (" + Math.round(d) + " s). Elle sera dans la vidéo exportée, la musique baisse automatiquement.";
-  if (d > total() + .3){ const k = (d + .4) / total(); S.scenes.forEach(s => s.duree = Math.round(s.duree * k * 10) / 10); renderScenes(); save(); $("voiceName").textContent += " Durées des scènes ajustées à la voix." }
+  if (calerDurees()){ renderScenes(); save() }
+  else if (d > total() + .3){ const k = (d + .4) / total(); S.scenes.forEach(s => s.duree = Math.round(s.duree * k * 10) / 10); renderScenes(); save(); $("voiceName").textContent += " Durées des scènes ajustées à la voix." }
   $("voiceBtn").textContent = "Remplacer par ma voix";
 }
 $("voiceIn").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; setVoice(f, "Votre voix : " + f.name) };
+const VOIX_F = ["marin", "coral", "shimmer", "sage", "nova"], VOIX_H = ["cedar", "ash", "onyx", "echo", "verse"];
+// Une voix adaptée à la vidéo, et jamais deux fois la même de suite quand le client laisse choisir
+function choisirVoix(v, genre){
+  let der = ""; try { der = localStorage.getItem("klipia.voix") || "" } catch(e){}
+  const l = genre === "f" ? VOIX_F : genre === "h" ? VOIX_H : VOIX_H.includes(v) ? VOIX_H : VOIX_F, ok = l.filter(x => x !== der); if (!l.includes(v) || v === der) v = ok[Math.floor(Math.random() * ok.length)];
+  $("voixType").value = v; try { localStorage.setItem("klipia.voix", v) } catch(e){}
+}
 async function voixIA(){
   const txt = (S.voixoff || S.scenes.filter(s => !s.kind).map(s => s.texte).join(". ")).trim().slice(0, 1500);
   if (!txt){ $("voiceName").textContent = "Pas de texte à lire."; return false }
   $("voixIA").disabled = true; $("voiceName").textContent = "L'IA enregistre la voix off…";
   try {
-    const r = await fetch(API + "/klipia-voice", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify({text: txt, voice: $("voixType").value, style: "Ton " + $("ton").value.toLowerCase() + "."})});
+    const r = await fetch(API + "/klipia-voice", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify({text: txt, voice: $("voixType").value, style: (S.jeu || "Ton " + $("ton").value.toLowerCase() + ".").slice(0, 200)})});
     if (!r.ok){ let d = {}; try { d = await r.json() } catch(e){} throw {code: d.error || "voice_error"} }
     const blob = await r.blob(); if (!blob.size) throw {code: "voice_error"};
     await setVoice(blob, "Voix off IA (" + $("voixType").selectedOptions[0].text + ")");
@@ -1477,12 +1565,12 @@ function load(){ try { const v = JSON.parse(localStorage.getItem("klipia.projet"
 function guessMusic(txt){ const t = String(txt).toLowerCase(); return /lo-?fi|calme|doux|chill|zen/.test(t) ? "lofi" : /électro|electro|techno|house/.test(t) ? "electro" : /inspir|épique|emotion|émouv|cinéma/.test(t) ? "inspi" : /suspense|myst|tension|sombre/.test(t) ? "suspense" : "pop" }
 
 function setProject(p){
-  S = p; S.scenes = (S.scenes || []).filter(s => !s.kind).map((s, i) => ({id: s.id || rid(), texte: String(s.texte || ""), duree: Math.max(.5, Math.min(15, Math.round((+s.duree || 3) * 10) / 10)), off: Math.max(0, +s.off || 0), stick: s.stick && typeof s.stick.e === "string" && s.stick.e ? {e: [...s.stick.e].slice(0, 4).join(""), a: String(s.stick.a || "rebond").slice(0, 10), p: String(s.stick.p || "hd").slice(0, 3), t: String(s.stick.t || "m").slice(0, 1)} : null, fx: FXS.some(f => f[0] === s.fx) ? s.fx : "aucun", sonInfo: s.sonInfo && /^https:\/\//.test(s.sonInfo.url || "") ? s.sonInfo : null,
+  S = p; S.scenes = (S.scenes || []).filter(s => !s.kind).map((s, i) => ({id: s.id || rid(), texte: String(s.texte || ""), duree: Math.max(.5, Math.min(15, Math.round((+s.duree || 3) * 100) / 100)), off: Math.max(0, +s.off || 0), gros: String(s.gros || "").slice(0, 60), mv: MVS.some(f => f[0] === s.mv) ? s.mv : MVS[i % 4][0], cadre: ["plein", "entier"].includes(s.cadre) ? s.cadre : "auto", vit: Math.max(.25, Math.min(3, +s.vit || 1)), grp: +s.grp || 0, poids: +s.poids > 0 ? +s.poids : 0, stick: s.stick && typeof s.stick.e === "string" && s.stick.e ? {e: [...s.stick.e].slice(0, 4).join(""), a: String(s.stick.a || "rebond").slice(0, 10), p: String(s.stick.p || "hd").slice(0, 3), t: String(s.stick.t || "m").slice(0, 1)} : null, fx: FXS.some(f => f[0] === s.fx) ? s.fx : "aucun", sonInfo: s.sonInfo && /^https:\/\//.test(s.sonInfo.url || "") ? s.sonInfo : null,
     couleurs: Array.isArray(s.couleurs) && s.couleurs.length === 2 && s.couleurs.every(isHex) ? s.couleurs : PAL[i % PAL.length],
     fond: FONDS.some(f => f[0] === s.fond) ? s.fond : FONDS[i % 5][0],
     filtre: FILTRES.some(f => f[0] === s.filtre) ? s.filtre : "aucun",
     son: SONS.some(f => f[0] === s.son) || (s.sonInfo && s.son === "w:" + s.sonInfo.id) ? s.son : (i === 0 ? "pop" : "whoosh"),
-    emoji: typeof s.emoji === "string" && s.emoji.trim() ? [...s.emoji.trim()].slice(0, 4).join("") : emoFor(s.texte, i),
+    emoji: typeof s.emoji === "string" && s.emoji.trim() ? [...s.emoji.trim()].slice(0, 4).join("") : "",
     trans: TRANS.some(f => f[0] === s.trans) ? s.trans : TRANS[i % 4][0],
     anim: ANIMS.includes(s.anim) || ANIMS_PLUS.includes(s.anim) ? s.anim : ANIMS[i % 3],
     visuel: typeof s.visuel === "string" ? s.visuel.slice(0, 80) : "",
@@ -1506,38 +1594,50 @@ $("tpl").onclick = e => { const b = e.target.closest("button"); if (!b) return; 
 
 // ===== IA : génération =====
 const aiErr = e => e && e.code === "login_required" ? (setTimeout(() => needCgu(), 50), "Connectez-vous pour utiliser l'IA.") : e && e.code === "rate_limited" ? "L'IA est très sollicitée, réessayez dans un instant." : e && e.code === "not_configured" ? "L'IA est en cours d'activation sur Klip-IA." : e && e.code === "network" ? "Pas de connexion internet." : e && e.code === "no_credit" ? "L'IA de Klip-IA est en pause (crédit épuisé), revenez bientôt." : e && e.code === "bad_key" ? "L'IA de Klip-IA est en maintenance, revenez dans un instant." : "L'IA n'a pas pu répondre.";
+const MUS_AMB = ["pop", "lofi", "electro", "inspi", "suspense"];
 $("gen").onclick = async () => {
-  if (!$("sujet").value.trim() && $("askQ").value.trim()){ $("sujet").value = $("askQ").value.trim(); $("askQ").value = "" }
   const sujet = $("sujet").value.trim(), sec = +$("duree").value;
-  if (!sujet){ $("genStat").textContent = "Écrivez d'abord le sujet de votre vidéo, ou touchez un métier."; $("sujet").focus(); return }
-  stop();
-  occupe(true); illuJob++; $("addPh").hidden = true; $("genStat").textContent = "L'IA écrit votre vidéo…";
+  if (!sujet){ $("genStat").textContent = "Écrivez d'abord ce que vous voulez dans la vidéo."; vue("creer"); $("sujet").focus(); return }
+  stop(); occupe(true); illuJob++; $("genStat").textContent = ""; $("gesteStat").textContent = ""; $("compris").hidden = true;
+  const etat = {ecrit: "on", img: "", voix: voixVoulue === "non" || !$("voixOn").checked ? null : "", mus: "", monte: ""}, maj = o => { Object.assign(etat, o); avance(etat) };
+  maj({}); vue("travail"); hautStudio();
   let mes = await miensPrets();
   try {
     const p = await sample.json(
-`Tu es un scénariste expert de vidéos courtes virales (TikTok, Reels, Shorts).
-Sujet : ${sujet}
-Ton : ${$("ton").value}. Durée totale : ${sec} secondes. Langue de tous les textes : ${$("langue").value}.${mes.length ? `
-Le client fournit ${mes.length} photo(s) ou vidéo(s) à lui sur ce sujet : elles s'affichent dans l'ordre sur les premières scènes. ${mes.length > 3 ? `Écris au moins ${Math.min(12, mes.length)} scènes. ` : ""}Les textes de ces scènes parlent du sujet sans décrire un détail précis de l'image, que tu ne vois pas.` : ""}
-Reste strictement sur le sujet demandé, dans chaque texte et chaque plan.
-Écris la vidéo scène par scène. Première scène = accroche forte en moins de 2 s. Dernière = appel à l'action.
-Chaque texte de scène fait au maximum 10 mots (ce sont les sous-titres affichés). La somme des durées = ${sec}.
-Pour chaque scène choisis un fond parmi : bulles, vagues, confettis, etoiles, cercles, uni ; un filtre parmi : aucun, nb, vintage, chaud, froid, cine ; un effet sonore de transition parmi : aucun, whoosh, pop, ding, clic, boum ; une transition d'entrée parmi : fondu, glisse, zoom, flash ; une animation du texte parmi : pop, rebond, monte ; un emoji unique très parlant ; et "visuel" : 2 à 4 mots-clés EN ANGLAIS décrivant un plan vidéo réel filmé facile à trouver dans une banque de vidéos gratuites. Règles pour "visuel" : le PREMIER mot est toujours le sujet principal de la demande du client (le métier, le produit, le lieu ou la personne dont il parle), puis l'action ou le détail visible ; uniquement des choses concrètes visibles à l'image, jamais d'idée abstraite ; chaque scène a un plan DIFFÉRENT (pas deux fois les mêmes mots). Ex. pour une boulangerie : "baker kneading dough", "bread oven baking", "croissant display shop".
+`Tu es réalisateur et monteur de vidéos courtes (TikTok, Reels, Shorts). Un client te décrit la vidéo qu'il veut :
+<<<
+${sujet}
+>>>
+${$("ton").value === "Selon la demande" ? "Déduis l'ambiance de sa demande" : "Ambiance : " + $("ton").value}. Durée : ${sec} secondes. Langue des textes et de la voix : ${$("langue").value}.${mes.length ? ` Le client ajoute ${mes.length} photo(s) ou vidéo(s) à lui, placées tout au long du montage, entre les plans filmés : ne décris pas leur détail, tu ne les vois pas.` : ""}
+Sa demande passe avant tout : montre exactement les personnes, les objets, le lieu et les actions qu'il cite, dans l'ordre qu'il donne. N'ajoute ni conseil, ni astuce, ni promotion s'il n'en demande pas. S'il décrit des images, filme ces images. S'il donne un texte à dire ou à afficher, reprends-le mot pour mot.
+Commence par "compris" : ce qu'il veut voir, en une phrase simple qui s'adresse à lui.
+Écris ${sec <= 15 ? "4 à 5" : sec <= 30 ? "6 à 7" : "8 à 10"} scènes. Pour chacune :
+- "dit" : la phrase lue par la voix pendant cette scène, naturelle et vivante. Toutes les phrases ensemble font environ ${Math.round(sec * 2.2)} mots. Laisse "dit" vide partout si une voix n'apporte rien (défilé, danse, ambiance, clip musical) ou s'il n'en veut pas${etat.voix === null ? " : ICI IL N'EN VEUT PAS" : ""}.
+- "texte" : le sous-titre, 10 mots au maximum.
+- "gros" : un grand titre de 2 à 4 mots, sur 3 scènes au maximum dont la première ; vide ailleurs.
+- "visuels" : 2 ou 3 plans filmés DIFFÉRENTS à trouver dans une banque de vidéos, chacun en 2 à 4 mots ANGLAIS concrets : d'abord la personne, l'objet ou le lieu principal, puis l'action ou le détail. Varie large, gros plan et mouvement. Jamais d'idée abstraite, jamais deux fois le même plan. Ex. pour un défilé de mode : "fashion model runway", "model walking catwalk", "dress fabric closeup".
+- "duree" en secondes ; la somme fait ${sec}.
 Réponds uniquement avec ce JSON :
-{"titre":"titre court","scenes":[{"texte":"...","duree":3,"couleurs":["#rrggbb","#rrggbb"],"fond":"bulles","filtre":"aucun","son":"whoosh","trans":"glisse","anim":"pop","emoji":"🥐","visuel":"baker bread oven"}],"voixoff":"texte complet lu en voix off, naturel, environ ${Math.round(sec * 2.3)} mots","description":"description de publication de 1 à 2 phrases","hashtags":["#..."],"musique":"style de musique conseillé","musiqueMots":"2 à 4 mots-clés EN ANGLAIS pour trouver une musique libre adaptée au sujet et au ton (genre, ambiance, instruments), ex. oriental oud happy"}
-Couleurs vives et assorties au sujet. 6 à 10 hashtags précis (évite #fyp ou #viral).`);
-    if (!p || !Array.isArray(p.scenes)) throw {message: "réponse incomplète"};
+{"compris":"...","titre":"titre court","montage":"${Object.keys(STYLES).join("|")}","sujetEn":"sujet principal en 1 ou 2 mots anglais","voix":"${[...VOIX_F, ...VOIX_H].join("|")}","jeu":"comment la voix doit jouer ce texte, 10 mots","scenes":[{"dit":"...","texte":"...","gros":"...","visuels":["...","..."],"duree":4}],"description":"1 à 2 phrases à publier","hashtags":["#..."],"musique":"${MUS_AMB.join("|")}","musiqueMots":"2 à 4 mots ANGLAIS : genre, ambiance, instruments"}
+Voix de femme : ${VOIX_F.join(", ")}. Voix d'homme : ${VOIX_H.join(", ")}. 6 à 10 hashtags précis.`);
+    if (!p || !Array.isArray(p.scenes) || !p.scenes.length) throw {code: "bad_json"};
+    if (p.compris){ $("compris").textContent = "Ce que j'ai compris : " + p.compris; $("compris").hidden = false }
     musBuf = null; musInfo = null; for (const k in sfxBuf) delete sfxBuf[k]; for (const k in sfxInfo) delete sfxInfo[k];
     voiceBuf = null; voiceEl = null; mes = await miensPrets();
-    setProject({titre: String(p.titre || sujet), scenes: p.scenes, voixoff: String(p.voixoff || ""), description: String(p.description || ""), hashtags: (p.hashtags || []).map(String).slice(0, 12), musique: String(p.musique || ""), musiqueMots: String(p.musiqueMots || "").slice(0, 60)});
-    if ($("musSel").value !== "fichier" && $("musSel").value !== "aucune") $("musSel").value = guessMusic(S.musique);
-    placerMiens(mes);
-    await preparer(sujet);
+    const dit = p.scenes.map(x => String(x.dit || "").trim()).filter(Boolean).join(" "), mont = STYLES[p.montage] ? p.montage : "naturel", amb = MUS_AMB.includes(p.musique) ? p.musique : guessMusic(p.musique);
+    for (const k in media) delete media[k];
+    setProject({titre: String(p.titre || sujet).slice(0, 80), sec, montage: mont, jeu: String(p.jeu || "").slice(0, 200), sujetEn: String(p.sujetEn || "").slice(0, 40), scenes: developper(p.scenes.slice(0, 12), sec, mont), voixoff: dit, description: String(p.description || ""), hashtags: (p.hashtags || []).map(String).slice(0, 12), musique: amb, ambMus: amb, musiqueMots: String(p.musiqueMots || "").slice(0, 60)});
+    if (!["fichier", "aucune"].includes($("musSel").value)) $("musSel").value = amb;
+    if (!dit) maj({voix: null}); else if (etat.voix !== null) choisirVoix(String(p.voix), voixVoulue);
+    repartir(mes); appliquerStyle(mont); maj({ecrit: true});
+    await preparer(sujet, maj, !!dit && etat.voix !== null);
+    vue("resultat"); hautStudio(); geste("");
   } catch(e){
-    $("genStat").textContent = aiErr(e) + " Scénario modèle utilisé.";
-    mes = [...new Set([...mes, ...miens()])]; setProject(localScript(sujet, sec)); placerMiens(mes);
-  }
-  occupe(false); $("addPh").hidden = false;
+    console.error(e);
+    // Rien n'est remplacé par un modèle tout fait : la demande et les photos restent en place
+    if (mes.length && !miens().length) placerMiens(mes);
+    vue("creer"); $("genStat").textContent = aiErr(e) + " Votre demande est gardée : touchez « Créer ma vidéo » pour réessayer.";
+  } finally { occupe(false) }
 };
 
 // ===== Prompt, script ou JSON → vidéo (l'IA lit le contenu ; aucun code n'est exécuté) =====
@@ -1558,8 +1658,8 @@ async function executerScript(txt, st){
     setProject({titre: String(p.titre || sujet).slice(0, 80), scenes: p.scenes, voixoff: String(p.voixoff || ""), description: String(p.description || ""), hashtags: (p.hashtags || []).map(String).slice(0, 12), musique: String(p.musique || ""), musiqueMots: String(p.musiqueMots || "").slice(0, 60), style: p.sousTitres});
     if (p.sousTitres && $("stSel").querySelector(`option[value="${p.sousTitres}"]`)){ $("stSel").value = p.sousTitres; $("stSel").onchange() }
     if ($("musSel").value !== "fichier" && $("musSel").value !== "aucune") $("musSel").value = guessMusic(S.musique);
-    placerMiens(mes); $("sujet").value = S.titre;
-    await preparer(S.titre);
+    placerMiens(mes); $("sujet").value = S.titre; vue("resultat");
+    await preparer(S.titre, null, $("voixOn").checked && !!S.voixoff);
   };
   // JSON déjà au format Klip-IA : appliqué directement, sans IA
   try { const j = JSON.parse(txt); if (j && Array.isArray(j.scenes) && j.scenes.length && j.scenes.every(x => x && typeof x.texte === "string")){ st("JSON Klip-IA reconnu : création de la vidéo…"); await appliquer(j, j.titre || "Ma vidéo"); st("✓ Vidéo créée depuis votre JSON. Touchez l'aperçu pour la monter en plein écran."); return true } } catch(e){}
@@ -1588,34 +1688,35 @@ $("scrFile").onclick = () => $("scrInF").click();
 $("scrInF").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; if (f.size > 300000){ $("scrStat").textContent = "Fichier trop lourd (300 Ko maximum)."; return } $("scrIn").value = (await f.text()).slice(0, 8000); $("scrStat").textContent = "Fichier « " + f.name + " » chargé. Touchez « Créer la vidéo »." };
 
 // Préparation complète : clips, photos, musique, sons et voix sont téléchargés avant « prête »
-async function preparer(sujet){
-  $("play").disabled = true;
-  const mood = $("musSel").value, voix = $("voixOn").checked;
-  const st = {img: "…", mus: STY[mood] ? "…" : "—", sons: "…", voix: voix ? "…" : "—"};
-  const maj = () => $("genStat").textContent = `Téléchargement de vos éléments, patientez… Images ${st.img} · Musique ${st.mus} · Sons ${st.sons} · Voix ${st.voix}`;
-  maj();
-  let r = {};
+async function preparer(sujet, maj, voix){
+  maj = maj || (o => { for (const [k, v] of Object.entries(o)) if (typeof v === "string" && v) $("genStat").textContent = "Préparation… " + ({img: "images ", mus: "musique ", voix: "voix "}[k] || "") + (v === "on" ? "" : v) });
+  $("play").disabled = true; const mood = $("musSel").value; let r = {};
   try {
+    maj({img: "on", mus: STY[mood] ? "on" : null, ...(voix ? {voix: "on"} : {})});
     const out = await Promise.all([
-      habiller(sujet, (n, tot) => { st.img = n + "/" + tot; maj() }),
-      STY[mood] ? musiqueWeb(S.musiqueMots, mood).then(ok => { st.mus = ok ? "✓" : "générée"; maj(); return ok }) : false,
-      sonsWeb().then(ok => { st.sons = ok ? "✓" : "générés"; maj(); return ok }),
-      voix ? voixIA().then(ok => { st.voix = ok ? "✓" : "✗"; maj(); return ok }) : false
+      habiller(sujet, (n, tot) => maj({img: n + " sur " + tot})),
+      STY[mood] ? musiqueWeb(S.musiqueMots, mood).then(ok => { maj({mus: true}); return ok }) : false,
+      sonsWeb(),
+      voix ? voixIA().then(ok => { maj({voix: ok ? true : "indisponible"}); return ok }) : false
     ]);
-    r = out[0] || {};
+    r = out[0] || {}; maj({img: true, monte: "on"});
+    if (sujet !== S.titre) fondreVides(); calerDurees(); autoExtrait(); calerDurees(); maj({monte: true}); renderScenes(); save(); sel = -1; draw(.9);
   } finally { $("play").disabled = false }
   const bouts = [], nm = miens().length;
   if (nm) bouts.push("vos " + nm + " photo(s) ou vidéo(s)");
-  if (r.clips) bouts.push(r.clips + " vrai(s) clip(s)");
-  if (r.photos) bouts.push(r.photos + " photo(s) réelle(s)");
-  bouts.push(musBuf && $("musSel").value === "web" ? "une vraie musique" : "une musique Klip-IA");
-  if (Object.keys(sfxBuf).length) bouts.push("de vrais effets sonores");
-  if (voiceBuf) bouts.push("la voix off");
-  $("genStat").textContent = "Tout est téléchargé : " + bouts.join(", ") + ". Appuyez sur Lecture.";
+  if (r.clips) bouts.push(r.clips + " clip(s) filmé(s)");
+  if (r.photos) bouts.push(r.photos + " photo(s)");
+  if (musBuf && $("musSel").value === "web") bouts.push("une musique"); if (voiceBuf) bouts.push("la voix");
+  $("genStat").textContent = "Votre vidéo est prête : " + bouts.join(", ") + ". Touchez Lecture." + (voix && !voiceBuf ? " " + $("voiceName").textContent : "");
+}
+// Un plan sans image trouvée est fondu dans le plan voisin : jamais d'écran vide au milieu de la vidéo
+function fondreVides(){
+  const reg = () => S.scenes.filter(x => !x.kind); if (reg().filter(x => media[x.id]).length < 3) return;
+  reg().filter(x => !media[x.id]).forEach(x => { const l = reg(), k = l.indexOf(x), v = l[k - 1] || l[k + 1]; v.poids += x.poids; v.duree += x.duree; if (x.gros && !v.gros) v.gros = x.gros; v.texte = (k ? [v.texte, x.texte] : [x.texte, v.texte]).filter(Boolean).join(" "); S.scenes.splice(S.scenes.indexOf(x), 1) });
 }
 // Habillage : vrai clip pertinent, sinon vraie photo pertinente, sinon dessin IA
 async function habiller(sujet, onProg){
-  const job = ++illuJob, list = S.scenes.filter(x => !x.kind && !media[x.id]).slice(0, 12);
+  const job = ++illuJob, list = S.scenes.filter(x => !x.kind && !media[x.id]).slice(0, 20);
   let n = 0, clips = 0, photos = 0, clipsKO = false;
   const maj = () => { if (job === illuJob && onProg) onProg(n, list.length) };
   maj();
@@ -1626,7 +1727,7 @@ async function habiller(sujet, onProg){
       if (!clipsKO){
         try { await photoPour(sc, q); photos++; return } catch(e){}
         // Recherche élargie sur le sujet principal : toujours une image réelle, jamais un dessin
-        const large = String(q).split(/\s+/)[0] || q;
+        const large = S.sujetEn || String(q).split(/\s+/)[0] || q;
         try { await clipPour(sc, large, true); clips++; return } catch(e){}
         try { await photoPour(sc, large, true); photos++; return } catch(e){}
       }
@@ -1635,8 +1736,7 @@ async function habiller(sujet, onProg){
   };
   const todo = list.map(sc => () => one(sc).catch(() => {}).finally(() => { n++; maj(); if (job === illuJob){ renderScenes(); if (!playing) draw(cur) } }));
   const run = async () => { while (todo.length && job === illuJob){ await todo.shift()() } };
-  await Promise.all([run(), run(), run()]);
-  if (job === illuJob) $("addPh").hidden = false;
+  await Promise.all([run(), run(), run(), run()]);
   return {clips, photos};
 }
 
@@ -1658,6 +1758,7 @@ function ajouterMedias(files){
   files = [...files].filter(f => /^(image|video)\//.test(f.type)).slice(0, 30); if (!files.length) return 0;
   if (!S.scenes || !S.scenes.length) setProject(localScript($("sujet").value || "Ma vidéo", 15));
   const libres = S.scenes.filter(x => !x.kind && !media[x.id] && !x.clip);
+  Promise.resolve().then(() => miensPrets()).then(renderMiens);
   files.forEach((f, k) => {
     let sc = libres[k];
     if (!sc){ sc = {id: rid(), texte: "", duree: f.type.startsWith("video") ? 5 : 3, couleurs: PAL[S.scenes.length % PAL.length], fond: "uni", filtre: "aucun", son: "whoosh", emoji: "", trans: "fondu", anim: "pop"}; const end = S.scenes.at(-1)?.kind === "outro" ? S.scenes.length - 1 : S.scenes.length; S.scenes.splice(end, 0, sc) }
@@ -1668,7 +1769,7 @@ function ajouterMedias(files){
 }
 $("medMulti").onchange = e => {
   const n = ajouterMedias(e.target.files); e.target.value = ""; if (!n) return;
-  $("genStat").textContent = n + " photo(s) ou vidéo(s) placée(s) dans vos scènes.";
+  $(vueNow === "resultat" ? "gesteStat" : "genStat").textContent = n + " photo(s) ou vidéo(s) ajoutée(s).";
 };
 
 // ===== Traduction =====
@@ -1924,11 +2025,11 @@ $("pSave").onclick = () => askChoice(() => {
   save(); renderProjets();
 }, "Avant d'enregistrer votre projet");
 $("undo").onclick = () => undo();
-$("newP").onclick = () => { $("pNew").click(); const top = () => { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; window.scrollTo(0, 0) }; top(); setTimeout(top, 150); setTimeout(top, 500) };
-$("pNew").onclick = () => { stop(); voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Voix off : touchez « Créer la voix », ou ajoutez votre propre voix."; for (const k in media) delete media[k]; setProject(localScript($("sujet").value.trim() || "Ma nouvelle vidéo", +$("duree").value)); $("genStat").textContent = "Nouveau projet créé." };
+$("newP").onclick = () => { $("pNew").click(); hautStudio() };
+$("pNew").onclick = () => { stop(); voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Voix off : touchez « Créer la voix », ou ajoutez votre propre voix."; for (const k in media) delete media[k]; setProject(localScript("Ma nouvelle vidéo", +$("duree").value)); $("genStat").textContent = ""; $("sujet").value = ""; videoPrete = false; vue("creer"); renderMiens() };
 $("pList").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const l = projets();
-  if (b.dataset.o != null){ const p = l[+b.dataset.o]; if (!p) return; stop(); for (const k in media) delete media[k]; setProject(JSON.parse(JSON.stringify(p.data))); $("sujet").value = S.titre || ""; S.pid = p.id; save(); $("genStat").textContent = "Projet « " + p.nom + " » ouvert."; location.hash = "studio" }
+  if (b.dataset.o != null){ const p = l[+b.dataset.o]; if (!p) return; stop(); for (const k in media) delete media[k]; setProject(JSON.parse(JSON.stringify(p.data))); $("sujet").value = S.titre || ""; S.pid = p.id; save(); vue("resultat"); $("genStat").textContent = "Projet « " + p.nom + " » ouvert."; location.hash = "studio" }
   if (b.dataset.x != null){ l.splice(+b.dataset.x, 1); putProjets(l); renderProjets() }
 };
 renderProjets();
@@ -1952,7 +2053,7 @@ $("pvNew").onclick = () => { closeVitrine(); $("newP").click() };
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("pvM").hidden) closeVitrine() });
 $("pvG").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const l = projets();
-  if (b.dataset.o != null){ const p = l[+b.dataset.o]; if (!p) return; closeVitrine(); stop(); for (const k in media) delete media[k]; setProject(JSON.parse(JSON.stringify(p.data))); $("sujet").value = S.titre || ""; S.pid = p.id; save(); $("genStat").textContent = "Projet « " + p.nom + " » ouvert."; location.hash = ""; location.hash = "studio" }
+  if (b.dataset.o != null){ const p = l[+b.dataset.o]; if (!p) return; closeVitrine(); stop(); for (const k in media) delete media[k]; setProject(JSON.parse(JSON.stringify(p.data))); $("sujet").value = S.titre || ""; S.pid = p.id; save(); vue("resultat"); $("genStat").textContent = "Projet « " + p.nom + " » ouvert."; location.hash = ""; location.hash = "studio" }
   if (b.dataset.x != null){ const p = l[+b.dataset.x]; if (p && confirm("Supprimer le projet « " + p.nom + " » ? Cette action est définitive.")){ l.splice(+b.dataset.x, 1); putProjets(l); renderVitrine(); renderProjets() } }
 };
 
@@ -2058,7 +2159,7 @@ setAuthMode("up");
   } catch(e){}
   if (location.hash !== "#merci") needCgu();
 })();
-for (const id of ["gen","exp","pSave","trad","tgo","vir","wizBtn","askGo","libGo","refresh"]){
+for (const id of ["gen","exp","pSave","trad","tgo","vir","askGo","libGo","refresh"]){
   const b = $(id); b.addEventListener("click", e => { if (!cguOk()){ e.stopImmediatePropagation(); e.preventDefault(); needCgu(() => b.click()) } }, true);
 }
 for (const id of ["tpl","exs","tl","cats"]) $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!cguOk() && b){ e.stopImmediatePropagation(); needCgu(() => b.click()) } }, true);
@@ -2078,26 +2179,38 @@ $("askGo").onclick = async () => {
   const q = $("askQ").value.trim(); if (!q){ $("askQ").focus(); return }
   if ($("askGo").disabled){ $("askStat").textContent = "Une vidéo est déjà en préparation, patientez un instant."; return }
   stop(); askLog("u", esc(q)); $("askQ").value = ""; occupe(true); $("askStat").textContent = "L'IA s'occupe de votre demande…";
+  if (vueNow === "creer") vue("resultat");
   await miensPrets(); const retirer = /supprim|retir|enl[eè]v|effac|rempla|sans (mes|ma|les|la) (photo|vid|image)/i.test(q);
   const reg = S.scenes.filter(x => !x.kind);
-  const etat = {titre: S.titre, format: $("format").value, musique: $("musSel").value, sousTitres: S.style, scenes: reg.map((x, i) => ({n: i, texte: x.texte, duree: x.duree, couleurs: x.couleurs, fond: x.fond, filtre: x.filtre, son: x.son, trans: x.trans, anim: x.anim, emoji: x.emoji, fx: x.fx || "aucun", stick: x.stick || null, image: media[x.id] ? (media[x.id].stock ? "clip filmé" : "photo du client") : x.svg ? "dessin" : "aucune"})), description: S.description, hashtags: S.hashtags};
+  const etat = {titre: S.titre, format: $("format").value, musique: $("musSel").value, sousTitres: S.style, montage: S.montage, voix: voiceBuf ? $("voixType").value : "aucune", voixoff: S.voixoff, scenes: reg.map((x, i) => ({n: i, texte: x.texte, gros: x.gros, duree: x.duree, filtre: x.filtre, son: x.son, trans: x.trans, fx: x.fx || "aucun", stick: x.stick || undefined, plan: (x.clip && x.clip.q) || x.visuel || undefined, image: media[x.id] ? (media[x.id].stock ? "clip filmé" : "photo du client") : x.svg ? "dessin" : "aucune"})), description: S.description, hashtags: S.hashtags};
   try {
     const p = await sample.json(`Tu es l'assistant de montage du site Klip-IA (vidéos courtes TikTok, Reels, Shorts). Un client te demande : « ${q} ».
 Voici son projet actuel (JSON) : ${JSON.stringify(etat)}
-Exécute sa demande en modifiant le projet. Possibilités :
-- scenes : renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi ${FILTRES.map(f => f[0]).join("/")}, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi ${TRANS.map(f => f[0]).join("/")}, anim parmi ${[...ANIMS, ...ANIMS_PLUS].join("/")}, fx (effet vidéo) parmi ${FXS.map(f => f[0]).join("/")}, stick (sticker animé par-dessus l'image, ou null) = {"e":"emoji","a":"rebond|flotte|tourne|pulse|secoue|traverse|fixe","p":"hg|hd|c|bg|bd|b","t":"p|m|g"}, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
-- voixoff : le texte COMPLET que la voix off lira, naturel, dans la langue du projet, qui correspond aux scènes (environ 2,3 mots par seconde de vidéo). Renvoie-le toujours si tu modifies les scènes ou si le client parle de voix, de narration ou d'explication.
+S'il demande une AUTRE vidéo, sur un nouveau sujet, réponds seulement {"nouvelle":"sa demande complète, avec tous ses détails"}.
+Sinon exécute exactement sa demande, sans toucher au reste. Il compte les scènes à partir de 1 (scène 1 = n 0). Possibilités :
+- modifs : pour changer quelques scènes sans en ajouter ni en enlever, renvoie seulement celles-là, avec "n" et les champs changés (à préférer, c'est plus sûr).
+- montage (style d'ensemble : transitions, mouvements, couleurs) parmi ${Object.keys(STYLES).join("/")}. voix parmi ${[...VOIX_F, ...VOIX_H].join("/")} ou "aucune" (femmes : ${VOIX_F.join(", ")}). jeu : comment la voix doit jouer.
+- gros (dans une scène) : grand titre de 2 à 4 mots affiché en grand, ou "" pour l'enlever.
+- scenes : seulement pour ajouter, supprimer ou réordonner. Renvoie la liste COMPLÈTE des scènes modifiées (ajout, suppression, réordonnancement, textes de 10 mots max, duree 1 à 10, couleurs ["#rrggbb","#rrggbb"], fond parmi bulles/vagues/confettis/etoiles/cercles/uni, filtre parmi ${FILTRES.map(f => f[0]).join("/")}, son parmi aucun/whoosh/pop/ding/clic/boum, trans parmi ${TRANS.map(f => f[0]).join("/")}, anim parmi ${[...ANIMS, ...ANIMS_PLUS].join("/")}, fx (effet vidéo) parmi ${FXS.map(f => f[0]).join("/")}, stick (sticker animé par-dessus l'image, ou null) = {"e":"emoji","a":"rebond|flotte|tourne|pulse|secoue|traverse|fixe","p":"hg|hd|c|bg|bd|b","t":"p|m|g"}, emoji). Garde "n" = numéro d'origine de la scène si elle existait, sinon n = -1.
+- voixoff : le texte COMPLET que la voix off lira, naturel, dans la langue du projet, qui correspond aux scènes (environ 2,3 mots par seconde de vidéo). Renvoie-le seulement si le texte dit change ou si le client parle de voix, de narration ou d'explication.
 - sujet : le sujet complet de la vidéo après ta modification, en une phrase courte. Renvoie-le toujours.
 - musique parmi pop, lofi, electro, inspi, suspense, aucune. sousTitres parmi karaoke, classique, neon, encadre, majuscules, aucun (aucun = pas de texte sur la vidéo). format parmi 916, 11, 169. titre, description, hashtags.
 - Les scènes dont "image" vaut "photo du client" montrent ses propres photos ou vidéos : garde-les avec leur "n", ne les mets jamais dans clips ni dessiner, sauf s'il demande de les enlever. Si le client demande une vidéo sur un autre sujet, réécris toutes les scènes sur ce sujet et donne un clip à chaque scène sans photo du client.
-- clips : scènes (index dans la nouvelle liste) où mettre un VRAI clip vidéo filmé, avec 2 à 4 mots-clés en anglais pour le chercher dans une banque de vidéos gratuites.
+- clips : scènes (index dans la nouvelle liste, ou "n" si la liste ne change pas) où mettre un VRAI clip vidéo filmé, avec 2 à 4 mots-clés en anglais pour le chercher dans une banque de vidéos gratuites.
 - dessiner : scènes où mettre une VRAIE PHOTO réaliste (jamais de dessin), avec 2 à 4 mots-clés en anglais pour la chercher dans une banque de photos gratuites.
 - medias : si le client veut des musiques ou sons précis, donne des mots-clés de recherche.
 N'inclus que les champs que tu modifies. N'utilise jamais de musique ou d'image protégée par le droit d'auteur.
-Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en français, chaleureux","sujet":"sujet de la vidéo","scenes":[{"n":0,"texte":"..."}],"musique":"pop","sousTitres":"karaoke","format":"916","titre":"","description":"","voixoff":"texte complet de la voix off","hashtags":["#..."],"clips":[{"scene":0,"recherche":"baker bread oven"}],"dessiner":[{"scene":0,"visuel":"..."}],"motsCles":"mots-clés en anglais si recherche de musique ou son"}`);
+Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en français, chaleureux","sujet":"sujet de la vidéo","modifs":[{"n":0,"gros":"..."}],"scenes":[{"n":0,"texte":"..."}],"montage":"energique","voix":"cedar","jeu":"...","musique":"pop","sousTitres":"karaoke","format":"916","titre":"","description":"","voixoff":"texte complet de la voix off","hashtags":["#..."],"clips":[{"scene":0,"recherche":"baker bread oven"}],"dessiner":[{"scene":0,"visuel":"..."}],"motsCles":"mots-clés en anglais si recherche de musique ou son"}`);
+    if (p && p.nouvelle && String(p.nouvelle).trim().length > 5){ $("sujet").value = String(p.nouvelle).trim().slice(0, 1500); $("askStat").textContent = ""; askLog("c", "Je crée cette nouvelle vidéo."); await $("gen").onclick(); return }
     let html = esc(p.reponse || "C'est fait.");
+    const CHAMPS = ["texte","gros","duree","couleurs","fond","filtre","son","trans","anim","emoji","fx","stick","mv","cadre","vit"];
+    if (STYLES[p.montage]) appliquerStyle(p.montage);
+    if (Array.isArray(p.modifs) && !(Array.isArray(p.scenes) && p.scenes.length)){ p.modifs.forEach(x => { const o = reg[+x.n]; if (!o) return; for (const k of CHAMPS) if (x[k] !== undefined) o[k] = x[k]; if (+x.duree > 0) o.poids = 0 }); setProject({...S}) }
+    if (p.jeu) S.jeu = String(p.jeu).slice(0, 200);
+    const voixDem = [...VOIX_F, ...VOIX_H].includes(p.voix) && (p.voix !== $("voixType").value || !voiceBuf); if (voixDem) $("voixType").value = p.voix;
+    if (p.voix === "aucune"){ voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Voix retirée." }
     if (Array.isArray(p.scenes) && p.scenes.length){
-      const neu = p.scenes.slice(0, 20).map(x => { const o = reg[+x.n]; const b = o && +x.n >= 0 ? {...o} : {id: rid(), texte: "", duree: 3, svg: ""}; for (const k of ["texte","duree","couleurs","fond","filtre","son","trans","anim","emoji","fx","stick"]) if (x[k] !== undefined) b[k] = x[k]; if (b.fx && !FXS.some(f => f[0] === b.fx)) b.fx = "aucun"; if (b.stick && !b.stick.e) b.stick = null; return b });
+      const neu = p.scenes.slice(0, 20).map(x => { const o = reg[+x.n]; const b = o && +x.n >= 0 ? {...o} : {id: rid(), texte: "", duree: 3, svg: ""}; for (const k of CHAMPS) if (x[k] !== undefined) b[k] = x[k]; if (b.fx && !FXS.some(f => f[0] === b.fx)) b.fx = "aucun"; if (b.stick && !b.stick.e) b.stick = null; if (x.duree !== undefined) b.poids = 0; return b });
       const mes = miens(), keep = {}; neu.forEach(x => { if (media[x.id]) keep[x.id] = media[x.id] });
       for (const k in media) delete media[k]; Object.assign(media, keep);
       setProject({...S, scenes: neu}); if (!retirer) placerMiens(mes);
@@ -2121,7 +2234,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
     if (cl.length){
       $("askStat").textContent = "Recherche de " + cl.length + " clip(s) filmé(s)…";
       await Promise.all(cl.map(x => { const s = regN[+x.scene]; delete media[s.id]; s.clip = null; return clipPour(s, String(x.recherche || s.texte)).then(() => okC++).catch(() => {}) }));
-      if (okC < cl.length) html += "<br>" + esc((cl.length - okC) + " clip(s) introuvable(s) : ouvrez « Modifier les scènes et le son », puis touchez « Vrai clip » dans la scène.");
+      if (okC < cl.length) html += "<br>" + esc((cl.length - okC) + " clip(s) introuvable(s) : touchez « Montage » pour en choisir un.");
     }
     const des = (Array.isArray(p.dessiner) ? p.dessiner : []).filter(x => regN[+x.scene] && !media[regN[+x.scene].id]).slice(0, 6);
     if (des.length){
@@ -2129,7 +2242,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
       await Promise.all(des.map(x => { const s2 = regN[+x.scene]; s2.svg = ""; delete illu[s2.id]; return photoPour(s2, String(x.visuel || s2.visuel || s2.texte), true).catch(() => {}) }));
     }
     renderScenes();
-    if ((voixChange || /voix|parle|parler|explique|raconte|narrat|commente|dialogue/i.test(q)) && ($("voixOn").checked || /voix|parle|parler|explique|raconte|narrat|commente/i.test(q))){ $("askStat").textContent = "Enregistrement de la voix off…"; if (await voixIA()) html += "<br>" + ic("mic") + " Voix off ajoutée : touchez Lecture pour l'écouter." }
+    if (p.voix !== "aucune" && (voixDem || (p.jeu && voiceBuf) || voixChange || /(ajoute|mets|veux).{0,20}(voix|narrat|comment)/i.test(q))){ $("askStat").textContent = "Enregistrement de la voix…"; if (await voixIA()) html += "<br>" + ic("mic") + " Nouvelle voix enregistrée." }
     const kw = String(p.motsCles || "").trim();
     let musOk = false;
     if ((kw || musChange) && $("musSel").value !== "aucune" && $("musSel").value !== "fichier"){
@@ -2138,74 +2251,76 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
       musBuf = null; musOk = await musiqueWeb(kw || null, STY[$("musSel").value] ? $("musSel").value : guessMusic(S.musique));
       await sonsWeb();
       if (musOk) html += "<br>" + ic("music") + " " + esc($("musName").textContent);
-    } else if (Array.isArray(p.scenes)) await sonsWeb();
-    if (kw && !musOk) html += `<br><span class="note">Musiques et sons gratuits pour « ${esc(kw)} » :</span><br>` + searchLinks(kw).slice(0, 6).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("") + `<br><span class="note">Téléchargez le fichier, puis ajoutez-le dans « Modifier les scènes et le son ». Vérifiez la licence.</span>`;
-    askLog("c", html);
-    $("askStat").textContent = ""; sel = -1; draw(.9); etape(1);
+      calerDurees();
+    } else await sonsWeb();
+    if (kw && !musOk) html += `<br><span class="note">Musiques et sons gratuits pour « ${esc(kw)} » :</span><br>` + searchLinks(kw).slice(0, 6).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("") + `<br><span class="note">Téléchargez le fichier, puis ajoutez-le dans « Réglages scène par scène ». Vérifiez la licence.</span>`;
+    askLog("c", html); renderScenes(); save(); geste(gesteOn);
+    $("askStat").textContent = ""; sel = -1; draw(.9);
     $("phone").scrollIntoView({behavior: "smooth", block: "center"});
   } catch(e){ askLog("c", esc(aiErr(e) + " Reformulez votre demande et réessayez.")); $("askStat").textContent = "" }
   occupe(false);
 };
 
-// ===== Guide débutant =====
-const ETAPES = [
- {cible: "sujet", txt: "Écrivez votre idée"},
- {cible: "gen", txt: "Touchez « Générer avec l'IA »"},
- {cible: "play", txt: "Touchez « Lecture » pour voir votre vidéo"},
- {cible: "exp", txt: "Touchez « Exporter la vidéo » pour la garder"}
-];
-const fait = [false, false, false, false];
-let glowEl = null;
-function majEtapes(){
-  const k = fait.indexOf(false);
-  document.querySelectorAll("#etapes li").forEach((li, i) => { li.classList.toggle("ok", fait[i]); li.classList.toggle("on", i === k); li.querySelector(".n").textContent = fait[i] ? "✓" : i + 1 });
-  if (glowEl) glowEl.classList.remove("glow");
-  glowEl = null;
-  if (k < 0){ $("eHint").textContent = "Bravo, votre vidéo est prête ! Créez-en une autre quand vous voulez."; return }
-  glowEl = $(ETAPES[k].cible); glowEl.classList.add("glow");
-  $("eHint").innerHTML = "Étape suivante : <b>" + ETAPES[k].txt + "</b>";
+// ===== Un seul parcours : décrire, l'IA crée, modifier et enregistrer =====
+let vueNow = "creer", videoPrete = false;
+function vue(v){
+  vueNow = v; if (v === "resultat") videoPrete = true;
+  for (const [k, id] of [["creer", "vueCreer"], ["travail", "vueTravail"], ["resultat", "vueResultat"]]) $(id).hidden = k !== v;
+  document.body.dataset.vue = v; const k = ["creer", "travail", "resultat"].indexOf(v);
+  document.querySelectorAll("#etapes li").forEach((li, i) => { li.classList.toggle("ok", i < k); li.classList.toggle("on", i === k); li.querySelector(".n").textContent = i < k ? "✓" : i + 1; const b = li.querySelector("button"); b.disabled = i === 1 || (i === 2 && !videoPrete) || v === "travail"; if (i === k) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current") });
+  if (v !== "resultat"){ if (playing) stop() } else if (!playing) draw(cur);
 }
-function etape(i){ if (fait[i]) return; for (let j = 0; j <= i; j++) fait[j] = true; majEtapes() }
-$("etapes").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; const el = $(ETAPES[+b.dataset.k].cible); el.scrollIntoView({behavior: "smooth", block: "center"}); if (el.focus) el.focus({preventScroll: true}) });
-$("sujet").addEventListener("input", () => { if ($("sujet").value.trim().length > 3) etape(0) });
-$("play").addEventListener("click", () => { if (fait[1]) etape(2) });
-new MutationObserver(() => { if (/Vidéo prête|Scénario modèle/.test($("genStat").textContent)) etape(1) }).observe($("genStat"), {childList: true, characterData: true, subtree: true});
-$("pNew").addEventListener("click", () => { fait.fill(false); majEtapes() });
-const _askChoice = askChoice;
-askChoice = function(go, titre){ _askChoice(() => { go(); etape(3) }, titre) };
-majEtapes();
-
-// Assistant « Créer ma première vidéo »
-let wPas = 0, wChoix = {sujet: "", ton: "Dynamique", fmt: "916", nom: ""};
-$("wMet").innerHTML = TEMPLATES.slice(0, 8).map((t, i) => `<button data-i="${i}">${esc(t[0])}</button>`).join("");
-function wSel(box, b){ box.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b)) }
-$("wMet").onclick = e => { const b = e.target.closest("button"); if (!b) return; const t = TEMPLATES[+b.dataset.i]; wChoix = {...wChoix, sujet: t[1], ton: t[2], nom: t[0]}; $("wIdee").value = ""; wSel($("wMet"), b); wSel($("wTon"), $("wTon").querySelector(`[data-v="${t[2]}"]`)); $("wErr").textContent = "" };
-$("wIdee").oninput = () => { wSel($("wMet"), null); wChoix.sujet = $("wIdee").value.trim(); wChoix.nom = wChoix.sujet; $("wErr").textContent = "" };
-$("wTon").onclick = e => { const b = e.target.closest("button"); if (!b) return; wChoix.ton = b.dataset.v; wSel($("wTon"), b) };
-$("wFmt").onclick = e => { const b = e.target.closest("button"); if (!b) return; wChoix.fmt = b.dataset.v; wSel($("wFmt"), b) };
-function wMontre(){
-  document.querySelectorAll("#wiz [data-w]").forEach(d => d.hidden = +d.dataset.w !== wPas);
-  document.querySelectorAll("#wiz .wdots i").forEach((d, i) => d.classList.toggle("on", i <= wPas));
-  $("wBack").textContent = wPas ? "Retour" : "Fermer";
-  $("wNext").innerHTML = wPas === 2 ? ic("sparkles") + " Créer ma vidéo" : "Suivant";
-  if (wPas === 2) $("wRecap").textContent = "Projet : " + wChoix.nom + " · Style : " + wChoix.ton + " · " + (wChoix.fmt === "916" ? "TikTok, Reels" : "YouTube");
+const hautStudio = () => { const y = $("studio").getBoundingClientRect().top + scrollY - 72; scrollTo(0, Math.max(0, y)) };
+$("etapes").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b && !b.disabled) vue(b.dataset.v) });
+document.querySelector("header nav").addEventListener("click", e => { const a = e.target.closest("a"); if (a && vueNow === "resultat" && /#(studio|tendances)/.test(a.getAttribute("href"))) vue("creer") });
+// Choix rapides de l'écran 1 : ils pilotent les réglages existants
+let voixVoulue = "auto";
+function choixRapide(id, lire, mettre){ const box = $(id), peindre = () => box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === lire())); box.onclick = e => { const b = e.target.closest("button"); if (b){ mettre(b.dataset.v); peindre() } }; peindre(); return peindre }
+choixRapide("chVoix", () => voixVoulue, v => { voixVoulue = v; $("voixOn").checked = v !== "non" });
+const peindreDuree = choixRapide("chDuree", () => $("duree").value, v => $("duree").value = v);
+const peindreFormat = choixRapide("chFormat", () => $("format").value, v => { $("format").value = v; setFormat() });
+$("format").addEventListener("change", peindreFormat);
+vue("creer");
+// Avancement clair pendant la création
+const ETAPES_IA = [["ecrit", "Comprendre votre demande"], ["img", "Trouver les images filmées"], ["voix", "Enregistrer la voix"], ["mus", "Choisir la musique"], ["monte", "Monter en rythme"]];
+function avance(e){ $("avance").innerHTML = ETAPES_IA.filter(([k]) => e[k] !== null).map(([k, l]) => { const v = e[k]; return `<li class="${v === true ? "ok" : v ? "on" : ""}"><span>${l}</span><span>${typeof v === "string" && v !== "on" ? esc(v) : ""}</span></li>` }).join("") }
+// Vignettes des photos et vidéos du client
+function vignette(m, w, h){ const c = document.createElement("canvas"), el = m.el, iw = el.videoWidth || el.naturalWidth, ih = el.videoHeight || el.naturalHeight; c.width = w; c.height = h; if (iw){ const k = Math.max(w / iw, h / ih); try { c.getContext("2d").drawImage(el, (w - iw * k) / 2, (h - ih * k) / 2, iw * k, ih * k) } catch(e){} } return c }
+function renderMiens(){
+  const box = $("mesv"), l = miens(); box.innerHTML = "";
+  l.forEach((m, k) => { const sp = document.createElement("span"), b = document.createElement("button"); b.type = "button"; b.innerHTML = ic("x"); b.setAttribute("aria-label", "Retirer la photo ou vidéo " + (k + 1)); b.onclick = () => { S.scenes.forEach(x => { if (media[x.id] === m) delete media[x.id] }); renderMiens(); renderScenes(); draw(cur) }; sp.append(vignette(m, 128, 168), b); box.appendChild(sp) });
 }
-$("wizBtn").onclick = () => {
-  wPas = 0; wChoix = {sujet: "", ton: "Dynamique", fmt: "916", nom: ""}; $("wIdee").value = ""; $("wErr").textContent = "";
-  wSel($("wMet"), null); wSel($("wTon"), $("wTon").querySelector('[data-v="Dynamique"]')); wSel($("wFmt"), $("wFmt").querySelector('[data-v="916"]'));
-  wMontre(); $("wiz").hidden = false;
+// Retoucher en un geste
+const chG = (l, val, a) => `<div class="ch">${l.map(([v, t]) => `<button data-a="${a}" data-v="${esc(v)}" class="${String(v) === String(val) ? "on" : ""}">${esc(t)}</button>`).join("")}</div>`;
+let gesteOn = "";
+function geste(g){
+  gesteOn = g; const box = $("geste"); $("gestes").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g)); box.hidden = !g; if (!g) return;
+  box.innerHTML = g === "style" ? chG(Object.entries(STYLES).map(([k, x]) => [k, x.nom]), S.montage, "style")
+    : g === "images" ? `<button class="b3" data-a="autres">${ic("refresh")} Chercher d'autres images</button><button class="b3" data-a="photos">${ic("camera")} Ajouter mes photos et vidéos</button><button class="b3" data-a="bib">${ic("search")} Choisir dans la bibliothèque</button>`
+    : g === "voix" ? chG([["non", "Sans voix"], ...[...$("voixType").options].map(o => [o.value, o.text])], voiceBuf ? $("voixType").value : "non", "voix") + `<p class="note" style="margin:8px 0 0">Voix créées par l'IA. Touchez-en une : elle est enregistrée tout de suite.</p>`
+    : g === "musique" ? chG([["pop", "Joyeuse"], ["lofi", "Calme"], ["electro", "Électro"], ["inspi", "Inspirante"], ["suspense", "Suspense"], ["aucune", "Sans musique"]], $("musSel").value === "aucune" ? "aucune" : S.ambMus, "mus") + `<button class="b3" data-a="autreMus">${ic("refresh")} Une autre dans ce style</button>`
+    : chG([["1", "Grands titres"], ["0", "Sans titres"]], S.gros === false ? "0" : "1", "gros") + `<p class="lbl">Sous-titres</p>` + chG([...$("stSel").options].map(o => [o.value, o.text.replace(/ \(.*/, "")]), $("stSel").value, "sub");
+}
+$("gestes").onclick = e => { const b = e.target.closest("button"); if (!b) return; const g = b.dataset.g; if (g === "montage"){ geste(""); cv.click(); return } geste(gesteOn === g ? "" : g) };
+$("geste").onclick = async e => {
+  const b = e.target.closest("button[data-a]"); if (!b || $("gen").disabled) return; const a = b.dataset.a, v = b.dataset.v, st = t => $("gesteStat").textContent = t;
+  if (a === "photos"){ $("medMulti").click(); return } if (a === "bib"){ cv.click(); $("fseTools").querySelector('[data-t="bib"]').click(); return }
+  stop();
+  if (a === "style"){ appliquerStyle(v); renderScenes(); save(); play(0) }
+  if (a === "gros"){ S.gros = v === "1"; save(); draw(Math.min(cur, total() - .1)) }
+  if (a === "sub"){ $("stSel").value = v; $("stSel").onchange() }
+  if (a === "mus" && v === "aucune"){ $("musSel").value = v; save() }
+  else if (["mus", "autreMus", "voix", "autres"].includes(a)){
+    occupe(true); try {
+      if (a === "voix" && v === "non"){ voiceBuf = null; voiceEl = null; $("voiceName").textContent = "Voix retirée."; st("Voix retirée.") }
+      else if (a === "voix"){ $("voixType").value = v; st("L'IA enregistre la voix…"); st(await voixIA() ? "Voix prête. Touchez Lecture." : $("voiceName").textContent) }
+      else if (a === "autres"){ st("Recherche d'autres images…"); const anc = S.scenes.filter(x => !x.kind && (!media[x.id] || media[x.id].stock)).map(x => [x, x.clip, media[x.id]]); anc.forEach(([x]) => { x.clip = null; delete media[x.id] }); const r = await habiller(S.titre, (n, t) => st("Images " + n + "/" + t)); anc.forEach(([x, c, m]) => { if (!media[x.id] && m){ x.clip = c; media[x.id] = m } }); st(r.clips + r.photos ? "Images changées. Touchez Lecture." : "Pas d'autres images trouvées : les vôtres sont gardées.") }
+      else { if (a === "mus") S.ambMus = v; const am = S.ambMus || "pop"; st("Recherche d'une musique…"); const old = [musBuf, musInfo]; musBuf = null; if ($("musSel").value === "aucune" || $("musSel").value === "fichier") $("musSel").value = am; const ok = await musiqueWeb(a === "mus" ? null : S.musiqueMots, am); if (!ok){ if (a === "autreMus" && old[0]) [musBuf, musInfo] = old; else $("musSel").value = am } calerDurees(); st(ok ? "Nouvelle musique prête. Touchez Lecture." : "Aucune autre musique trouvée.") }
+    } finally { occupe(false) }
+    renderScenes(); renderMeta(); save(); draw(.9);
+  }
+  geste(gesteOn);
 };
-$("wBack").onclick = () => { if (!wPas){ $("wiz").hidden = true; return } wPas--; wMontre() };
-$("wNext").onclick = () => {
-  if (wPas === 0 && !wChoix.sujet){ $("wErr").textContent = "Touchez un métier ou écrivez votre idée."; return }
-  if (wPas < 2){ wPas++; wMontre(); return }
-  $("wiz").hidden = true;
-  $("sujet").value = wChoix.sujet; $("ton").value = wChoix.ton; $("format").value = wChoix.fmt; setFormat();
-  etape(0);
-  $("studio").scrollIntoView({behavior: "smooth"});
-  $("gen").click();
-};
-$("wiz").addEventListener("click", e => { if (e.target === $("wiz")) $("wiz").hidden = true });
 
 // ===== Démarrage =====
 renderTools();
@@ -2283,7 +2398,7 @@ async function micEnregistrer(field, b, t, base){
   micActif = {btn: b, stop: () => { if (rec.state !== "inactive") rec.stop() }};
   micEtat(b, t, true, "J'écoute… touchez ■ pour finir");
 }
-["askQ", "sujet", "tin", "wIdee", "scrIn"].forEach(id => attachMic($(id)));
+["askQ", "sujet", "tin", "scrIn"].forEach(id => attachMic($(id)));
 
 // ===== Montage plein écran (style CapCut) =====
 (() => {
@@ -2292,7 +2407,7 @@ async function micEnregistrer(field, b, t, base){
   let open = false, tool = "", rafU = 0, lastI = -1, cle = "", cleT = 0, msgT = 0, touche = false, libreJusque = 0, progJusque = 0;
   const EMOS = ["✨","🔥","🚀","💥","⭐","🎉","❤️","😍","😂","🤩","😎","👍","👉","🙌","👏","💯","✅","📍","🎯","💡","🛍️","🎁","💰","🏆","🌟","☀️","🌙","🌊","🌴","🌸","🍀","🍕","🥐","☕","🍰","💅","✂️","💪","🏠","🚗","✈️","📸","🎬","🎵","📢","⏰","📞","💬"];
   const IC_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>', IC_PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
-  const tip = document.createElement("span"); tip.className = "fsTap"; tip.textContent = "⤢ Toucher pour monter"; phone.appendChild(tip);
+  const tip = document.createElement("span"); tip.className = "fsTap"; tip.textContent = "Toucher pour monter"; phone.appendChild(tip);
   const mmss = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") };
   const curI = () => (S.scenes && S.scenes.length) ? at(cur).i : -1;
   const regs = () => S.scenes.filter(x => !x.kind);
@@ -2349,6 +2464,8 @@ async function micEnregistrer(field, b, t, base){
   });
   function ajouter(){ $("add").click(); const i = S.scenes.findLastIndex(x => !x.kind); cle = ""; voir(i); renderScenes(); msg("Scène ajoutée") }
 
+  // Image de la scène dans la frise, comme une pellicule
+  function film(s, w){ const m = media[s.id]; if (!m || (m.kind === "video" && m.el.readyState < 2)) return ""; if (!m.pel){ try { m.pel = vignette(m, 40, 62).toDataURL("image/jpeg", .6) } catch(e){ return "" } } return `linear-gradient(#0003,#0006),url(${m.pel})` }
   function frise(){
     const W = sc.clientWidth || 360, T = total(), pad = W / 2;
     const v = $("musSel").value, mt = v === "web" && musInfo ? (musInfo.titre || "Musique réelle") : v === "aucune" ? "" : ($("musSel").selectedOptions[0] || {}).text || "";
@@ -2358,7 +2475,7 @@ async function micEnregistrer(field, b, t, base){
     S.scenes.forEach((s, i) => {
       const c = s.couleurs || PAL[0], x = pad + startOf(i) * PX, w = Math.max(20, (+s.duree || 1) * PX - 3);
       const lab = s.kind ? (s.kind === "intro" ? "Ouverture" : "Fin") : (s.texte || "Scène " + numDe(i));
-      h += `<div class="fseBl clip" data-i="${i}" style="left:${x}px;width:${w}px;background:linear-gradient(135deg,${esc(c[0])},${esc(c[1] || c[0])})"><em>${media[s.id] ? (media[s.id].kind === "video" ? ic("video") : ic("photo")) : esc(s.emoji || "")}</em><span>${esc(lab)}</span></div>`;
+      h += `<div class="fseBl clip" data-i="${i}" style="left:${x}px;width:${w}px;background:${film(s, w) || `linear-gradient(135deg,${esc(c[0])},${esc(c[1] || c[0])})`}"><em>${media[s.id] ? (media[s.id].kind === "video" ? ic("video") : ic("photo")) : esc(s.emoji || "")}</em><span>${esc(lab)}</span></div>`;
     });
     h += `<button class="fseAdd" data-k="add" aria-label="Ajouter une scène" style="left:${pad + T * PX + 6}px"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>`;
     h += `<div class="fseTr" style="top:98px">` + (mt ? `<div class="fseBl mus" data-k="son" style="left:${pad}px;width:${T * PX - 3}px"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg> ${esc(mt.replace(/\s*\((générée|fichier)\)/, ""))}</div>` : `<div class="fseBl none" data-k="son" style="left:${pad}px;width:${Math.min(T * PX, 220)}px"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg> Ajouter une musique</div>`) + `</div>`;
@@ -2406,8 +2523,10 @@ async function micEnregistrer(field, b, t, base){
       feuille("Modifier · " + scT, `<div class="fseOut"><button data-a="cut"><b><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg></b>Couper</button><button data-a="dup"><b><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></b>Dupliquer</button><button data-a="mvG"><b><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></b>Avancer</button><button data-a="mvD"><b><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></b>Reculer</button><button data-a="del"><b><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></b>Supprimer</button><button data-a="add"><b><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></b>Ajouter</button></div>`
         + `<div class="lb">Durée : <span id="fseDurV">${(+s.duree).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseDur" min=".5" max="15" step=".1" value="${+s.duree}" aria-label="Durée de la scène">`
         + (vd ? `<div class="lb">Début du clip : <span id="fseOffV">${(+s.off || 0).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseOff" min="0" max="${Math.max(0, vd - .3).toFixed(1)}" step=".1" value="${+s.off || 0}" aria-label="Début du clip">` : "")
+        + (vd ? `<div class="lb">Vitesse</div>` + chips([[.5, "Ralenti ×0,5"], [.75, "×0,75"], [1, "Normale"], [1.5, "×1,5"], [2, "Accéléré ×2"]], +s.vit || 1, "vit") : "")
+        + (m ? `<div class="lb">Mouvement de caméra</div>` + chips(MVS, s.mv, "mv") + `<div class="lb">Cadrage</div>` + chips([["auto", "Automatique"], ["plein", "Plein écran"], ["entier", "Image entière"]], s.cadre || "auto", "cadre") : "")
         + `<div class="lb">Image de la scène</div><button class="big" data-a="bibV"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher un clip ou une photo</button><div class="ch" style="margin-top:8px"><button data-a="clip"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg> ${s.clip ? "Autre clip au hasard" : "Clip au hasard"}</button><button data-a="photo"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Photo au hasard</button><button data-a="mien"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma photo ou vidéo</button>${m ? `<button data-a="rm">Retirer l'image</button>` : ""}</div>`);
-      const rd = sh.querySelector("#fseDur"); rd.oninput = () => { s.duree = Math.round(+rd.value * 10) / 10; sh.querySelector("#fseDurV").textContent = s.duree.toFixed(1) + " s"; save(); draw(Math.min(cur, startOf(i) + s.duree - .05)) }; rd.onchange = () => { renderScenes(); cle = "" };
+      const rd = sh.querySelector("#fseDur"); rd.oninput = () => { s.poids = 0; s.duree = Math.round(+rd.value * 10) / 10; sh.querySelector("#fseDurV").textContent = s.duree.toFixed(1) + " s"; save(); draw(Math.min(cur, startOf(i) + s.duree - .05)) }; rd.onchange = () => { renderScenes(); cle = "" };
       const ro = sh.querySelector("#fseOff"); if (ro) ro.oninput = () => { s.off = Math.round(+ro.value * 10) / 10; sh.querySelector("#fseOffV").textContent = s.off.toFixed(1) + " s"; m.el.currentTime = s.off; m.el.onseeked = () => { m.el.onseeked = null; draw(startOf(i) + .05) }; save() };
     } else if (t === "son"){
       const opts = [...$("musSel").options].map(o => [o.value, o.text.replace(/\s*\(générée\)/, "")]);
@@ -2421,7 +2540,8 @@ async function micEnregistrer(field, b, t, base){
       feuille("Son", h);
       const rx = sh.querySelector("#fseExt"); if (rx) rx.oninput = () => { S.musOff = +rx.value; sh.querySelector("#fseExtV").textContent = mmss(S.musOff) + " → " + mmss(S.musOff + total()); save() };
     } else if (t === "txt"){
-      feuille("Texte · " + scT, `<textarea id="fseTxt" aria-label="Texte de la scène">${esc(s.texte || "")}</textarea><div class="lb">Couleurs de la scène</div><div class="ch">${PAL.map((c, j) => `<button data-a="col" data-v="${j}" aria-label="Couleurs ${j + 1}" style="width:40px;height:40px;padding:0;background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join("")}</div>`);
+      feuille("Texte · " + scT, `<div class="lb">Grand titre</div><textarea id="fseGros" rows="1" style="min-height:48px" aria-label="Grand titre de la scène" placeholder="2 à 4 mots">${esc(s.gros || "")}</textarea><div class="lb">Sous-titre</div><textarea id="fseTxt" aria-label="Texte de la scène">${esc(s.texte || "")}</textarea><div class="lb">Couleurs de la scène</div><div class="ch">${PAL.map((c, j) => `<button data-a="col" data-v="${j}" aria-label="Couleurs ${j + 1}" style="width:40px;height:40px;padding:0;background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join("")}</div>`);
+      const tg = sh.querySelector("#fseGros"); tg.oninput = () => { s.gros = tg.value.slice(0, 60); if (s.gros) S.gros = true; save(); draw(vueDe(i)) };
       const ta = sh.querySelector("#fseTxt"); attachMic(ta); ta.oninput = () => { s.texte = ta.value; save(); draw(cur) };
     } else if (t === "fx"){
       let h = `<div class="lb">Effet vidéo</div>` + chips(FXS, s.fx || "aucun", "vfx") + `<div class="lb">Transition vers la scène suivante</div>` + chips(TRANS, s.trans, "tr") + `<div class="lb">Animation du texte</div>` + chips([...ANIMS, ...ANIMS_PLUS].map(a => [a, ANIM_NOMS[a] || a]), s.anim, "anim");
@@ -2665,6 +2785,8 @@ async function micEnregistrer(field, b, t, base){
     else if (a === "stkA" || a === "stkP" || a === "stkT"){ if (s.stick){ s.stick[{stkA: "a", stkP: "p", stkT: "t"}[a]] = v; maj(i); re() } }
     else if (a === "col"){ s.couleurs = PAL[+v]; maj() }
     else if (a === "tr"){ s.trans = v; maj(); re(); if (S.scenes[i + 1]) draw(startOf(i + 1) - .3) }
+    else if (a === "mv" || a === "cadre"){ s[a] = v; maj(i); re() }
+    else if (a === "vit"){ s.vit = +v; maj(i); re() }
     else if (a === "vfx"){ s.fx = v; maj(i); re() }
     else if (a === "cut"){
       const lt = cur - startOf(i), d = +s.duree || 1;
