@@ -499,18 +499,6 @@ body.fsOn{overflow:hidden}
 </div>
 <div class="tl" id="tl"></div>
 </section>
-<section id="recherche" class="w">
-<h2>Klip-IA Recherche : le top 5 gratuit</h2>
-<p style="max-width:62ch;margin:6px 0 12px">Décrivez ce que vous cherchez. L'IA cherche sur le web et classe jusqu'à cinq ressources gratuites.</p>
-<div class="panel">
- <label for="searchQ" style="margin-top:0">Que recherchez-vous ?</label>
- <textarea id="searchQ" rows="2" maxlength="300" placeholder="Ex. un outil gratuit pour créer des logos sans inscription"></textarea>
- <p style="margin:10px 0 0"><button class="b1" id="searchGo" type="button">Trouver les 5 meilleures ressources</button></p>
- <p class="stat" id="searchStat" role="status" aria-live="polite" style="margin-top:8px"></p>
- <div id="searchRes"></div>
- <p class="note" style="margin:10px 0 0">3 recherches par jour. Les offres peuvent changer : vérifiez les conditions sur chaque site.</p>
-</div>
-</section>
 <section id="biblio"><div class="w">
 <h2>Bibliothèque gratuite</h2>
 <p style="max-width:62ch;margin:6px 0 12px">Vidéos, clips, musiques, effets sonores et photos gratuits, choisis sur les meilleures plateformes.</p>
@@ -1788,25 +1776,6 @@ $("refresh").onclick = async () => {
     try { localStorage.setItem("klipia.tendances", JSON.stringify(d)) } catch(e){}
   } catch(e){ $("maj").textContent = aiErr(e) }
   $("refresh").disabled = false;
-};
-
-// ===== Klip-IA Recherche : top 5 des ressources gratuites =====
-const SEARCH_ERR = {login_required: "Connectez-vous pour lancer une recherche.", rate_limited: "Limite de recherches atteinte pour aujourd'hui, réessayez demain.", busy: "La recherche est très sollicitée, réessayez dans un instant.", network: "Pas de connexion internet.", no_credit: "La recherche est en pause, revenez bientôt.", bad_key: "La recherche est en maintenance, revenez bientôt.", not_configured: "La recherche est en cours d'activation."};
-$("searchGo").onclick = async () => {
-  const q = $("searchQ").value.trim(); if (!q){ $("searchQ").focus(); return }
-  const st = $("searchStat"), out = $("searchRes");
-  $("searchGo").disabled = true; st.textContent = "Recherche sur le web, cela peut prendre une minute…"; out.innerHTML = "";
-  try {
-    let r; try { r = await fetch(API + "/klipia-search", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify({query: q})}) } catch(e){ throw {code: "network"} }
-    let d = {}; try { d = await r.json() } catch(e){}
-    if (!r.ok) throw {code: d.error};
-    const l = (Array.isArray(d.results) ? d.results : []).filter(x => /^https:\/\//i.test(x.url || "")).slice(0, 5);
-    out.innerHTML = l.map((x, i) => `<article class="sc"><div class="hd"><span>${i + 1}. ${esc(x.title)}</span></div><p style="margin:0">${esc(x.description)}</p><p class="note" style="margin:0"><b>Offre :</b> ${esc(x.free_status)}</p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">${esc(x.url)}</a></article>`).join("");
-    st.textContent = l.length ? "Recherche terminée : " + l.length + " résultat" + (l.length > 1 ? "s" : "") + "." : "Aucune ressource trouvée, essayez avec d'autres mots.";
-  } catch(e){
-    if (e && e.code === "login_required") setTimeout(() => needCgu(), 50);
-    st.textContent = SEARCH_ERR[e && e.code] || "La recherche n'a pas abouti, réessayez.";
-  } finally { $("searchGo").disabled = false }
 };
 
 // ===== Bibliothèque gratuite =====
