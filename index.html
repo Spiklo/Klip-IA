@@ -101,6 +101,12 @@ nav a.don{background:var(--grad);color:#fff;border-radius:999px;padding-inline:1
 @media(max-width:700px){.st{grid-template-columns:minmax(0,1fr)}.pv{grid-row:auto;grid-column:auto;position:static}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 1px 2px #0b10200a,0 12px 32px -18px #2f3a7a33}
 .panel h3{font-size:19px;margin-bottom:4px}
+.plus{border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-top:14px}
+.plus[open]{padding-bottom:14px}
+.plus summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+.plus summary::-webkit-details-marker{display:none}
+.plus summary::after{content:"+";font-size:22px;line-height:1}
+.plus[open] summary::after{content:"–"}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
 .chips button{flex:none;scroll-snap-align:start;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
@@ -362,14 +368,6 @@ body.fsOn{overflow:hidden}
  <p class="stat" id="askStat" role="status"></p>
  <div class="askLog" id="askLog" aria-live="polite"></div>
 </div>
-<details class="askc" id="scrBox">
- <summary style="cursor:pointer;font:700 19px 'Space Grotesk',sans-serif;list-style:none">📜 Prompt, script ou JSON → vidéo</summary>
- <p class="note" style="margin:8px 0">Collez ou importez un prompt vidéo ou musique, un script de génération vidéo, un script Python (MoviePy, FFmpeg…) ou un prompt JSON, même écrit par ChatGPT ou un autre outil. L'IA de Klip-IA le lit et crée la vidéo : scènes, textes, vrais clips, musique, effets, voix.</p>
- <textarea id="scrIn" rows="6" placeholder='Ex. {"scenes":[{"text":"Bienvenue à Alger","duration":3,"visual":"Algiers aerial view"}],"music":"oriental upbeat"}'></textarea>
- <div class="row" style="margin-top:10px"><button class="b3" id="scrFile" type="button">📄 Importer un texte</button><button class="b1" id="scrGo" type="button">▶ Créer la vidéo</button></div>
- <input type="file" id="scrInF" accept=".txt,.json,.py,.md,.js,.srt,.csv,text/*,application/json" hidden>
- <p class="stat" id="scrStat" role="status"></p>
-</details>
 <div class="st">
  <div class="panel">
   <h3>1. Votre idée</h3>
@@ -378,6 +376,15 @@ body.fsOn{overflow:hidden}
   <div class="chips" id="tpl" role="group" aria-label="Modèles par métier"></div>
   <label for="sujet">Sujet de la vidéo</label>
   <textarea id="sujet" rows="3" placeholder="Ex. 3 astuces pour économiser sur ses courses"></textarea>
+  <label class="chk"><input type="checkbox" id="clipsOn" checked> Vrais clips, photos, musiques et sons téléchargés automatiquement</label>
+  <label class="chk" style="margin-top:0"><input type="checkbox" id="voixOn" checked> Voix off IA automatique</label>
+  <label class="chk" style="margin-top:0"><input type="checkbox" id="subOn"> Écriture (sous-titres) sur la vidéo</label>
+  <p style="margin:10px 0 0"><button class="b1" id="gen" style="width:100%">Générer avec l'IA</button></p>
+  <p class="stat" id="genStat" role="status"></p>
+  <button class="b3" id="addPh" style="width:100%;margin-top:8px">📷 Ajouter mes photos et vidéos (elles se placent toutes seules)</button>
+  <input type="file" id="medMulti" accept="image/*,video/*" multiple hidden>
+  <details class="plus" id="plusOpt"><summary>Plus d'options</summary>
+  <p class="note" style="margin:0">Ton, durée, format, langue, traduction et nom de votre entreprise.</p>
   <div class="row">
    <div><label for="ton">Ton</label><select id="ton"><option>Dynamique</option><option>Drôle</option><option>Inspirant</option><option>Pédagogique</option><option>Luxe</option><option>Émouvant</option></select></div>
    <div><label for="duree">Durée</label><select id="duree"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></div>
@@ -386,13 +393,6 @@ body.fsOn{overflow:hidden}
    <div><label for="format">Format</label><select id="format"><option value="916">Vertical 9:16 (TikTok, Reels)</option><option value="11">Carré 1:1</option><option value="169">Paysage 16:9 (YouTube)</option></select></div>
    <div><label for="langue">Langue</label><select id="langue"><option>Français</option><option>English</option><option>Español</option><option>العربية</option><option>Deutsch</option><option>Italiano</option><option>Português</option></select></div>
   </div>
-  <label class="chk"><input type="checkbox" id="clipsOn" checked> Vrais clips, photos, musiques et sons téléchargés automatiquement</label>
-  <label class="chk" style="margin-top:0"><input type="checkbox" id="voixOn" checked> Voix off IA automatique</label>
-  <label class="chk" style="margin-top:0"><input type="checkbox" id="subOn"> Écriture (sous-titres) sur la vidéo</label>
-  <p style="margin:10px 0 0"><button class="b1" id="gen" style="width:100%">Générer avec l'IA</button></p>
-  <p class="stat" id="genStat" role="status"></p>
-  <button class="b3" id="addPh" style="width:100%;margin-top:8px">📷 Ajouter mes photos et vidéos (elles se placent toutes seules)</button>
-  <input type="file" id="medMulti" accept="image/*,video/*" multiple hidden>
   <label for="lcible">Décliner la vidéo dans une autre langue</label>
   <div class="row" style="flex-wrap:nowrap">
    <select id="lcible"><option>English</option><option>Español</option><option>العربية</option><option>Deutsch</option><option>Italiano</option><option>Português</option><option>Français</option></select>
@@ -405,6 +405,7 @@ body.fsOn{overflow:hidden}
   <label for="bCompte">Compte à suivre (facultatif)</label>
   <input type="text" id="bCompte" placeholder="Ex. @salonlina">
   <label class="chk"><input type="checkbox" id="bOn"> Ajouter l'ouverture et la fin</label>
+  </details>
   <h3 style="margin-top:18px;scroll-margin-top:90px" id="mesprojets">Mes projets</h3>
   <p class="note" style="margin:2px 0 8px">Gardés sur cet appareil. Les clips se rechargent tout seuls ; vos propres photos et voix sont à rajouter.</p>
   <div class="row">
@@ -443,7 +444,8 @@ body.fsOn{overflow:hidden}
   </div>
  </div>
  <div class="panel">
-  <h3>2. Scènes et montage</h3>
+  <details class="plus" id="plusMontage"><summary>Modifier les scènes et le son</summary>
+  <h3 style="margin-top:10px">Scènes et montage</h3>
   <p class="note">Texte, durée, couleur, vrai clip, image IA, filtre, effet sonore, ou votre photo ou vidéo pour chaque scène.</p>
   <label for="stSel">Style des sous-titres</label>
   <select id="stSel"><option value="karaoke" selected>Karaoké (mot surligné)</option><option value="classique">Classique (mot par mot)</option><option value="neon">Néon lumineux</option><option value="encadre">Encadré blanc</option><option value="majuscules">Majuscules TikTok</option><option value="aucun">Sans sous-titres (vidéo seule)</option></select>
@@ -470,7 +472,8 @@ body.fsOn{overflow:hidden}
   <input type="file" id="voiceIn" accept="audio/*" hidden>
   <p class="note" id="voiceName">Enregistrez-vous avec l'app Dictaphone de votre téléphone en lisant le texte ci-dessous, puis ajoutez le fichier : votre voix sera dans la vidéo.</p>
   <p id="voText" style="margin:0;font-size:15px"></p>
-  <h3 style="margin-top:18px">3. Publication</h3>
+  </details>
+  <h3 style="margin-top:18px">2. Publication</h3>
   <label>Description</label>
   <p id="desc" style="margin:0"></p>
   <label>Hashtags</label>
@@ -480,6 +483,14 @@ body.fsOn{overflow:hidden}
   <button class="mini" id="cpy" style="margin-top:10px">Copier description et hashtags</button>
  </div>
 </div>
+<details class="askc" id="scrBox" style="margin-top:18px">
+ <summary style="cursor:pointer;font:700 19px 'Space Grotesk',sans-serif;list-style:none">📜 Prompt, script ou JSON → vidéo</summary>
+ <p class="note" style="margin:8px 0">Collez ou importez un prompt vidéo ou musique, un script de génération vidéo, un script Python (MoviePy, FFmpeg…) ou un prompt JSON, même écrit par ChatGPT ou un autre outil. L'IA de Klip-IA le lit et crée la vidéo : scènes, textes, vrais clips, musique, effets, voix.</p>
+ <textarea id="scrIn" rows="6" placeholder='Ex. {"scenes":[{"text":"Bienvenue à Alger","duration":3,"visual":"Algiers aerial view"}],"music":"oriental upbeat"}'></textarea>
+ <div class="row" style="margin-top:10px"><button class="b3" id="scrFile" type="button">📄 Importer un texte</button><button class="b1" id="scrGo" type="button">▶ Créer la vidéo</button></div>
+ <input type="file" id="scrInF" accept=".txt,.json,.py,.md,.js,.srt,.csv,text/*,application/json" hidden>
+ <p class="stat" id="scrStat" role="status"></p>
+</details>
 </section>
 <section id="outils"><div class="w">
 <h2>Outils IA pour tous vos projets</h2>
@@ -2070,7 +2081,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
     if (cl.length){
       $("askStat").textContent = "Recherche de " + cl.length + " clip(s) filmé(s)…";
       await Promise.all(cl.map(x => { const s = regN[+x.scene]; delete media[s.id]; s.clip = null; return clipPour(s, String(x.recherche || s.texte)).then(() => okC++).catch(() => {}) }));
-      if (okC < cl.length) html += "<br>" + esc((cl.length - okC) + " clip(s) introuvable(s) : essayez le bouton « Vrai clip » de la scène.");
+      if (okC < cl.length) html += "<br>" + esc((cl.length - okC) + " clip(s) introuvable(s) : ouvrez « Modifier les scènes et le son », puis touchez « Vrai clip » dans la scène.");
     }
     const des = (Array.isArray(p.dessiner) ? p.dessiner : []).filter(x => regN[+x.scene] && !media[regN[+x.scene].id]).slice(0, 6);
     if (des.length){
@@ -2088,7 +2099,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
       await sonsWeb();
       if (musOk) html += "<br>🎵 " + esc($("musName").textContent.replace(/^🎵\s*/, ""));
     } else if (Array.isArray(p.scenes)) await sonsWeb();
-    if (kw && !musOk) html += `<br><span class="note">Musiques et sons gratuits pour « ${esc(kw)} » :</span><br>` + searchLinks(kw).slice(0, 6).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("") + `<br><span class="note">Téléchargez le fichier, puis ajoutez-le dans « Son » ou une scène. Vérifiez la licence.</span>`;
+    if (kw && !musOk) html += `<br><span class="note">Musiques et sons gratuits pour « ${esc(kw)} » :</span><br>` + searchLinks(kw).slice(0, 6).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("") + `<br><span class="note">Téléchargez le fichier, puis ajoutez-le dans « Modifier les scènes et le son ». Vérifiez la licence.</span>`;
     askLog("c", html);
     $("askStat").textContent = ""; sel = -1; draw(.9); etape(1);
     $("phone").scrollIntoView({behavior: "smooth", block: "center"});
