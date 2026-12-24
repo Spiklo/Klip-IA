@@ -53,7 +53,7 @@ nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
 nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:10px;white-space:nowrap}
 nav a.don{background:var(--grad);color:#fff;border-radius:999px;padding-inline:16px}
 .ss{display:none}
-@media(max-width:600px){.logo{font-size:20px}nav a{padding:10px 8px;font-size:14px}.hs{display:none}.ss{display:inline}}
+@media(max-width:600px){.logo{font-size:19px;white-space:nowrap}nav a{padding:10px 6px;font-size:14px}.hs{display:none}.ss{display:inline}}
 .hero{background:radial-gradient(60% 120% at 12% 0%,#dfe8ff 0%,transparent 60%),radial-gradient(50% 120% at 88% 10%,#eadfff 0%,transparent 60%),radial-gradient(40% 100% at 60% 100%,#d6f6ff 0%,transparent 70%),#fff;color:var(--ink);border-bottom:1px solid var(--line)}
 .hero .ai{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:var(--glow);margin-bottom:12px}
 .hero .ai i{width:8px;height:8px;border-radius:50%;background:var(--grad);box-shadow:0 0 0 4px #5b5bf622}
@@ -87,6 +87,7 @@ nav a.don{background:var(--grad);color:#fff;border-radius:999px;padding-inline:1
 .wnav{display:flex;gap:8px;margin-top:16px}.wnav>*{flex:1}
 .askc{background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:2px solid transparent;border-radius:22px;padding:16px;margin-bottom:18px;box-shadow:var(--glow)}
 .askc h3{font-size:19px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+.ic,.fse .ic{width:1.3em;height:1.3em;display:inline-block;vertical-align:-.28em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .askc h3 i{width:26px;height:26px;border-radius:8px;background:var(--grad);display:inline-grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
 .askc textarea{min-height:64px}
 .askx{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:2px}
@@ -198,7 +199,7 @@ select.mini{width:auto}
 .fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .fam button{display:grid;gap:4px;justify-items:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;color:var(--ink)}
 .fam button[aria-pressed=true]{border-color:#5b5bf6;box-shadow:0 0 0 2px #5b5bf6}
-.fam i{font-style:normal;font-size:26px;line-height:1.1}
+.fam i{width:44px;height:44px;border-radius:14px;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:20px;margin-bottom:6px}
 .fam small{font-weight:400;font-size:13px;color:var(--mute)}
 #plusOutils{padding-block:8px 44px}
 #plusOutils h2{font-size:clamp(26px,3.6vw,36px)}
@@ -316,6 +317,7 @@ body.fsOn{overflow:hidden}
 #bibR{margin-top:10px}
 .fseBibA{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff14}
 .fseBibA>button:first-child{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#ffffff1f;font-size:14px}
+.fseBibS>button,.fseBibA>button:first-child{padding:0;display:grid;place-items:center}
 .fseBibA div{flex:1;min-width:0}
 .fseBibA b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fseBibA small{display:block;font-size:12px;color:#ffffff99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -344,6 +346,7 @@ body.fsOn{overflow:hidden}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 11l6-3.5v9l-6-3.5"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8z"/><path d="M19 3v4M17 5h4M19 17v3M17.5 18.5h3"/></symbol><symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="8.8" cy="9.5" r="1.6"/><path d="M3.5 17l4.8-4.2 3.4 3 3.8-4.3 5 5"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4.5 7.5h3L9 5h6l1.5 2.5h3A2 2 0 0121.5 9.5v8a2 2 0 01-2 2h-15a2 2 0 01-2-2v-8a2 2 0 012-2z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-shapes" viewBox="0 0 24 24"><circle cx="7.5" cy="16.5" r="4.5"/><rect x="13" y="12.5" width="8" height="8" rx="2"/><path d="M12.5 3l4.5 7H8z"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><circle cx="7" cy="17.5" r="3"/><circle cx="17.5" cy="15.5" r="3"/><path d="M10 17.5V6l10.5-2v11.5"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10.5v3M7 7v10M11 3.5v17M15 7.5v9M19 5.5v13M22.5 10.5v3"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 8a2.5 2.5 0 012.5-2.5h3.7l2.3 2.5h7A2.5 2.5 0 0121 10.5v6a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 16.5z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5l-4.7-4.7"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3H8a2.5 2.5 0 00-2.5 2.5v13A2.5 2.5 0 008 21h8a2.5 2.5 0 002.5-2.5V8z"/><path d="M13.5 3v5h5M9 13h6M9 16.5h4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6a.6.6 0 00.9.5l10.6-6.8a.6.6 0 000-1L8.9 4.7a.6.6 0 00-.9.5z" fill="currentColor"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5.5v13M15 5.5v13" stroke-width="3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 4.5L4 9l4.5 4.5"/><path d="M4 9h10a6 6 0 010 12h-3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 11a2 2 0 002 1.9h5.4a2 2 0 002-1.9l.8-11M10.2 11v5M13.8 11v5"/></symbol><symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 15.8L17.5 3M16 15.8L6.5 3"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 5.5A2.5 2.5 0 0013 3.5H6A2.5 2.5 0 003.5 6v7a2.5 2.5 0 002 2.5"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14.3-4L3.5 9.5M4 13a8 8 0 0014.3 4l2.2-2.5"/><path d="M3.5 4.5v5h5M20.5 19.5v-5h-5"/></symbol><symbol id="i-head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="2"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 5h12l-2.5 4 2.5 4h-12"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8.5"/><path d="M15.5 6.5H21V12"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 2.8v5.7c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V5.8z"/><path d="M8.8 12l2.3 2.3 4.3-4.5"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10.5 21 19 10.5h-6z"/></symbol><symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.2 14a4.5 4.5 0 007.6 0M9 9.5v.01M15 9.5v.01"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-4.6-8-10.3A4.4 4.4 0 0112 7.2a4.4 4.4 0 018 2.5C20 15.4 12 20 12 20z"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l4 5.5L12 20 3 9.5zM3 9.5h18M9 9.5L12 20l3-10.5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.8v13c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.7v-13C17 4.5 14 5 12 6.5zM12 6.5v13"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M11 18.5h2"/></symbol><symbol id="i-screen" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10.3 9.5v5l4.4-2.5z"/></symbol></svg>
 <header><div class="w">
 <a class="logo" href="#studio"><i></i><span>Klip-<b class="lia">IA</b></span></a>
 <nav><a href="#studio">Créer</a><a href="#tendances">Idées</a><a href="#biblio"><span class="hs">Bibliothèque</span><span class="ss">Médias</span></a><a class="don" href="#dons"><span class="hs">Faire un don</span><span class="ss">Don</span></a></nav>
@@ -352,7 +355,7 @@ body.fsOn{overflow:hidden}
 <section class="hero"><div class="w">
 <div><span class="ai"><i></i>Propulsé par l'IA · 100 % gratuit</span><h1>Votre vidéo, écrite et montée par <em>l'IA</em></h1></div>
 <p><strong>Tous vos projets sont gratuits. Vos dons font grandir Klip-IA.</strong>Choisissez votre métier ou décrivez votre idée : scénario, vrais clips filmés, sous-titres, musique et hashtags en quelques secondes.</p>
-<div class="hgo"><button class="b1" id="wizBtn">✨ Créer ma première vidéo</button><button class="b3" id="pvBtn" type="button" style="padding:12px 18px;color:var(--ink)">📁 Mes projets</button></div>
+<div class="hgo"><button class="b1" id="wizBtn"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg> Créer ma première vidéo</button><button class="b3" id="pvBtn" type="button" style="padding:12px 18px;color:var(--ink)"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Mes projets</button></div>
 </div></section>
 <section id="exemples" class="w">
 <div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between"><h2>KLIP-IA CATÉGORIES</h2><span class="note">Touchez une catégorie : l'IA crée votre vidéo avec de vrais clips filmés.</span></div>
@@ -381,7 +384,7 @@ body.fsOn{overflow:hidden}
   <label class="chk" style="margin-top:0"><input type="checkbox" id="voixOn" checked> Voix off IA automatique</label>
   <p style="margin:10px 0 0"><button class="b1" id="gen" style="width:100%">Générer avec l'IA</button></p>
   <p class="stat" id="genStat" role="status"></p>
-  <button class="b3" id="addPh" style="width:100%;margin-top:8px">📷 Ajouter mes photos et vidéos (elles se placent toutes seules)</button>
+  <button class="b3" id="addPh" style="width:100%;margin-top:8px"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Ajouter mes photos et vidéos (elles se placent toutes seules)</button>
   <input type="file" id="medMulti" accept="image/*,video/*" multiple hidden>
   <details class="plus" id="plusOpt"><summary>Plus d'options</summary>
   <p class="note" style="margin:0">Ton, durée, format, langue, traduction et nom de votre entreprise.</p>
@@ -420,7 +423,7 @@ body.fsOn{overflow:hidden}
   <div class="ctl">
    <button class="b2" id="play">Lecture</button>
    <button class="b3" id="vir">Note virale</button>
-   <button class="b3" id="undo" disabled>↶ Annuler</button>
+   <button class="b3" id="undo" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg> Annuler</button>
    <button class="b1" id="exp">Exporter la vidéo</button>
    <button class="b3" id="newP">＋ Nouveau projet</button>
   </div>
@@ -462,7 +465,7 @@ body.fsOn{overflow:hidden}
   <label for="voixType">Voix off IA</label>
   <div class="row" style="flex-wrap:nowrap">
    <select id="voixType" class="mini" style="flex:1"><option value="coral">Femme chaleureuse</option><option value="nova">Femme dynamique</option><option value="shimmer">Femme douce</option><option value="ash">Homme posé</option><option value="onyx">Homme grave</option><option value="echo">Homme jeune</option></select>
-   <button class="b1" id="voixIA" style="flex:none;min-height:38px;padding:6px 14px;font-size:14px">🎙️ Créer la voix</button>
+   <button class="b1" id="voixIA" style="flex:none;min-height:38px;padding:6px 14px;font-size:14px"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> Créer la voix</button>
   </div>
   <label>Ou votre propre voix</label>
   <div class="row">
@@ -484,8 +487,8 @@ body.fsOn{overflow:hidden}
  </div>
 </div>
 <div class="askc" id="askBox" style="margin-top:18px">
- <h3><i>✦</i> Changer la vidéo avec l'IA</h3>
- <p class="note" style="margin:0 0 8px">Écrivez ou dites 🎙️ ce que vous voulez changer, avec vos mots. L'IA le fait pour vous.</p>
+ <h3><i><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg></i> Changer la vidéo avec l'IA</h3>
+ <p class="note" style="margin:0 0 8px">Écrivez ou dites ce que vous voulez changer, avec vos mots. L'IA le fait pour vous.</p>
  <textarea id="askQ" placeholder="Ex. Ajoute une scène avec nos horaires, mets une musique calme et un clip de boulanger"></textarea>
  <div class="askx" id="askX"><button>Mets un vrai clip de boulanger qui sort le pain du four</button><button>Mets une musique plus dynamique et des transitions flash</button><button>Mets une vraie photo de croissants dorés</button><button>Ajoute une scène « Ouvert 7j/7 »</button><button>Passe tout en couleurs dorées</button></div>
  <p style="margin:10px 0 0"><button class="b1" id="askGo" style="width:100%">Envoyer à l'IA</button></p>
@@ -528,7 +531,7 @@ body.fsOn{overflow:hidden}
  <summary>Créer à partir d'un script tout prêt</summary>
  <p class="note" style="margin:8px 0">Collez ou importez un prompt vidéo ou musique, un script de génération vidéo, un script Python (MoviePy, FFmpeg…) ou un prompt JSON, même écrit par ChatGPT ou un autre outil. L'IA de Klip-IA le lit et crée la vidéo : scènes, textes, vrais clips, musique, effets, voix.</p>
  <textarea id="scrIn" rows="6" placeholder='Ex. {"scenes":[{"text":"Bienvenue à Alger","duration":3,"visual":"Algiers aerial view"}],"music":"oriental upbeat"}'></textarea>
- <div class="row" style="margin-top:10px"><button class="b3" id="scrFile" type="button">📄 Importer un texte</button><button class="b1" id="scrGo" type="button">▶ Créer la vidéo</button></div>
+ <div class="row" style="margin-top:10px"><button class="b3" id="scrFile" type="button"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg> Importer un texte</button><button class="b1" id="scrGo" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Créer la vidéo</button></div>
  <input type="file" id="scrInF" accept=".txt,.json,.py,.md,.js,.srt,.csv,text/*,application/json" hidden>
  <p class="stat" id="scrStat" role="status"></p>
 </details>
@@ -574,7 +577,7 @@ body.fsOn{overflow:hidden}
 <li><b>Dons.</b> Les dons sont volontaires, sans contrepartie, et versés à l'éditrice à titre personnel. Ils ne donnent droit à aucun reçu fiscal ni réduction d'impôt. Le paiement est traité par Stripe.</li>
 <li><b>Responsabilité.</b> L'éditrice ne peut être tenue responsable de l'usage fait des contenus créés par les utilisateurs, ni des sites tiers vers lesquels pointent les liens.</li>
 <li><b>Bibliothèque de la communauté.</b> En partageant un fichier, vous déclarez l'avoir créé ou avoir le droit de le partager, et vous autorisez tous les membres de Klip-IA à l'utiliser gratuitement dans leurs vidéos, y compris commerciales. Sont interdits les œuvres protégées d'autrui (musiques, films, clips d'artistes), les images de personnes sans leur accord et tout contenu illégal. Chaque fichier est vérifié automatiquement avant publication. Tout fichier refusé ou signalé est supprimé et bloqué immédiatement, sans préavis ; après trois fichiers refusés ou signalés, le compte ne peut plus rien partager.</li>
-<li><b>Signalement.</b> Pour signaler un contenu ou un abus : bouton ⚑ dans la bibliothèque, ou troc-france@outlook.fr.</li>
+<li><b>Signalement.</b> Pour signaler un contenu ou un abus : bouton « Signaler » dans la bibliothèque, ou troc-france@outlook.fr.</li>
 <li><b>Modifications et droit applicable.</b> Ces conditions peuvent évoluer ; la date de version figure en haut de cette section. Elles sont soumises au droit français.</li>
 </ol>
 </details>
@@ -603,9 +606,9 @@ body.fsOn{overflow:hidden}
   <div data-w="1" hidden>
    <h3>Étape 2 sur 3 : le style</h3>
    <p class="note">Quelle ambiance ?</p>
-   <div class="wgrid" id="wTon"><button data-v="Dynamique">⚡ Dynamique</button><button data-v="Drôle">😄 Drôle</button><button data-v="Inspirant">🌟 Inspirant</button><button data-v="Émouvant">💛 Émouvant</button><button data-v="Luxe">💎 Luxe</button><button data-v="Pédagogique">📚 Pédagogique</button></div>
+   <div class="wgrid" id="wTon"><button data-v="Dynamique"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> Dynamique</button><button data-v="Drôle"><svg class="ic" aria-hidden="true"><use href="#i-smile"/></svg> Drôle</button><button data-v="Inspirant"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg> Inspirant</button><button data-v="Émouvant"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg> Émouvant</button><button data-v="Luxe"><svg class="ic" aria-hidden="true"><use href="#i-gem"/></svg> Luxe</button><button data-v="Pédagogique"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg> Pédagogique</button></div>
    <p class="note" style="margin-top:14px">Où allez-vous la publier ?</p>
-   <div class="wgrid" id="wFmt"><button data-v="916">📱 TikTok, Reels</button><button data-v="169">▶️ YouTube</button></div>
+   <div class="wgrid" id="wFmt"><button data-v="916"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg> TikTok, Reels</button><button data-v="169"><svg class="ic" aria-hidden="true"><use href="#i-screen"/></svg> YouTube</button></div>
   </div>
   <div data-w="2" hidden>
    <h3>Étape 3 sur 3 : c'est parti</h3>
@@ -617,7 +620,7 @@ body.fsOn{overflow:hidden}
  </div>
 </div>
 <div class="pv" id="pvM" hidden role="dialog" aria-modal="true" aria-labelledby="pvT">
- <div class="pvh"><h2 id="pvT">📁 Mes projets</h2><button class="b1" id="pvNew" type="button" style="min-height:40px;padding:8px 14px;font-size:14px">＋ Nouveau</button><button class="b3" id="pvX" type="button" aria-label="Fermer" style="min-height:40px;padding:8px 14px">✕</button></div>
+ <div class="pvh"><h2 id="pvT"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Mes projets</h2><button class="b1" id="pvNew" type="button" style="min-height:40px;padding:8px 14px;font-size:14px">＋ Nouveau</button><button class="b3" id="pvX" type="button" aria-label="Fermer" style="min-height:40px;padding:8px 14px"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
  <p class="note" style="max-width:1100px;margin:10px auto 0;padding:0 16px;line-height:1.4">Vos projets enregistrés sur cet appareil, du plus récent au plus ancien. Touchez un projet pour l'ouvrir.</p>
  <div class="pvg" id="pvG"></div>
 </div>
@@ -704,6 +707,8 @@ async function authH(){ try { const {data} = await sb.auth.getSession(); const t
 const DON_BASE = "https://buy.stripe.com/5kQ3coc9yavZ82NbOz1Jm03";
 const DON_URL = DON_BASE + "?client_reference_id=klipia&utm_source=klipia";
 const $ = i => document.getElementById(i);
+// Icônes du site : un seul style de traits, dessinées dans le bloc <symbol> en haut de la page
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 // ===== IA via le serveur Klip-IA =====
@@ -825,7 +830,7 @@ async function musiqueWeb(mots, mood){
       try {
         musBuf = await decodeBlob(await dl(it.url, 120000)); musInfo = it; autoExtrait(); marquerVu(it.id);
         const sel = $("musSel"); if (sel.value !== "fichier" && sel.value !== "aucune") sel.value = "web";
-        $("musName").textContent = "🎵 Musique téléchargée : « " + (it.titre || "sans titre") + " »" + (it.auteur ? " de " + it.auteur : "") + " (" + it.source + ", " + (it.licence || "libre") + ").";
+        $("musName").textContent = "Musique téléchargée : « " + (it.titre || "sans titre") + " »" + (it.auteur ? " de " + it.auteur : "") + " (" + it.source + ", " + (it.licence || "libre") + ").";
         renderMeta(); if (playing) startMusic();
         return true;
       } catch(e){}
@@ -1310,10 +1315,10 @@ function renderScenes(){
    </div>
    <textarea data-k="t" aria-label="Texte scène ${i + 1}">${esc(s.texte)}</textarea>
    <div class="row" style="flex-wrap:nowrap">
-    <button class="mini" data-k="clip">🎬 ${s.clip ? "Autre clip" : "Vrai clip"}</button>
+    <button class="mini" data-k="clip"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg> ${s.clip ? "Autre clip" : "Vrai clip"}</button>
     <button class="mini" data-k="m">${media[s.id] && !media[s.id].stock ? "Changer" : "Ma photo"}</button>
     <button class="mini" data-k="v" style="flex:0">Voir</button>
-    <button class="mini" data-k="x" style="flex:0" aria-label="Supprimer la scène ${i + 1}">✕</button>
+    <button class="mini" data-k="x" style="flex:0" aria-label="Supprimer la scène ${i + 1}"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
    </div>
    <div class="row" style="flex-wrap:nowrap">
     <select data-k="g" class="mini" aria-label="Filtre scène ${i + 1}">${FILTRES.map(([v, l]) => `<option value="${v}" ${s.filtre === v ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -1322,7 +1327,7 @@ function renderScenes(){
    <div class="row" style="flex-wrap:nowrap">
     <input type="text" data-k="e" class="mini" value="${esc(s.emoji || "")}" maxlength="4" aria-label="Icône scène ${i + 1}" style="flex:0 0 56px;text-align:center;font-size:18px">
     <select data-k="tr" class="mini" aria-label="Transition scène ${i + 1}">${TRANS.map(([v, l]) => `<option value="${v}" ${s.trans === v ? "selected" : ""}>Transition : ${l}</option>`).join("")}</select>
-    ${media[s.id] ? `<button class="mini" data-k="rm">Retirer le média</button>` : `<button class="mini" data-k="ia">📷 Photo réelle</button>`}
+    ${media[s.id] ? `<button class="mini" data-k="rm">Retirer le média</button>` : `<button class="mini" data-k="ia"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Photo réelle</button>`}
    </div>
    ${media[s.id] ? "" : `<select data-k="f" class="mini" aria-label="Fond animé scène ${i + 1}">${FONDS.map(([v, l]) => `<option value="${v}" ${s.fond === v ? "selected" : ""}>Fond : ${l}</option>`).join("")}</select>`}
   </div>`).join("");
@@ -1543,7 +1548,7 @@ ${schemaKlip(sec)}`);
     if (p && p.musiqueSeule){
       st("Prompt musique reconnu : recherche d'une musique libre dans ce style…");
       musBuf = null; const ok = await musiqueWeb(String(p.musiqueMots || p.musique || txt).slice(0, 60), guessMusic(String(p.musique || "")));
-      st(ok ? "🎵 Musique ajoutée à votre vidéo : « " + (musInfo && musInfo.titre || "musique libre") + " » (extrait de la durée de la vidéo)." : "Aucune musique libre trouvée pour ce style, essayez d'autres mots.");
+      st(ok ? "Musique ajoutée à votre vidéo : « " + (musInfo && musInfo.titre || "musique libre") + " » (extrait de la durée de la vidéo)." : "Aucune musique libre trouvée pour ce style, essayez d'autres mots.");
       renderMeta(); return ok;
     }
     if (!p || !Array.isArray(p.scenes) || !p.scenes.length) throw {code: "bad_json"};
@@ -1815,7 +1820,7 @@ $("refresh").onclick = async () => {
 };
 
 // ===== Bibliothèque gratuite =====
-const CATS = [["videos","🎬","Vidéos","Clips filmés"],["effets","✨","Effets animés","Neige, feu, confettis"],["photos","📷","Photos","Lieux, métiers, produits"],["images","🎨","Images","Dessins et illustrations"],["music","🎵","Musiques","Toutes les ambiances"],["sfx","🔊","Sons","Bruitages et effets"]];
+const CATS = [["videos","video","Vidéos","Clips filmés"],["effets","sparkles","Effets animés","Neige, feu, confettis"],["photos","photo","Photos","Lieux, métiers, produits"],["images","shapes","Images","Dessins et illustrations"],["music","music","Musiques","Toutes les ambiances"],["sfx","wave","Sons","Bruitages et effets"]];
 const LIB = [
   {cat:"video", nom:"Pixabay Vidéos", desc:"Des milliers de clips HD et 4K : nature, villes, personnes, métiers.", licence:"Gratuit, usage commercial, sans attribution", url:"https://pixabay.com/videos/"},
   {cat:"video", nom:"Pexels Vidéos", desc:"Clips de qualité pro, très bons en format vertical.", licence:"Gratuit, sans attribution", url:"https://www.pexels.com/videos/"},
@@ -1834,7 +1839,7 @@ const LIB = [
 ];
 let libCat = "videos";
 const ouvrirBib = q => { if (window.ouvrirBiblio && window.ouvrirBiblio(libCat, q)) $("libStat").textContent = ""; else $("libStat").textContent = "Créez d'abord une vidéo dans le Studio, puis revenez ici." };
-function renderFam(){ $("cats").innerHTML = CATS.map(([k, i, l, d]) => `<button data-k="${k}" aria-pressed="${k === libCat}"><i aria-hidden="true">${i}</i>${l}<small>${d}</small></button>`).join("") }
+function renderFam(){ $("cats").innerHTML = CATS.map(([k, i, l, d]) => `<button data-k="${k}" aria-pressed="${k === libCat}"><i>${ic(i)}</i>${l}<small>${d}</small></button>`).join("") }
 renderFam();
 $("lib").innerHTML = LIB.map(x => `<div class="li"><b>${esc(x.nom)}</b><span>${esc(x.desc)}</span><small>${esc(x.licence)}</small><a href="${esc(x.url)}" target="_blank" rel="noopener">Ouvrir</a></div>`).join("");
 $("cats").onclick = e => { const b = e.target.closest("button"); if (!b) return; libCat = b.dataset.k; renderFam(); ouvrirBib("") };
@@ -1875,7 +1880,7 @@ function projets(){ try { const v = JSON.parse(localStorage.getItem("klipia.proj
 function putProjets(l){ try { localStorage.setItem("klipia.projets", JSON.stringify(l.slice(0, 30))); return true } catch(e){ return false } }
 function renderProjets(){
   const l = projets();
-  $("pList").innerHTML = l.length ? l.map((p, i) => `<div class="pj"><span>${esc(p.nom)}<small>Créé le ${esc(new Date(p.cree || p.date).toLocaleDateString("fr-FR", {day: "numeric", month: "short", year: "numeric"}))}</small></span><button class="mini" data-o="${i}">Ouvrir</button><button class="mini" data-x="${i}" aria-label="Supprimer ${esc(p.nom)}">✕</button></div>`).join("") : '<p class="note" style="margin:0">Aucun projet enregistré pour le moment.</p>';
+  $("pList").innerHTML = l.length ? l.map((p, i) => `<div class="pj"><span>${esc(p.nom)}<small>Créé le ${esc(new Date(p.cree || p.date).toLocaleDateString("fr-FR", {day: "numeric", month: "short", year: "numeric"}))}</small></span><button class="mini" data-o="${i}">Ouvrir</button><button class="mini" data-x="${i}" aria-label="Supprimer ${esc(p.nom)}"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>`).join("") : '<p class="note" style="margin:0">Aucun projet enregistré pour le moment.</p>';
 }
 $("pSave").onclick = () => askChoice(() => {
   const l = projets(), data = JSON.parse(JSON.stringify(S)); data.scenes = data.scenes.filter(x => !x.kind);
@@ -1905,10 +1910,10 @@ function renderVitrine(){
   const l = projets();
   $("pvG").innerHTML = l.length ? l.map((p, i) => {
     const c = (p.data && p.data.scenes && p.data.scenes[0] && p.data.scenes[0].couleurs) || ["#2f6bff","#7c5cff"];
-    const emo = (p.data && p.data.scenes && p.data.scenes[0] && p.data.scenes[0].emoji) || "🎬";
+    const emo = (p.data && p.data.scenes && p.data.scenes[0] && p.data.scenes[0].emoji) || "";
     const modif = p.date && p.cree && p.date - p.cree > 6e4 ? `<small>Modifié le ${esc(dateFr(p.date))}</small>` : "";
-    return `<div class="pvc"><button class="pvt" data-o="${i}" aria-label="Ouvrir ${esc(p.nom)}" style="background:linear-gradient(160deg,${esc(c[0])},${esc(c[1])})">${p.thumb && /^data:image\/jpeg;base64,/.test(p.thumb) ? `<img src="${p.thumb}" alt="">` : esc(emo)}</button><b>${esc(p.nom)}</b><small>Créé le ${esc(dateFr(p.cree || p.date))}</small>${modif}<div class="row"><button class="b1" data-o="${i}">Ouvrir</button><button class="b3" data-x="${i}" aria-label="Supprimer ${esc(p.nom)}">🗑</button></div></div>`;
-  }).join("") : `<div class="pve" style="grid-column:1/-1"><p style="font-size:42px;margin:0">📁</p><p><b>Aucun projet pour le moment.</b></p><p>Créez une vidéo, puis touchez « Enregistrer ce projet » : elle apparaîtra ici.</p></div>`;
+    return `<div class="pvc"><button class="pvt" data-o="${i}" aria-label="Ouvrir ${esc(p.nom)}" style="background:linear-gradient(160deg,${esc(c[0])},${esc(c[1])})">${p.thumb && /^data:image\/jpeg;base64,/.test(p.thumb) ? `<img src="${p.thumb}" alt="">` : (esc(emo) || ic("video"))}</button><b>${esc(p.nom)}</b><small>Créé le ${esc(dateFr(p.cree || p.date))}</small>${modif}<div class="row"><button class="b1" data-o="${i}">Ouvrir</button><button class="b3" data-x="${i}" aria-label="Supprimer ${esc(p.nom)}"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button></div></div>`;
+  }).join("") : `<div class="pve" style="grid-column:1/-1"><p style="font-size:42px;margin:0;color:#5b5bf6"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></p><p><b>Aucun projet pour le moment.</b></p><p>Créez une vidéo, puis touchez « Enregistrer ce projet » : elle apparaîtra ici.</p></div>`;
 }
 function openVitrine(){ renderVitrine(); $("pvM").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("pvX").focus(), 50) }
 function closeVitrine(){ $("pvM").hidden = true; document.body.style.overflow = "" }
@@ -2092,7 +2097,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
       await Promise.all(des.map(x => { const s2 = regN[+x.scene]; s2.svg = ""; delete illu[s2.id]; return photoPour(s2, String(x.visuel || s2.visuel || s2.texte), true).catch(() => {}) }));
     }
     renderScenes();
-    if ((voixChange || /voix|parle|parler|explique|raconte|narrat|commente|dialogue/i.test(q)) && ($("voixOn").checked || /voix|parle|parler|explique|raconte|narrat|commente/i.test(q))){ $("askStat").textContent = "Enregistrement de la voix off…"; if (await voixIA()) html += "<br>🎙️ Voix off ajoutée : touchez Lecture pour l'écouter." }
+    if ((voixChange || /voix|parle|parler|explique|raconte|narrat|commente|dialogue/i.test(q)) && ($("voixOn").checked || /voix|parle|parler|explique|raconte|narrat|commente/i.test(q))){ $("askStat").textContent = "Enregistrement de la voix off…"; if (await voixIA()) html += "<br>" + ic("mic") + " Voix off ajoutée : touchez Lecture pour l'écouter." }
     const kw = String(p.motsCles || "").trim();
     let musOk = false;
     if ((kw || musChange) && $("musSel").value !== "aucune" && $("musSel").value !== "fichier"){
@@ -2100,7 +2105,7 @@ Réponds uniquement en JSON : {"reponse":"ce que tu as fait, 1 à 2 phrases en f
       if (kw) S.musiqueMots = kw.slice(0, 60);
       musBuf = null; musOk = await musiqueWeb(kw || null, STY[$("musSel").value] ? $("musSel").value : guessMusic(S.musique));
       await sonsWeb();
-      if (musOk) html += "<br>🎵 " + esc($("musName").textContent.replace(/^🎵\s*/, ""));
+      if (musOk) html += "<br>" + ic("music") + " " + esc($("musName").textContent);
     } else if (Array.isArray(p.scenes)) await sonsWeb();
     if (kw && !musOk) html += `<br><span class="note">Musiques et sons gratuits pour « ${esc(kw)} » :</span><br>` + searchLinks(kw).slice(0, 6).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("") + `<br><span class="note">Téléchargez le fichier, puis ajoutez-le dans « Modifier les scènes et le son ». Vérifiez la licence.</span>`;
     askLog("c", html);
@@ -2124,7 +2129,7 @@ function majEtapes(){
   document.querySelectorAll("#etapes li").forEach((li, i) => { li.classList.toggle("ok", fait[i]); li.classList.toggle("on", i === k); li.querySelector(".n").textContent = fait[i] ? "✓" : i + 1 });
   if (glowEl) glowEl.classList.remove("glow");
   glowEl = null;
-  if (k < 0){ $("eHint").textContent = "🎉 Bravo, votre vidéo est prête ! Créez-en une autre quand vous voulez."; return }
+  if (k < 0){ $("eHint").textContent = "Bravo, votre vidéo est prête ! Créez-en une autre quand vous voulez."; return }
   glowEl = $(ETAPES[k].cible); glowEl.classList.add("glow");
   $("eHint").innerHTML = "Étape suivante : <b>" + ETAPES[k].txt + "</b>";
 }
@@ -2150,7 +2155,7 @@ function wMontre(){
   document.querySelectorAll("#wiz [data-w]").forEach(d => d.hidden = +d.dataset.w !== wPas);
   document.querySelectorAll("#wiz .wdots i").forEach((d, i) => d.classList.toggle("on", i <= wPas));
   $("wBack").textContent = wPas ? "Retour" : "Fermer";
-  $("wNext").textContent = wPas === 2 ? "✨ Créer ma vidéo" : "Suivant";
+  $("wNext").innerHTML = wPas === 2 ? ic("sparkles") + " Créer ma vidéo" : "Suivant";
   if (wPas === 2) $("wRecap").textContent = "Projet : " + wChoix.nom + " · Style : " + wChoix.ton + " · " + (wChoix.fmt === "916" ? "TikTok, Reels" : "YouTube");
 }
 $("wizBtn").onclick = () => {
@@ -2321,11 +2326,11 @@ async function micEnregistrer(field, b, t, base){
     S.scenes.forEach((s, i) => {
       const c = s.couleurs || PAL[0], x = pad + startOf(i) * PX, w = Math.max(20, (+s.duree || 1) * PX - 3);
       const lab = s.kind ? (s.kind === "intro" ? "Ouverture" : "Fin") : (s.texte || "Scène " + numDe(i));
-      h += `<div class="fseBl clip" data-i="${i}" style="left:${x}px;width:${w}px;background:linear-gradient(135deg,${esc(c[0])},${esc(c[1] || c[0])})"><em>${media[s.id] ? (media[s.id].kind === "video" ? "🎬" : "📷") : esc(s.emoji || "")}</em><span>${esc(lab)}</span></div>`;
+      h += `<div class="fseBl clip" data-i="${i}" style="left:${x}px;width:${w}px;background:linear-gradient(135deg,${esc(c[0])},${esc(c[1] || c[0])})"><em>${media[s.id] ? (media[s.id].kind === "video" ? ic("video") : ic("photo")) : esc(s.emoji || "")}</em><span>${esc(lab)}</span></div>`;
     });
-    h += `<button class="fseAdd" data-k="add" aria-label="Ajouter une scène" style="left:${pad + T * PX + 6}px">＋</button></div>`;
-    h += `<div class="fseTr" style="top:98px">` + (mt ? `<div class="fseBl mus" data-k="son" style="left:${pad}px;width:${T * PX - 3}px">♪ ${esc(mt.replace(/\s*\((générée|fichier)\)/, ""))}</div>` : `<div class="fseBl none" data-k="son" style="left:${pad}px;width:${Math.min(T * PX, 220)}px">♪ Ajouter une musique</div>`) + `</div>`;
-    h += `<div class="fseTr" style="top:136px">` + (voiceBuf ? `<div class="fseBl vx" data-k="son" style="left:${pad}px;width:${Math.min(T, voiceBuf.duration) * PX - 3}px">🎙️ Voix off</div>` : ``);
+    h += `<button class="fseAdd" data-k="add" aria-label="Ajouter une scène" style="left:${pad + T * PX + 6}px"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>`;
+    h += `<div class="fseTr" style="top:98px">` + (mt ? `<div class="fseBl mus" data-k="son" style="left:${pad}px;width:${T * PX - 3}px"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg> ${esc(mt.replace(/\s*\((générée|fichier)\)/, ""))}</div>` : `<div class="fseBl none" data-k="son" style="left:${pad}px;width:${Math.min(T * PX, 220)}px"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg> Ajouter une musique</div>`) + `</div>`;
+    h += `<div class="fseTr" style="top:136px">` + (voiceBuf ? `<div class="fseBl vx" data-k="son" style="left:${pad}px;width:${Math.min(T, voiceBuf.duration) * PX - 3}px"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> Voix off</div>` : ``);
     S.scenes.forEach((s, i) => { if (s.kind || !s.texte || voiceBuf) return; h += `<div class="fseBl txt" data-k="txt" data-i="${i}" style="left:${pad + startOf(i) * PX}px;width:${Math.max(20, (+s.duree || 1) * PX - 3)}px">T ${esc(s.texte)}</div>` });
     h += `</div>`;
     inn.style.width = (W + T * PX + 70) + "px";
@@ -2354,7 +2359,7 @@ async function micEnregistrer(field, b, t, base){
 
   // Panneaux d'outils
   function fermerSh(){ try { pre.pause() } catch(e){} sh.hidden = true; sh.innerHTML = ""; tool = ""; F.classList.remove("shOn"); [...$("fseTools").children].forEach(b => b.classList.remove("on")); cle = "" }
-  const chips = (list, val, a, cls) => `<div class="ch${cls ? " " + cls : ""}">${list.map(([v, l]) => `<button data-a="${a}" data-v="${esc(v)}" class="${String(val) === String(v) ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`;
+  const chips = (list, val, a, cls) => `<div class="ch${cls ? " " + cls : ""}">${list.map(([v, l, i]) => `<button data-a="${a}" data-v="${esc(v)}" class="${String(val) === String(v) ? "on" : ""}">${i ? ic(i) + " " : ""}${esc(l)}</button>`).join("")}</div>`;
   function feuille(titre, html){ sh.innerHTML = `<div class="hd"><b>${esc(titre)}</b><button data-a="ok">OK</button></div>` + html; sh.hidden = false; F.classList.add("shOn") }
   function outil(t){
     stop(); tool = t; F.classList.remove("solo");
@@ -2366,21 +2371,21 @@ async function micEnregistrer(field, b, t, base){
     if (t === "edit"){
       const m = media[s.id];
       const vd = m && m.kind === "video" && m.el.duration ? m.el.duration : 0;
-      feuille("Modifier · " + scT, `<div class="fseOut"><button data-a="cut"><b>✂️</b>Couper</button><button data-a="dup"><b>⧉</b>Dupliquer</button><button data-a="mvG"><b>◀</b>Avancer</button><button data-a="mvD"><b>▶</b>Reculer</button><button data-a="del"><b>🗑️</b>Supprimer</button><button data-a="add"><b>＋</b>Ajouter</button></div>`
+      feuille("Modifier · " + scT, `<div class="fseOut"><button data-a="cut"><b><svg class="ic" aria-hidden="true"><use href="#i-cut"/></svg></b>Couper</button><button data-a="dup"><b><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></b>Dupliquer</button><button data-a="mvG"><b><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></b>Avancer</button><button data-a="mvD"><b><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></b>Reculer</button><button data-a="del"><b><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></b>Supprimer</button><button data-a="add"><b><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></b>Ajouter</button></div>`
         + `<div class="lb">Durée : <span id="fseDurV">${(+s.duree).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseDur" min=".5" max="15" step=".1" value="${+s.duree}" aria-label="Durée de la scène">`
         + (vd ? `<div class="lb">Début du clip : <span id="fseOffV">${(+s.off || 0).toFixed(1)} s</span></div><input type="range" class="fseRg" id="fseOff" min="0" max="${Math.max(0, vd - .3).toFixed(1)}" step=".1" value="${+s.off || 0}" aria-label="Début du clip">` : "")
-        + `<div class="lb">Image de la scène</div><button class="big" data-a="bibV">🔎 Chercher un clip ou une photo</button><div class="ch" style="margin-top:8px"><button data-a="clip">🎬 ${s.clip ? "Autre clip au hasard" : "Clip au hasard"}</button><button data-a="photo">📷 Photo au hasard</button><button data-a="mien">📁 Ma photo ou vidéo</button>${m ? `<button data-a="rm">Retirer l'image</button>` : ""}</div>`);
+        + `<div class="lb">Image de la scène</div><button class="big" data-a="bibV"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher un clip ou une photo</button><div class="ch" style="margin-top:8px"><button data-a="clip"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg> ${s.clip ? "Autre clip au hasard" : "Clip au hasard"}</button><button data-a="photo"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Photo au hasard</button><button data-a="mien"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma photo ou vidéo</button>${m ? `<button data-a="rm">Retirer l'image</button>` : ""}</div>`);
       const rd = sh.querySelector("#fseDur"); rd.oninput = () => { s.duree = Math.round(+rd.value * 10) / 10; sh.querySelector("#fseDurV").textContent = s.duree.toFixed(1) + " s"; save(); draw(Math.min(cur, startOf(i) + s.duree - .05)) }; rd.onchange = () => { renderScenes(); cle = "" };
       const ro = sh.querySelector("#fseOff"); if (ro) ro.oninput = () => { s.off = Math.round(+ro.value * 10) / 10; sh.querySelector("#fseOffV").textContent = s.off.toFixed(1) + " s"; m.el.currentTime = s.off; m.el.onseeked = () => { m.el.onseeked = null; draw(startOf(i) + .05) }; save() };
     } else if (t === "son"){
       const opts = [...$("musSel").options].map(o => [o.value, o.text.replace(/\s*\(générée\)/, "")]);
       const vt = [...$("voixType").options].map(o => [o.value, o.text]);
       const ext = $("musSel").value === "web" && musBuf && musBuf.duration > total() + 1;
-      let h = `<button class="big" data-a="bibM">🔎 Chercher une musique ou un son</button>`
-        + (ext ? `<div class="lb">Extrait utilisé : <span id="fseExtV">${mmss(+S.musOff || 0)} → ${mmss((+S.musOff || 0) + total())}</span> (sur ${mmss(musBuf.duration)})</div><input type="range" class="fseRg" id="fseExt" min="0" max="${Math.max(0, musBuf.duration - total()).toFixed(1)}" step=".5" value="${+S.musOff || 0}" aria-label="Début de l'extrait"><button class="sec" data-a="extOk">🎧 Écouter la vidéo avec cet extrait</button>` : "")
-        + `<div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW">🔄 Une autre vraie musique au hasard</button>`
-        + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA">🎙️ ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button>` : ""}<button class="sec" data-a="vMoi">📁 Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
-      if (s && !k) h += `<div class="lb">Effet sonore · ${esc(scT)}</div>` + chips(s.sonInfo ? [...SONS, [s.son, "🔊 " + (s.sonInfo.titre || "Son choisi").slice(0, 24)]] : SONS, s.son, "son") + `<button class="sec" data-a="bibX">🔎 Chercher un effet sonore</button>`;
+      let h = `<button class="big" data-a="bibM"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher une musique ou un son</button>`
+        + (ext ? `<div class="lb">Extrait utilisé : <span id="fseExtV">${mmss(+S.musOff || 0)} → ${mmss((+S.musOff || 0) + total())}</span> (sur ${mmss(musBuf.duration)})</div><input type="range" class="fseRg" id="fseExt" min="0" max="${Math.max(0, musBuf.duration - total()).toFixed(1)}" step=".5" value="${+S.musOff || 0}" aria-label="Début de l'extrait"><button class="sec" data-a="extOk"><svg class="ic" aria-hidden="true"><use href="#i-head"/></svg> Écouter la vidéo avec cet extrait</button>` : "")
+        + `<div class="lb">Musique</div>` + chips(opts, $("musSel").value, "mus") + `<button class="sec" data-a="musW"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> Une autre vraie musique au hasard</button>`
+        + `<div class="lb">Voix off IA</div>` + chips(vt, $("voixType").value, "vt") + `<button class="big" data-a="vIA"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> ${voiceBuf ? "Refaire la voix IA" : "Créer la voix IA"}</button>${voiceBuf ? `<button class="sec" data-a="vRm">Retirer la voix</button>` : ""}<button class="sec" data-a="vMoi"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Ma propre voix (fichier audio)</button><p class="nt" id="fseVxSt">${esc($("voiceName").textContent)}</p>`;
+      if (s && !k) h += `<div class="lb">Effet sonore · ${esc(scT)}</div>` + chips(s.sonInfo ? [...SONS, [s.son, (s.sonInfo.titre || "Son choisi").slice(0, 24), "wave"]] : SONS, s.son, "son") + `<button class="sec" data-a="bibX"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Chercher un effet sonore</button>`;
       feuille("Son", h);
       const rx = sh.querySelector("#fseExt"); if (rx) rx.oninput = () => { S.musOff = +rx.value; sh.querySelector("#fseExtV").textContent = mmss(S.musOff) + " → " + mmss(S.musOff + total()); save() };
     } else if (t === "txt"){
@@ -2394,9 +2399,9 @@ async function micEnregistrer(field, b, t, base){
       const st = s.stick || {};
       feuille("Superposition · " + scT, `<div class="lb">Sticker animé (par-dessus l'image)</div>` + chips([["", "Aucun"], ...EMOS.map(e => [e, e])], st.e || "", "stk", "emo")
         + (st.e ? `<div class="lb">Animation</div>` + chips([["rebond", "Rebond"], ["flotte", "Flotte"], ["tourne", "Tourne"], ["pulse", "Pulsation"], ["secoue", "Secoue"], ["traverse", "Traverse"], ["fixe", "Fixe"]], st.a || "rebond", "stkA")
-          + `<div class="lb">Position</div>` + chips([["hg", "↖ Haut gauche"], ["hd", "↗ Haut droite"], ["c", "Centre"], ["bg", "↙ Bas gauche"], ["bd", "↘ Bas droite"], ["b", "Bas"]], st.p || "hd", "stkP")
+          + `<div class="lb">Position</div>` + chips([["hg", "Haut gauche"], ["hd", "Haut droite"], ["c", "Centre"], ["bg", "Bas gauche"], ["bd", "Bas droite"], ["b", "Bas"]], st.p || "hd", "stkP")
           + `<div class="lb">Taille</div>` + chips([["p", "Petit"], ["m", "Moyen"], ["g", "Grand"]], st.t || "m", "stkT") : "")
-        + `<div class="lb">Icône du fond animé</div>` + chips([["", "Aucune"], ...EMOS.slice(0, 16).map(e => [e, e])], s.emoji || "", "emo", "emo") + `<button class="sec" data-a="mien">📁 Mettre ma photo ou ma vidéo</button>`);
+        + `<div class="lb">Icône du fond animé</div>` + chips([["", "Aucune"], ...EMOS.slice(0, 16).map(e => [e, e])], s.emoji || "", "emo", "emo") + `<button class="sec" data-a="mien"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Mettre ma photo ou ma vidéo</button>`);
     } else if (t === "sub"){
       feuille("Légendes (sous-titres)", chips([...$("stSel").options].map(o => [o.value, o.text]), $("stSel").value, "sub"));
     } else if (t === "flt"){
@@ -2404,7 +2409,7 @@ async function micEnregistrer(field, b, t, base){
     } else if (t === "fmt"){
       feuille("Format", chips([["916", "Vertical 9:16"], ["11", "Carré 1:1"], ["169", "Paysage 16:9"]], $("format").value, "fmt"));
     } else if (t === "ia"){
-      feuille("Demandez à l'IA", `<textarea id="fseIa" placeholder="Ex. Mets un clip plus joyeux, une musique calme et des transitions flash"></textarea><div class="ch" style="margin-top:8px"><button data-a="iaS">Rends la vidéo plus dynamique</button><button data-a="iaS">Change les clips pour des plus beaux</button><button data-a="iaS">Ajoute un appel à l'action à la fin</button><button data-a="iaS">Mets une musique plus calme</button></div><button class="big" data-a="iaGo">Envoyer à l'IA (modifier cette vidéo)</button><button class="sec" data-a="iaScr">📜 Créer une nouvelle vidéo depuis ce texte (prompt, script ou JSON)</button><p class="nt" id="fseIaSt"></p>`);
+      feuille("Demandez à l'IA", `<textarea id="fseIa" placeholder="Ex. Mets un clip plus joyeux, une musique calme et des transitions flash"></textarea><div class="ch" style="margin-top:8px"><button data-a="iaS">Rends la vidéo plus dynamique</button><button data-a="iaS">Change les clips pour des plus beaux</button><button data-a="iaS">Ajoute un appel à l'action à la fin</button><button data-a="iaS">Mets une musique plus calme</button></div><button class="big" data-a="iaGo">Envoyer à l'IA (modifier cette vidéo)</button><button class="sec" data-a="iaScr"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg> Créer une nouvelle vidéo depuis ce texte (prompt, script ou JSON)</button><p class="nt" id="fseIaSt"></p>`);
       attachMic(sh.querySelector("#fseIa"));
     }
   }
@@ -2412,7 +2417,7 @@ async function micEnregistrer(field, b, t, base){
 
   // ===== Bibliothèque : recherche sur le web de musiques, sons, clips et photos =====
   const bib = {type: "music", q: "", items: [], src: "Tout", j: 0, page: 1, fin: true, req: null}; const pre = new Audio(); let preK = -1, preT = 0;
-  const BIB_T = CATS.map(([k, i, l]) => [k, i + " " + l]), estSon = t => t === "music" || t === "sfx";
+  const BIB_T = CATS.map(([k, i, l]) => [k, l, i]), estSon = t => t === "music" || t === "sfx";
   // Thèmes : [nom affiché, mots anglais envoyés aux banques, sans traduction à payer]
   const TH_IMG = [["Nature", "nature"], ["Mer", "sea"], ["Montagne", "mountain"], ["Forêt", "forest"], ["Coucher de soleil", "sunset"], ["Ville", "city"], ["Voyage", "travel"], ["Animaux", "animals"], ["Cuisine", "food"], ["Boulangerie", "bakery"], ["Café", "coffee"], ["Fleurs", "flowers"], ["Famille", "family"], ["Enfants", "children"], ["Mariage", "wedding"], ["Fête", "party"], ["Noël", "christmas"], ["Sport", "sport"], ["Bureau", "office"], ["Artisan", "craftsman"], ["Coiffure", "hairdresser"], ["Beauté", "beauty"], ["Mode", "fashion"], ["Maison", "house"], ["Voiture", "car"], ["Technologie", "technology"], ["Santé", "health"], ["Argent", "money"], ["Espace", "space"], ["Istanbul", "istanbul"], ["Paris", "paris"]];
   const BIB_S = {
@@ -2427,9 +2432,9 @@ async function micEnregistrer(field, b, t, base){
   function biblio(type, auto){
     stop(); tool = "bib"; bib.type = type; [...$("fseTools").children].forEach(b => b.classList.toggle("on", b.dataset.t === "bib"));
     const ph = {music: "Ex. musique joyeuse pour boulangerie", sfx: "Ex. applaudissements, whoosh", videos: "Ex. pâtissier qui sort le pain du four", effets: "Ex. confettis dorés", photos: "Ex. croissants dorés", images: "Ex. dessin de gâteau"}[type];
-    feuille("Bibliothèque", `<div class="fseBibS"><input type="search" id="bibQ" enterkeyhint="search" placeholder="${esc(ph)}" value="${esc(bib.q)}" aria-label="Rechercher"><button data-a="bibGo" aria-label="Chercher">🔎</button></div>`
+    feuille("Bibliothèque", `<div class="fseBibS"><input type="search" id="bibQ" enterkeyhint="search" placeholder="${esc(ph)}" value="${esc(bib.q)}" aria-label="Rechercher"><button data-a="bibGo" aria-label="Chercher"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button></div>`
       + chips(BIB_T, type, "bibT") + `<div class="lb">Thèmes</div><div class="ch defil">${BIB_S[type].map(([l, en]) => `<button data-a="bibS" data-v="${esc(en)}">${esc(l)}</button>`).join("")}</div><div id="bibSrcs"></div><div id="bibR"></div>`
-      + `<button class="sec" data-a="bibShare">➕ Partager un fichier avec la communauté</button><p class="nt">Sources : Communauté Klip-IA, Pixabay, Pexels, Freesound, Jamendo, ccMixter, NASA, Openverse (Flickr, Wikimedia…). Les crédits à citer s'affichent dans « Publication ».</p>`);
+      + `<button class="sec" data-a="bibShare"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Partager un fichier avec la communauté</button><p class="nt">Sources : Communauté Klip-IA, Pixabay, Pexels, Freesound, Jamendo, ccMixter, NASA, Openverse (Flickr, Wikimedia…). Les crédits à citer s'affichent dans « Publication ».</p>`);
     const q = sh.querySelector("#bibQ"); attachMic(q);
     q.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); chercher() } });
     if (bib.items.length && bib.items._type === type) rendreBib();
@@ -2493,9 +2498,9 @@ async function micEnregistrer(field, b, t, base){
     if (!list.length){ r.innerHTML = `<p class="nt">Aucun résultat. Essayez d'autres mots (en anglais, il y a souvent plus de choix).</p>`; return }
     const plus = bib.fin ? "" : `<button class="sec" data-a="bibMore">Voir plus</button>`;
     if (estSon(bib.type)){
-      r.innerHTML = list.map(([x, k]) => `<div class="fseBibA"><button data-a="bibP" data-k="${k}" aria-label="Écouter">${k === preK && !pre.paused ? "❚❚" : "▶"}</button><div><b>${esc(x.titre || "Sans titre")}</b><small>${esc([x.auteur, x.source, bib.type === "music" && x.dur > total() + 5 ? "extrait " + Math.round(total()) + " s" : dureeT(x.dur), x.credit ? "crédit à citer" : "libre"].filter(Boolean).join(" · "))}</small></div>${x.pid ? `<button data-a="bibSig" data-k="${k}" class="sig" aria-label="Signaler">⚑</button>` : ""}<button data-a="bibU" data-k="${k}">Utiliser</button></div>`).join("") + plus;
+      r.innerHTML = list.map(([x, k]) => `<div class="fseBibA"><button data-a="bibP" data-k="${k}" aria-label="Écouter">${k === preK && !pre.paused ? ic("pause") : ic("play")}</button><div><b>${esc(x.titre || "Sans titre")}</b><small>${esc([x.auteur, x.source, bib.type === "music" && x.dur > total() + 5 ? "extrait " + Math.round(total()) + " s" : dureeT(x.dur), x.credit ? "crédit à citer" : "libre"].filter(Boolean).join(" · "))}</small></div>${x.pid ? `<button data-a="bibSig" data-k="${k}" class="sig" aria-label="Signaler"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></button>` : ""}<button data-a="bibU" data-k="${k}">Utiliser</button></div>`).join("") + plus;
     } else {
-      r.innerHTML = (bib.parcourir ? `<div class="lb">🔥 Les plus populaires</div>` : "") + `<div class="fseBibG">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média">${x.poster || x.thumb || estImg(bib.type) ? `<img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}">` : `<em class="ph">🎬<br>${esc((x.titre || "").slice(0, 40))}</em>`}<span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>` + plus;
+      r.innerHTML = (bib.parcourir ? `<div class="lb"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg> Les plus populaires</div>` : "") + `<div class="fseBibG">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média">${x.poster || x.thumb || estImg(bib.type) ? `<img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}">` : `<em class="ph"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg><br>${esc((x.titre || "").slice(0, 40))}</em>`}<span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>` + plus;
     }
   }
   // ===== Partage avec la communauté =====
@@ -2515,12 +2520,12 @@ async function micEnregistrer(field, b, t, base){
     stop(); tool = "bib"; pFichier = null; pDuree = 0;
     let ps = ""; try { ps = localStorage.getItem("klipia.pseudo") || "" } catch(e){}
     feuille("Partager avec la communauté", `<p class="nt" style="margin-top:0">Votre fichier sera visible et utilisable gratuitement par tous les membres de Klip-IA dans leurs vidéos.</p>
-      <input type="file" id="pIn" accept="audio/*,image/*,video/*" hidden><button class="big" data-a="pFile">📁 Choisir un fichier (20 Mo max)</button><p class="nt" id="pNom"></p>
+      <input type="file" id="pIn" accept="audio/*,image/*,video/*" hidden><button class="big" data-a="pFile"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Choisir un fichier (20 Mo max)</button><p class="nt" id="pNom"></p>
       <div class="lb">Titre</div><div class="fseBibS"><input id="pTitre" maxlength="80" placeholder="Ex. Applaudissements dans un stade"></div>
       <div class="lb">Mots-clés (facultatif)</div><div class="fseBibS"><input id="pTags" maxlength="200" placeholder="Ex. foule, sport, joie"></div>
       <div class="lb">Votre pseudo (facultatif)</div><div class="fseBibS"><input id="pPseudo" maxlength="40" value="${esc(ps)}" placeholder="Ex. Lina Créations"></div>
       <label class="nt" style="display:flex;gap:10px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="pOk" style="width:22px;height:22px;flex:none;margin-top:2px"><span>J'ai créé ce fichier ou j'ai le droit de le partager, et j'accepte que tous les membres de Klip-IA l'utilisent gratuitement dans leurs vidéos, y compris commerciales. Pas de musique ou de vidéo d'artiste connu, pas de personne filmée sans son accord.</span></label>
-      <p class="nt">🛡️ Chaque fichier est vérifié automatiquement avant publication. Un contenu interdit ou signalé est supprimé et bloqué aussitôt ; après 3 contenus refusés, le compte ne peut plus partager.</p>
+      <p class="nt"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg> Chaque fichier est vérifié automatiquement avant publication. Un contenu interdit ou signalé est supprimé et bloqué aussitôt ; après 3 contenus refusés, le compte ne peut plus partager.</p>
       <button class="big" data-a="pGo">Partager</button><p class="nt" id="pSt"></p>`);
     const inp = sh.querySelector("#pIn");
     inp.onchange = () => {
@@ -2549,7 +2554,7 @@ async function micEnregistrer(field, b, t, base){
       let apercu = ""; try { apercu = await apercuDe(f) } catch(e){}
       const r = await fetch(API + "/klipia-partage", {method: "POST", headers: {"content-type": "application/json", ...(await authH())}, body: JSON.stringify({action: "publier", chemin, type, titre, tags, pseudo, duree: pDuree || null, apercu})});
       let d = {}; try { d = await r.json() } catch(e){}
-      if (!r.ok) throw {m: d.raison ? (d.error === "refuse" ? "⛔ Refusé : " + d.raison : d.raison) : "L'envoi n'a pas marché, réessayez."};
+      if (!r.ok) throw {m: d.raison ? (d.error === "refuse" ? "Refusé : " + d.raison : d.raison) : "L'envoi n'a pas marché, réessayez."};
       try { localStorage.setItem("klipia.pseudo", pseudo) } catch(e){}
       msg("Merci ! Votre fichier est dans la bibliothèque de la communauté ✓", 3500);
       bib.q = titre; bib.items = []; biblio(type, false); setTimeout(() => chercher(), 50);
@@ -2558,12 +2563,12 @@ async function micEnregistrer(field, b, t, base){
 
   function ecouter(k, b){
     const x = bib.items[k]; if (!x) return;
-    if (preK === k && !pre.paused){ pre.pause(); b.textContent = "▶"; return }
-    sh.querySelectorAll('[data-a="bibP"]').forEach(y => y.textContent = "▶");
+    if (preK === k && !pre.paused){ pre.pause(); b.innerHTML = ic("play"); return }
+    sh.querySelectorAll('[data-a="bibP"]').forEach(y => y.innerHTML = ic("play"));
     preK = k; pre.src = proxied(x.url); clearTimeout(preT);
     pre.onloadedmetadata = () => { const D = pre.duration || 0; if (bib.type === "music" && D > 40) pre.currentTime = D * .25 };
-    pre.play().then(() => { b.textContent = "❚❚"; preT = setTimeout(() => { pre.pause(); b.textContent = "▶" }, bib.type === "music" ? 15000 : 8000) }).catch(() => msg("Écoute impossible pour ce son"));
-    pre.onended = () => { b.textContent = "▶" };
+    pre.play().then(() => { b.innerHTML = ic("pause"); preT = setTimeout(() => { pre.pause(); b.innerHTML = ic("play") }, bib.type === "music" ? 15000 : 8000) }).catch(() => msg("Écoute impossible pour ce son"));
+    pre.onended = () => { b.innerHTML = ic("play") };
   }
   async function utiliser(k, b){
     const x = bib.items[k]; if (!x) return; pre.pause();
@@ -2573,7 +2578,7 @@ async function micEnregistrer(field, b, t, base){
     try {
       if (bib.type === "music"){
         musBuf = await decodeBlob(await dl(x.url, 120000)); musInfo = x; marquerVu(x.id); autoExtrait();
-        $("musSel").value = "web"; $("musName").textContent = "🎵 Musique : « " + (x.titre || "sans titre") + " »" + (x.auteur ? " de " + x.auteur : "") + " (" + x.source + ", " + (x.licence || "libre") + ").";
+        $("musSel").value = "web"; $("musName").textContent = "Musique : « " + (x.titre || "sans titre") + " »" + (x.auteur ? " de " + x.auteur : "") + " (" + x.source + ", " + (x.licence || "libre") + ").";
         renderMeta(); cle = ""; msg("Extrait de " + Math.round(Math.min(musBuf.duration, total())) + " s ajouté ✓ (réglable dans Son)", 3500);
       } else if (bib.type === "sfx"){
         const key = "w:" + x.id; sfxBuf[key] = await decodeBlob(await dl(x.url, 45000)); sfxInfo[key] = x;
@@ -2634,7 +2639,7 @@ async function micEnregistrer(field, b, t, base){
       if (lt < .3 || d - lt < .3){ msg("Placez la ligne blanche à l'endroit où couper (dans la scène)", 3500); return }
       const c = JSON.parse(JSON.stringify(s)); c.id = rid(); c.duree = Math.round((d - lt) * 10) / 10; c.off = Math.round(((+s.off || 0) + lt) * 10) / 10; c.trans = "fondu";
       s.duree = Math.round(lt * 10) / 10; if (media[s.id]) media[c.id] = media[s.id];
-      S.scenes.splice(i + 1, 0, c); maj(); draw(startOf(i + 1) + .05); re(); msg("Scène coupée en deux ✂️");
+      S.scenes.splice(i + 1, 0, c); maj(); draw(startOf(i + 1) + .05); re(); msg("Scène coupée en deux ✓");
     }
     else if (a === "anim"){ s.anim = v; maj(); re() }
     else if (a === "son"){ s.son = v; sfx(v); maj(); re() }
