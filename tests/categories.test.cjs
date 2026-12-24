@@ -13,6 +13,7 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     const u = r.request().url(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
     if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: cors });
     if (u.includes("supabase-js")) return r.fulfill({ contentType: "text/javascript", body: faux });
+    if (u.includes("/klipia-ai") && JSON.parse(r.request().postData()).photos) return r.fulfill({ headers: cors, json: { text: JSON.stringify({ photos: [] }) } });
     if (u.includes("/klipia-ai")) { const t = JSON.parse(r.request().postData()).prompt; prompts.push(t); return r.fulfill({ headers: cors, json: { text: JSON.stringify(/vidéos de banque décrites/.test(t) ? tri(t) : plan) } }) }
     if (u.includes("proxy=")) return u.includes("webm") ? r.fulfill({ headers: cors, contentType: "video/webm", body: fs.readFileSync(path.join(reels, films[0])) }) : r.fulfill({ headers: cors, contentType: "image/png", body: png });
     if (u.includes("/klipia-media")) { const s = new URL(u).searchParams, t = s.get("type"), q = s.get("q") || ""; cherches.push({ t, q, tr: s.get("tr") }); if (!["videos", "photos", "images"].includes(t)) return r.fulfill({ headers: cors, json: { items: [] } });
@@ -49,7 +50,7 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     plan = { compris: "une publicité.", titre: "Robe", montage: "affiche", sujetEn: "fashion model", musique: "pop", scenes: scenesIA }; prompts = []; await p.evaluate(() => document.getElementById("gen").click()); await fini(); return scenes() };
   tri = tout; const quatre = [f("à fleurs", "Robe à fleurs", ["fashion model dress"]), f("musique des années 70", "Années 70", ["disco ball"]), f("de vrais mannequins défilent en portant", "Défilé", ["fashion show runway"]), f("une abbaye", "", ["abbey interior"])];
   let l = await robe([...quatre, { demande: "ma robe", mise: "fiche", nom: "Robe", detail: "à fleurs", duree: 4 }]);
-  assert.ok(!l[0].clip && !l[0].mise, "la vidéo s'ouvre sur la photo du client"); assert.equal(l[0].gros, "Robe à fleurs"); assert.ok(l.some(x => x.mise === "fiche"));
+  assert.ok(!l[0].clip && ["carte", "macro"].includes(l[0].mise), "la vidéo s'ouvre sur la photo du client"); assert.equal(l[0].gros, "Robe à fleurs"); assert.ok(l.some(x => x.mise === "fiche"));
   assert.deepEqual([...new Set(l.filter(x => x.clip).map(x => x.clip.id.replace(/-\d+$/, "")))].sort(), ["abbey-interior", "disco-ball"], "le lieu demandé, jamais une autre robe"); assert.ok(!l.find(x => x.gros === "Défilé").clip, "sa photo sous son titre");
   assert.ok(!/Pas trouvé/.test(await stat()), "ni bout de phrase, ni musique : " + await stat()); assert.match(await stat(), /vos 1 photo.*je n'en ai mis aucune/); assert.match(prompts[0], /va sur la fiche de sa photo/); assert.match(prompts[0], /"produit":true/); assert.match(prompts[0], /ne change jamais sa demande/);
   // « Modifier la vidéo » suit la même règle : pas d'autre robe, sauf si le client demande une personne

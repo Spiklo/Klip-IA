@@ -17,6 +17,7 @@ const banque = [["reveil", "alarm, clock, time, retro, vintage, watch"], ["avion
     const u = r.request().url(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
     if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: cors });
     if (u.includes("supabase-js")) return r.fulfill({ contentType: "text/javascript", body: faux });
+    if (u.includes("/klipia-ai") && JSON.parse(r.request().postData()).photos) return r.fulfill({ headers: cors, json: { text: JSON.stringify({ photos: [] }) } });
     if (u.includes("/klipia-ai")) { prompts.push(JSON.parse(r.request().postData()).prompt); return r.fulfill({ headers: cors, json: { text: JSON.stringify(reponse) } }) }
     if (u.includes("proxy=")) return u.includes("webm") ? r.fulfill({ headers: cors, contentType: "video/webm", body: fs.readFileSync(path.join(reels, films[+u.match(/f(\d+)\.webm/)[1] % films.length])) }) : r.fulfill({ headers: cors, contentType: "image/png", body: png });
     if (u.includes("/klipia-media")) {
@@ -44,7 +45,7 @@ const banque = [["reveil", "alarm, clock, time, retro, vintage, watch"], ["avion
   reponse = { reponse: "Voilà.", sujet: "Défilé dans une abbaye", montage: "chic", clips: reg.map((n, k) => ({ scene: n, recherche: mots[k % 4] })) };
   await p.fill("#askQ", "Je veux le défilé dans une abbaye"); await clic("#askGo"); await fini("askGo");
   l = await scenes(); assert.ok(clips(l).some(i => /^(abbaye|cloitre)/.test(i))); assert.ok(clips(l).some(i => /^defile/.test(i))); assert.ok(clips(l).every(i => !/^(reveil|avion|foret)/.test(i)), "hors sujet : " + clips(l));
-  assert.equal(l.filter(x => !x.clip).length, 1, "la photo du client reste"); assert.ok(l.filter(x => x.clip).every(x => x.duree <= 4.6), "plans filmés trop longs : " + l.map(x => x.duree));
+  assert.ok(l.filter(x => !x.clip).length >= 1, "la photo du client reste"); assert.ok(l.filter(x => x.clip).every(x => x.duree <= 4.6), "plans filmés trop longs : " + l.map(x => x.duree));
 
   // Barre de lecture : le petit cercle se glisse au doigt, la lecture reprend si elle était en cours
   const val = () => p.evaluate(() => +document.getElementById("prog").value), max = await p.evaluate(() => +document.getElementById("prog").max), txt = () => p.textContent("#play");

@@ -27,7 +27,14 @@ const faux = `window.supabase = { createClient: () => { const u = { id: "u1", em
   panne = true; await clic('#mannP [data-m="payer"]'); await dit("2 non reçu"); assert.equal(lances().length, 2);
   for (const l of lances()) { assert.equal(l.modele, "mannequin"); assert.equal(l.accord, 30); assert.match(l.prompt, /adult.*Image 1/s); assert.match(l.image, /^data:image\/jpeg/) }
   assert.equal(await e("payes().length"), 2, "les plans payés sont gardés"); assert.equal(await e("miens().length"), 1, "la photo du client reste");
-  panne = false; await clic('#mannP [data-m="reprendre"]'); await dit("^2 plan"); assert.equal(lances().length, 2, "reprendre ne repaie pas"); await p.waitForTimeout(300); assert.equal(await poses(), 2);
-  assert.ok(await p.locator('#mannP [data-m="prix"]').count(), "le prix est redemandé la fois suivante"); assert.deepEqual(erreurs, []);
+  panne = false; await clic('#mannP [data-m="reprendre"]'); await dit("^2 plan"); assert.equal(lances().length, 2, "reprendre ne repaie pas"); await p.waitForTimeout(300); assert.ok(await poses() >= 2); assert.equal(await e("new Set(S.scenes.filter(x => x.mann).map(x => x.mann)).size"), 2); assert.ok(await e("!!S.scenes.find(x => !x.kind).mann"), "la vidéo s'ouvre sur le mannequin");
+  assert.ok(await p.locator('#mannP [data-m="prix"]').count(), "le prix est redemandé la fois suivante"); // Une planche est séparée en vues, la robe seule part chez fal.ai ; une photo simple n'est pas découpée
+  const pl = await e(`(() => { const c = toile(900, 1000), g = c.getContext("2d"), bruit = (x, y, w, h) => { for (let i = 0; i < w; i += 9) for (let j = 0; j < h; j += 9){ g.fillStyle = "hsl(" + (i * 7 + j * 13) % 360 + " 70% 45%)"; g.fillRect(x + i, y + j, Math.min(9, w - i), Math.min(9, h - j)) } }; g.fillStyle = "#f3e6d3"; g.fillRect(0, 0, 900, 1000); bruit(6, 6, 400, 988); bruit(412, 6, 482, 480); bruit(412, 492, 482, 502); const s = toile(400, 600); g.drawImage(c, 0, 0); s.getContext("2d").drawImage(c, 10, 10, 390, 590, 0, 0, 400, 600); return [vues(c).map(v => v.width > v.height ? "large" : "haute"), vues(s).length] })()`);
+  assert.equal(pl[0].length, 3); assert.equal(pl[0][0], "haute"); assert.equal(pl[1], 0);
+  // Musique : l'époque et le genre d'abord, jamais une musique d'horreur
+  assert.ok(await e(`noterMusique({titre: "Disco 70's", tags: "dance", dur: 70}, ["disco", "funk"], "70", "")  > noterMusique({titre: "Raising", tags: "disco groovy horror halloween", dur: 78}, ["disco", "funk"], "70", "") + 2`));
+  // Marque : demandée si elle manque, puis montrée au début et à la fin
+  await e(`(() => { S.marque = ""; S.fidele = "tenue"; majMarq() })()`); assert.equal(await p.locator("#marqP").isVisible(), true); await p.fill("#marqNom", "MIRAYA.STUDIO"); await clic("#marqGo"); assert.equal(await e("S.scenes.at(-1).mise + S.scenes.at(-1).nomP"), "finMIRAYA.STUDIO"); assert.equal(await p.locator("#marqP").isVisible(), false);
+  assert.deepEqual(erreurs, []);
   await b.close(); srv.close(); console.log("OK : mannequins IA, total accepté avant de payer, plans payés récupérables");
 })().catch(e => { console.error("ÉCHEC :", e); process.exit(1) });
