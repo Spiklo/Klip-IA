@@ -27,26 +27,38 @@ async function cachePut(k: string, items: unknown){
   try {
     const { url, key } = SB();
     await fetch(url + "/rest/v1/klipia_media_cache", { method: "POST", headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ k, items, at: new Date().toISOString() }) });
+    // De temps en temps, on retire les recherches périmées pour garder une base légère
+    if (Math.random() < .02) await fetch(url + "/rest/v1/klipia_media_cache?at=lt." + new Date(Date.now() - 2 * 864e5).toISOString(), { method: "DELETE", headers: { apikey: key, Authorization: "Bearer " + key } });
   } catch (_) {}
 }
 
+// Types : videos (clips filmés), effets (animations), photos, images (dessins et illustrations), music, sfx
+const estVideo = (t: string) => t === "videos" || t === "effets";
+const PAR_PAGE = 60; // Pixabay donne au plus 500 résultats par recherche, soit 8 pages
 async function pixabay(pix: string, q: string, type: string, ori: string, page = 1, popular = false, id = ""){
   const extra = (popular ? "&order=popular" : "") + (page > 1 ? `&page=${page}` : "") + (id ? `&id=${encodeURIComponent(id)}` : "");
-  const api = type === "videos"
-    ? `https://pixabay.com/api/videos/?key=${pix}&q=${encodeURIComponent(q)}&video_type=film&safesearch=true&per_page=30${extra}`
-    : `https://pixabay.com/api/?key=${pix}&q=${encodeURIComponent(q)}&image_type=photo&safesearch=true&per_page=30&orientation=${ori === "landscape" ? "horizontal" : ori === "portrait" ? "vertical" : "all"}${extra}`;
+  if (type === "images" && !id) {
+    const [a, b] = await Promise.all(["illustration", "vector"].map(t => pixabayAppel(pix, q, type, ori, extra, t, PAR_PAGE / 2)));
+    return a.flatMap((x: any, k: number) => b[k] ? [x, b[k]] : [x]).concat(b.slice(a.length));
+  }
+  return pixabayAppel(pix, q, type, ori, extra, id ? "all" : "photo", PAR_PAGE);
+}
+async function pixabayAppel(pix: string, q: string, type: string, ori: string, extra: string, sorte: string, nb: number): Promise<any[]> {
+  const api = estVideo(type)
+    ? `https://pixabay.com/api/videos/?key=${pix}&q=${encodeURIComponent(q)}&video_type=${type === "effets" ? "animation" : "film"}&safesearch=true&per_page=${nb}${extra}`
+    : `https://pixabay.com/api/?key=${pix}&q=${encodeURIComponent(q)}&image_type=${sorte}&safesearch=true&per_page=${nb}&orientation=${ori === "landscape" ? "horizontal" : ori === "portrait" ? "vertical" : "all"}${extra}`;
   const r = await fetch(api); if (!r.ok) throw r.status;
   const d = await r.json();
-  if (type === "videos") return (d.hits || []).map((v: any) => {
+  if (estVideo(type)) return (d.hits || []).map((v: any) => {
     const f = v.videos?.medium?.url ? v.videos.medium : v.videos?.small?.url ? v.videos.small : v.videos?.large;
     return f?.url && { id: "pb" + v.id, url: f.url, w: f.width, h: f.height, dur: v.duration, poster: f.thumbnail, auteur: v.user || "", page: v.pageURL, source: "Pixabay", tags: v.tags || "" };
   }).filter(Boolean);
   return (d.hits || []).map((p: any) => ({ id: "pb" + p.id, url: p.largeImageURL || p.webformatURL, thumb: p.webformatURL || p.previewURL || "", w: p.imageWidth, h: p.imageHeight, auteur: p.user || "", page: p.pageURL, source: "Pixabay", tags: p.tags || "" })).filter((x: any) => x.url);
 }
-async function pexels(pex: string, q: string, type: string, ori: string){
+async function pexels(pex: string, q: string, type: string, ori: string, page = 1){
   const api = type === "videos"
-    ? `https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&orientation=${ori}&per_page=30&size=medium`
-    : `https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&orientation=${ori}&per_page=30`;
+    ? `https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&orientation=${ori}&per_page=${PAR_PAGE}&page=${page}&size=medium`
+    : `https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&orientation=${ori}&per_page=${PAR_PAGE}&page=${page}`;
   const r = await fetch(api, { headers: { Authorization: pex } }); if (!r.ok) throw r.status;
   const d = await r.json();
   const slug = (u: string) => String(u || "").split("/").filter(Boolean).pop()?.replace(/-\d+$/, "").replace(/-/g, " ") || "";
@@ -77,12 +89,12 @@ async function ovToken(): Promise<string> {
     return ovTok;
   } catch (_) { return "" }
 }
-async function openverse(q: string, type: string){
+async function openverse(q: string, type: string, page = 1){
   if (Date.now() < ovKO) throw 429;
   const cat = type === "music" ? "music" : "sound_effect";
   const len = type === "music" ? "&length=short,medium" : "&length=shortest";
   const get = async (lic: string, large = false) => {
-    const adr = `https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}${large ? "" : `&category=${cat}${len}`}&license=${lic}&page_size=20&mature=false`;
+    const adr = `https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}${large ? "" : `&category=${cat}${len}`}&license=${lic}&page_size=20&page=${page}&mature=false`;
     const tok = await ovToken(), h: Record<string, string> = { "User-Agent": "Klip-IA/1.0 (https://spiklo.github.io/Klip-IA/)" };
     if (tok) h.Authorization = "Bearer " + tok;
     let r = await fetch(adr, { headers: h });
@@ -100,10 +112,10 @@ async function openverse(q: string, type: string){
 }
 
 // NASA (sans clé) : photos et vidéos du domaine public
-async function nasa(q: string, type: string){
+async function nasa(q: string, type: string, page = 1){
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 7000);
   try {
-    const r = await fetch(`https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=${type === "videos" ? "video" : "image"}&page_size=${type === "videos" ? 8 : 20}`, { signal: ctl.signal });
+    const r = await fetch(`https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=${type === "videos" ? "video" : "image"}&page_size=${type === "videos" ? 8 : 20}&page=${page}`, { signal: ctl.signal });
     if (!r.ok) throw r.status;
     const its = ((await r.json())?.collection?.items || []).slice(0, type === "videos" ? 6 : 20);
     const out = await Promise.all(its.map(async (it: any) => {
@@ -119,11 +131,11 @@ async function nasa(q: string, type: string){
 }
 
 // Openverse images (Flickr, Wikimedia… licences libres)
-async function ovImages(q: string, ori: string){
+async function ovImages(q: string, ori: string, page = 1, dessin = false){
   if (Date.now() < ovKO) throw 429;
   const tok = await ovToken(), h: Record<string, string> = { "User-Agent": "Klip-IA/1.0 (https://spiklo.github.io/Klip-IA/)" };
   if (tok) h.Authorization = "Bearer " + tok;
-  const r = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&license=cc0,pdm,by&page_size=20&mature=false${ori === "portrait" ? "&aspect_ratio=tall" : ori === "landscape" ? "&aspect_ratio=wide" : ""}`, { headers: h });
+  const r = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&license=cc0,pdm,by&page_size=20&page=${page}${dessin ? "&category=illustration" : ""}&mature=false${ori === "portrait" ? "&aspect_ratio=tall" : ori === "landscape" ? "&aspect_ratio=wide" : ""}`, { headers: h });
   if (r.status === 429) ovKO = Date.now() + 90e3;
   if (!r.ok) throw r.status;
   return ((await r.json()).results || []).filter((a: any) => a.url && OK_HOSTS.test(a.url)).map((a: any) => ({ id: "oi" + a.id, url: a.url, thumb: a.thumbnail || a.url, w: a.width, h: a.height, auteur: a.creator || "", page: a.foreign_landing_url || "", source: a.source === "flickr" ? "Flickr" : a.source === "wikimedia" ? "Wikimedia" : String(a.source || "Openverse"), licence: (a.license || "").toUpperCase(), credit: a.license !== "cc0" && a.license !== "pdm", tags: (a.tags || []).map((t: any) => t.name).join(" ") + " " + (a.title || ""), titre: a.title || "" }));
@@ -141,8 +153,8 @@ async function communaute(type: string, mots: string[]){
 }
 
 // Jamendo (clé gratuite JAMENDO_CLIENT_ID) : musiques sous licence Creative Commons, crédit à citer
-async function jamendo(id: string, q: string){
-  const r = await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(id)}&format=json&limit=20&audioformat=mp32&search=${encodeURIComponent(q)}&order=relevance`);
+async function jamendo(id: string, q: string, page = 1){
+  const r = await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(id)}&format=json&limit=50&offset=${(page - 1) * 50}&audioformat=mp32&search=${encodeURIComponent(q)}&order=relevance`);
   if (!r.ok) throw r.status;
   const d = await r.json();
   if (d?.headers?.status && d.headers.status !== "success") throw d.headers.code || "jamendo";
@@ -150,10 +162,10 @@ async function jamendo(id: string, q: string){
 }
 
 // ccMixter (sans clé) : musiques Creative Commons, crédit à citer
-async function ccmixter(q: string){
+async function ccmixter(q: string, page = 1){
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
   try {
-    const r = await fetch(`https://ccmixter.org/api/query?f=json&limit=20&sort=rank&search=${encodeURIComponent(q)}`, { signal: ctl.signal });
+    const r = await fetch(`https://ccmixter.org/api/query?f=json&limit=20&offset=${(page - 1) * 20}&sort=rank&search=${encodeURIComponent(q)}`, { signal: ctl.signal });
     if (!r.ok) throw r.status;
     const d = await r.json();
     return (Array.isArray(d) ? d : []).map((a: any) => {
@@ -165,10 +177,10 @@ async function ccmixter(q: string){
 }
 
 // Freesound (clé gratuite FREESOUND_API_KEY) : effets sonores et boucles musicales CC0
-async function freesound(fs: string, q: string, type: string){
+async function freesound(fs: string, q: string, type: string, page = 1){
   const dur = type === "music" ? "duration:[20 TO 300]" : "duration:[0 TO 15]";
   const f = encodeURIComponent(`license:("Creative Commons 0" OR "Attribution") ${dur}`);
-  const r = await fetch(`https://freesound.org/apiv2/search/text/?query=${encodeURIComponent(q + (type === "music" ? " music" : ""))}&filter=${f}&fields=id,name,previews,duration,username,url,tags,license&page_size=30&sort=score&token=${fs}`);
+  const r = await fetch(`https://freesound.org/apiv2/search/text/?query=${encodeURIComponent(q + (type === "music" ? " music" : ""))}&filter=${f}&fields=id,name,previews,duration,username,url,tags,license&page_size=60&page=${page}&sort=score&token=${fs}`);
   if (!r.ok) throw r.status;
   const d = await r.json();
   return (d.results || []).map((a: any) => { const url = a.previews?.["preview-hq-mp3"] || a.previews?.["preview-lq-mp3"]; return url && { id: "fs" + a.id, url, dur: a.duration || 0, titre: a.name || "", auteur: a.username || "", page: a.url || "", source: "Freesound", licence: /zero|publicdomain/i.test(a.license || "") ? "CC0" : "CC BY", credit: !/zero|publicdomain/i.test(a.license || ""), tags: (a.tags || []).join(" ") + " " + (a.name || "") } }).filter(Boolean);
@@ -213,56 +225,60 @@ Deno.serve(async (req) => {
   let q = (u.searchParams.get("q") || "").slice(0, 90).trim();
   // Parcourir Pixabay comme sur pixabay.com/videos (populaires, page par page), sans recherche
   if (!q && u.searchParams.get("parcourir") === "1") {
-    const tp0 = u.searchParams.get("type") === "photos" ? "photos" : "videos", page = Math.min(20, Math.max(1, +(u.searchParams.get("page") || 1)));
+    const tp0 = ["photos", "images", "effets"].includes(u.searchParams.get("type") || "") ? u.searchParams.get("type")! : "videos", page = Math.min(8, Math.max(1, +(u.searchParams.get("page") || 1)));
     const ori0 = ["portrait", "landscape", "square"].includes(u.searchParams.get("orientation") || "") ? u.searchParams.get("orientation")! : "portrait";
     const w0 = await member(req); if (!w0) return json(req, { error: "login_required" }, 401);
     if (!(await hit(w0, "media", 300, 3000))) return json(req, { error: "rate_limited" }, 429);
     const pix0 = clean(Deno.env.get("PIXABAY_API_KEY")); if (!pix0) return json(req, { error: "not_configured" }, 503);
     const pid = (u.searchParams.get("pid") || "").replace(/\D/g, "").slice(0, 12);
-    const ck0 = pid ? `pixabay-id|${tp0}|${pid}` : `parcourir|${tp0}|${ori0}|${page}`;
+    const ck0 = pid ? `pixabay-id|${tp0}|${pid}` : `parcourir2|${tp0}|${ori0}|${page}`;
     let it0: any[] | null = await cacheGet(ck0);
     if (!it0) { try { it0 = await pixabay(pix0, "", tp0, pid ? "all" : ori0, pid ? 1 : page, !pid, pid) } catch (e) { return json(req, { error: "media_error", status: [String(e)] }, 502) } if (it0.length) await cachePut(ck0, it0) }
     return json(req, { items: it0, page });
   }
   if (!q) return json(req, { error: "bad_request" }, 400);
   const tp = u.searchParams.get("type") || "";
-  const type = ["photos", "music", "sfx"].includes(tp) ? tp : "videos";
+  const type = ["photos", "images", "effets", "music", "sfx"].includes(tp) ? tp : "videos";
   const ori = ["portrait", "landscape", "square"].includes(u.searchParams.get("orientation") || "") ? u.searchParams.get("orientation")! : "portrait";
-  const n = Math.min(30, Math.max(1, +(u.searchParams.get("n") || 10)));
+  const n = Math.min(150, Math.max(1, +(u.searchParams.get("n") || 10)));
+  const page = Math.min(8, Math.max(1, Math.floor(+(u.searchParams.get("page") || 1)) || 1));
+  const dejaAnglais = u.searchParams.get("tr") === "0"; // thèmes du site et pages suivantes : pas de traduction à payer
   const w = await member(req);
   if (!w) return json(req, { error: "login_required" }, 401);
   if (!(await hit(w, "media", 300, 3000))) return json(req, { error: "rate_limited" }, 429);
   let qw = words(q);
-  const ck = "v5|" + type + "|" + (type === "videos" || type === "photos" ? ori : "") + "|" + qw.join(" ");
+  const ck = "v6|" + type + "|" + (type === "music" || type === "sfx" ? "" : ori) + "|" + page + (dejaAnglais ? "|en|" : "|") + qw.join(" ");
   let items: any[] | null = await cacheGet(ck), pixKO = false;
   if (!items) {
     const errs: unknown[] = []; let tent = 0;
-    const qo = q; q = (await enAnglais(q, type)).split(/[,;]/)[0].replace(/\b(royalty[- ]free|no copyright|free|instrumental|background)\b/gi, " ").replace(/\s+/g, " ").trim() || q; if (q !== qo) qw = words(q);
+    const qo = q; if (!dejaAnglais) q = (await enAnglais(q, type)).split(/[,;]/)[0].replace(/\b(royalty[- ]free|no copyright|free|instrumental|background)\b/gi, " ").replace(/\s+/g, " ").trim() || q; if (q !== qo) qw = words(q);
     if (type === "music" || type === "sfx") {
       const fs = clean(Deno.env.get("FREESOUND_API_KEY"));
       items = [];
       const jm = clean(Deno.env.get("JAMENDO_CLIENT_ID"));
       tent = 1 + (fs ? 1 : 0) + (jm && type === "music" ? 1 : 0);
-      if (jm && type === "music") { try { items = items.concat(await jamendo(jm, q)) } catch (e) { errs.push("jamendo " + e) } }
+      if (jm && type === "music") { try { items = items.concat(await jamendo(jm, q, page)) } catch (e) { errs.push("jamendo " + e) } }
       const [ov, cm] = await Promise.all([
-        openverse(q, type).catch(e => { errs.push("openverse " + e); return [] }),
-        type === "music" ? ccmixter(q).catch(e => { errs.push("ccmixter " + e); return [] }) : [],
+        openverse(q, type, page).catch(e => { errs.push("openverse " + e); return [] }),
+        type === "music" ? ccmixter(q, page).catch(e => { errs.push("ccmixter " + e); return [] }) : [],
       ]);
       items = items.concat(ov, cm); if (type === "music") tent++;
-      if (fs) { try { items = items.concat(await freesound(fs, q, type)) } catch (e) { errs.push("freesound " + e) } }
-      if (qo !== q) { try { items = (await openverse(qo, type)).concat(items) } catch (_) {} }
+      if (fs) { try { items = items.concat(await freesound(fs, q, type, page)) } catch (e) { errs.push("freesound " + e) } }
+      if (qo !== q) { try { items = (await openverse(qo, type, page)).concat(items) } catch (_) {} }
     } else {
       if (!pix && !pex) return json(req, { error: "not_configured" }, 503);
-      tent = (pix ? 1 : 0) + (pex && Date.now() > pexKO ? 1 : 0);
-      tent += 1 + (type === "photos" ? 1 : 0);
+      const pexOk = !!pex && Date.now() > pexKO && (type === "videos" || type === "photos");
+      tent = (pix ? 1 : 0) + (pexOk ? 1 : 0);
+      const nasaOk = type === "videos" || type === "photos", ovOk = type === "photos" || type === "images";
+      tent += (nasaOk ? 1 : 0) + (ovOk ? 1 : 0);
       const res = await Promise.all([
-        nasa(q, type).catch(e => { errs.push("nasa " + e); return [] }),
-        type === "photos" ? ovImages(q, ori).catch(e => { errs.push("ovimages " + e); return [] }) : [],
-        pix ? pixabay(pix, q, type, ori).catch(e => { errs.push(e); if (e === 400 || e === 401 || e === 403) pixKO = true; return [] }) : [],
-        pex && Date.now() > pexKO ? pexels(pex, q, type, ori).catch(e => { if (e === 401 || e === 403) { pexKO = Date.now() + 6 * 3600e3; console.log("pexels_key_refused", e) } else errs.push(e); return [] }) : [],
+        nasaOk ? nasa(q, type, page).catch(e => { errs.push("nasa " + e); return [] }) : [],
+        ovOk ? ovImages(q, ori, page, type === "images").catch(e => { errs.push("ovimages " + e); return [] }) : [],
+        pix ? pixabay(pix, q, type, ori, page).catch(e => { if (e === 400 && page > 1) return []; errs.push(e); if (e === 400 || e === 401 || e === 403) pixKO = true; return [] }) : [],
+        pexOk ? pexels(pex, q, type, ori, page).catch(e => { if (e === 401 || e === 403) { pexKO = Date.now() + 6 * 3600e3; console.log("pexels_key_refused", e) } else errs.push(e); return [] }) : [],
       ]);
       items = res.flat();
-      if (type === "videos") {
+      if (estVideo(type)) {
         const want = (x: any) => ori === "portrait" ? (x.h >= x.w ? 0 : .15) : ori === "landscape" ? (x.w >= x.h ? 0 : .15) : 0;
         items.forEach(x => x._o = want(x));
       }
@@ -271,12 +287,12 @@ Deno.serve(async (req) => {
     const seen = new Set<string>();
     items = items.filter(x => !seen.has(x.url) && seen.add(x.url)).map(x => { const s = score(qw, x.tags) - (x._o || 0); delete x._o; return { ...x, score: Math.round(s * 100) / 100 } });
     items.sort((a, b) => b.score - a.score);
-    if (pixKO && (type === "videos" || type === "photos")) await evt("media_error", "pixabay " + errs.map(String).join(","));
+    if (pixKO) await evt("media_error", "pixabay " + errs.map(String).join(","));
     if (errs.length) console.log("media_errs", type, q, errs.map(String).join(","));
-    if (!items.length && errs.length && errs.length >= tent) return json(req, { error: "media_error", status: errs.map(String) }, 502);
+    if (page === 1 && !items.length && errs.length && errs.length >= tent) return json(req, { error: "media_error", status: errs.map(String) }, 502);
     if (items.length) await cachePut(ck, items);
   }
   // La communauté n'est jamais mise en cache : les nouveaux partages apparaissent tout de suite
-  try { const q0 = (u.searchParams.get("q") || "").slice(0, 90).trim(), cm = await communaute(type, words(q0 + " " + (trads.get(type + "|" + q0) || ""))); if (cm.length) items = [...cm, ...(items || []).filter((x: any) => x.source !== "Communauté")] } catch (e) { console.log("communaute", e) }
+  if (page === 1 && type !== "images" && type !== "effets") try { const q0 = (u.searchParams.get("q") || "").slice(0, 90).trim(), cm = await communaute(type, words(q0 + " " + (trads.get(type + "|" + q0) || ""))); if (cm.length) items = [...cm, ...(items || []).filter((x: any) => x.source !== "Communauté")] } catch (e) { console.log("communaute", e) }
   return json(req, { items: (items || []).slice(0, Math.max(n, 30)), q: trads.get(type + "|" + (u.searchParams.get("q") || "").slice(0, 90).trim()) || "" });
 });

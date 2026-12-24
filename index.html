@@ -192,6 +192,14 @@ select.mini{width:auto}
 .tr{grid-template-rows:auto 1fr auto}
 .tr .b1{justify-self:start;margin-top:6px}
 #idM button:not([aria-pressed=true]){background:var(--card)}
+#biblio{padding-block:8px 44px}
+#biblio h2{font-size:clamp(30px,4.4vw,44px)}
+#biblio .plus{background:var(--card)}
+.fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.fam button{display:grid;gap:4px;justify-items:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;color:var(--ink)}
+.fam button[aria-pressed=true]{border-color:#5b5bf6;box-shadow:0 0 0 2px #5b5bf6}
+.fam i{font-style:normal;font-size:26px;line-height:1.1}
+.fam small{font-weight:400;font-size:13px;color:var(--mute)}
 #plusOutils{padding-block:8px 44px}
 #plusOutils h2{font-size:clamp(26px,3.6vw,36px)}
 #plusOutils .plus{background:var(--card)}
@@ -200,7 +208,6 @@ select.mini{width:auto}
 .cats button[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff;box-shadow:var(--glow)}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
 .aisearch{background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--grad) border-box;border:2px solid transparent;border-radius:22px;padding:16px;margin:16px 0}
-#libLinks a{display:inline-block;margin:4px 6px 0 0;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
 .li em{font-style:normal;font-size:12px;font-weight:700;color:#3b3fd8;background:#eef2ff;border-radius:999px;padding:2px 8px;justify-self:start}
 .li{border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:6px;align-content:start;background:var(--bg)}
 .li b{font:700 20px "Space Grotesk",sans-serif}
@@ -287,6 +294,8 @@ footer a{color:inherit}
 .fseSh .ch{display:flex;flex-wrap:wrap;gap:7px}
 .fseSh .ch button{border:1px solid #ffffff33;background:#ffffff12;border-radius:999px;padding:8px 13px;min-height:40px;font-size:14px}
 .fseSh .ch button.on{background:#fff;color:#111;border-color:#fff;font-weight:700}
+.fseSh .ch.defil{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+.fseSh .ch.defil button{flex:none}
 .fseSh .ch.emo button{font-size:24px;padding:4px 9px;min-width:48px}
 .fseSh textarea{width:100%;background:#ffffff12;border:1px solid #ffffff33;color:#fff;border-radius:14px;padding:11px 13px;min-height:74px;font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
 .fseSh .big{width:100%;min-height:46px;border:0;border-radius:999px;background:var(--grad);font-weight:700;margin-top:10px}
@@ -337,7 +346,7 @@ body.fsOn{overflow:hidden}
 <body>
 <header><div class="w">
 <a class="logo" href="#studio"><i></i><span>Klip-<b class="lia">IA</b></span></a>
-<nav><a href="#studio">Créer</a><a href="#tendances">Idées</a><a class="don" href="#dons"><span class="hs">Faire un don</span><span class="ss">Don</span></a></nav>
+<nav><a href="#studio">Créer</a><a href="#tendances">Idées</a><a href="#biblio"><span class="hs">Bibliothèque</span><span class="ss">Médias</span></a><a class="don" href="#dons"><span class="hs">Faire un don</span><span class="ss">Don</span></a></nav>
 </div></header>
 <div class="bandeau">Klip-IA est 100 % gratuit (inscription gratuite) : nous comptons sur vos dons pour améliorer le site. <a href="#dons">Faire un don</a></div>
 <section class="hero"><div class="w">
@@ -370,7 +379,6 @@ body.fsOn{overflow:hidden}
   <textarea id="sujet" rows="3" placeholder="Ex. 3 astuces pour économiser sur ses courses"></textarea>
   <label class="chk"><input type="checkbox" id="clipsOn" checked> Vrais clips, photos, musiques et sons téléchargés automatiquement</label>
   <label class="chk" style="margin-top:0"><input type="checkbox" id="voixOn" checked> Voix off IA automatique</label>
-  <label class="chk" style="margin-top:0"><input type="checkbox" id="subOn"> Écriture (sous-titres) sur la vidéo</label>
   <p style="margin:10px 0 0"><button class="b1" id="gen" style="width:100%">Générer avec l'IA</button></p>
   <p class="stat" id="genStat" role="status"></p>
   <button class="b3" id="addPh" style="width:100%;margin-top:8px">📷 Ajouter mes photos et vidéos (elles se placent toutes seules)</button>
@@ -494,6 +502,15 @@ body.fsOn{overflow:hidden}
 <p class="note" id="maj" aria-live="polite" style="margin:12px 0"></p>
 <div class="tl" id="tl"></div>
 </section>
+<section id="biblio" class="w">
+<h2>Bibliothèque gratuite</h2>
+<p style="max-width:60ch;margin:6px 0 14px">Touchez une famille ou écrivez ce que vous cherchez. Un toucher suffit pour mettre le fichier dans votre vidéo.</p>
+<div class="fam" id="cats" role="group" aria-label="Familles de la bibliothèque"></div>
+<label for="libQ">Que cherchez-vous ?</label>
+<div class="idr"><input type="text" id="libQ" maxlength="90" placeholder="Ex. plage au coucher du soleil"><button class="b1" id="libGo">Chercher</button></div>
+<p class="note" id="libStat" role="status" style="margin:8px 0 0"></p>
+<details class="plus"><summary>Autres sites gratuits</summary><div class="lib" id="lib"></div></details>
+</section>
 <section id="plusOutils" class="w">
 <h2>Plus d'outils</h2>
 <p style="margin:6px 0 0">Facultatif : vous n'en avez pas besoin pour créer une vidéo.</p>
@@ -506,23 +523,6 @@ body.fsOn{overflow:hidden}
  <div><label>Résultat</label><div class="res" id="tout" aria-live="polite">Le résultat apparaîtra ici.</div>
  <p style="margin:10px 0 0"><button class="mini" id="tcp">Copier</button> <button class="mini" id="tvx">Écouter</button></p></div>
 </div>
-</details>
-<details class="plus" id="biblio"><summary>Chercher une musique, un clip ou une photo gratuits</summary>
-<p style="max-width:62ch;margin:6px 0 12px">Vidéos, clips, musiques, effets sonores et photos gratuits, choisis sur les meilleures plateformes.</p>
-<ol class="steps"><li>Ouvrez une plateforme</li><li>Téléchargez le fichier</li><li>Ajoutez-le dans le Studio</li></ol>
-<div class="aisearch">
- <label for="libQ" style="margin-top:4px">✦ Décrivez ce que vous cherchez, l'IA trouve pour vous</label>
- <div class="row" style="flex-wrap:nowrap">
-  <input type="text" id="libQ" placeholder="Ex. musique joyeuse pour ma boulangerie">
-  <button class="b1" id="libGo" style="flex:none">Chercher</button>
- </div>
- <p class="note" id="libStat" style="margin:8px 0 0"></p>
- <div class="lib" id="libRes" style="margin-top:12px"></div>
- <div id="libLinks" style="margin-top:12px"></div>
-</div>
-<div class="cats" id="cats" role="group" aria-label="Catégories"></div>
-<div class="lib" id="lib"></div>
-<p class="note" id="libMaj" style="margin-top:14px"></p>
 </details>
 <details class="plus" id="scrBox">
  <summary>Créer à partir d'un script tout prêt</summary>
@@ -692,7 +692,7 @@ const SITE = "https://spiklo.github.io/Klip-IA/";
 const SB_URL = "https://uikdyqgfobcewvcuuzle.supabase.co", SB_KEY = "sb_publishable_8c6klV8685VWvvusGI5Xcw_yqP4V8hM";
 let lastSub = "karaoke";
 const subsOn = () => { try { return localStorage.getItem("klipia.subs") === "1" } catch(e){ return false } };
-function setSubs(on){ try { localStorage.setItem("klipia.subs", on ? "1" : "0") } catch(e){} const c = document.getElementById("subOn"); if (c) c.checked = on }
+function setSubs(on){ try { localStorage.setItem("klipia.subs", on ? "1" : "0") } catch(e){} }
 const keepOn = () => { try { return localStorage.getItem("klipia.keep") !== "0" } catch(e){ return true } };
 const sbStore = {
   getItem: k => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k) } catch(e){ return null } },
@@ -734,13 +734,13 @@ let lastMediaQ = "";
 // Lien Pixabay collé (page, recherche ou vidéo/photo précise) → ce que Klip-IA doit charger
 function lienPixabay(txt){
   const m = String(txt || "").trim().match(/^https?:\/\/(?:www\.)?pixabay\.com\/(?:[a-z]{2}\/)?(videos|photos|images|illustrations)\/([^?#]*)(?:\?([^#]*))?/i); if (!m) return null;
-  const type = /video/i.test(m[1]) ? "videos" : "photos", path = decodeURIComponent(m[2] || "").replace(/\/+$/, ""), qs = new URLSearchParams(m[3] || "");
+  const type = /video/i.test(m[1]) ? "videos" : /illustr/i.test(m[1]) ? "images" : "photos", path = decodeURIComponent(m[2] || "").replace(/\/+$/, ""), qs = new URLSearchParams(m[3] || "");
   const id = (path.match(/-(\d{3,})$/) || [])[1]; if (id) return {type, id};
   const se = path.match(/^search\/(.+)$/); if (se) return {type, q: se[1].replace(/[-+]/g, " "), page: +qs.get("pagi") || +qs.get("page") || 1};
   return {type, page: Math.max(1, Math.min(20, +qs.get("page") || +qs.get("pagi") || 1))};
 }
-async function findMedia(q, type, n){
-  const r = await fetch(API + "/klipia-media?q=" + encodeURIComponent(q) + "&type=" + type + "&orientation=" + oriNow() + "&n=" + (n || 20), {headers: await authH()});
+async function findMedia(q, type, n, o = {}){
+  const r = await fetch(API + "/klipia-media?q=" + encodeURIComponent(q) + "&type=" + type + "&orientation=" + oriNow() + "&n=" + (n || 20) + (o.page > 1 ? "&page=" + o.page : "") + (o.en ? "&tr=0" : ""), {headers: await authH()});
   let d = {}; try { d = await r.json() } catch(e){}
   if (!r.ok) throw {code: d.error || "media_error"};
   lastMediaQ = String(d.q || "");
@@ -1815,7 +1815,7 @@ $("refresh").onclick = async () => {
 };
 
 // ===== Bibliothèque gratuite =====
-const CATS = [["video","Vidéos et clips"],["musique","Musiques"],["son","Effets sonores"],["photo","Photos et images"]];
+const CATS = [["videos","🎬","Vidéos","Clips filmés"],["effets","✨","Effets animés","Neige, feu, confettis"],["photos","📷","Photos","Lieux, métiers, produits"],["images","🎨","Images","Dessins et illustrations"],["music","🎵","Musiques","Toutes les ambiances"],["sfx","🔊","Sons","Bruitages et effets"]];
 const LIB = [
   {cat:"video", nom:"Pixabay Vidéos", desc:"Des milliers de clips HD et 4K : nature, villes, personnes, métiers.", licence:"Gratuit, usage commercial, sans attribution", url:"https://pixabay.com/videos/"},
   {cat:"video", nom:"Pexels Vidéos", desc:"Clips de qualité pro, très bons en format vertical.", licence:"Gratuit, sans attribution", url:"https://www.pexels.com/videos/"},
@@ -1832,38 +1832,18 @@ const LIB = [
   {cat:"photo", nom:"Pixabay Images", desc:"Photos, illustrations et images vectorielles.", licence:"Gratuit, usage commercial", url:"https://pixabay.com/images/"},
   {cat:"photo", nom:"Openverse", desc:"Moteur de recherche d'images libres de droits.", licence:"Licences Creative Commons : vérifiez chaque image", url:"https://openverse.org/"}
 ];
-let libCat = "video";
-function renderLib(){
-  $("cats").innerHTML = CATS.map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === libCat}">${l}</button>`).join("");
-  $("lib").innerHTML = LIB.filter(x => x.cat === libCat).map(x => `<div class="li"><b>${esc(x.nom)}</b><span>${esc(x.desc)}</span><small>${esc(x.licence)}</small><a href="${esc(x.url)}" target="_blank" rel="noopener">Ouvrir</a></div>`).join("");
-}
-$("cats").onclick = e => { const b = e.target.closest("button"); if (!b) return; libCat = b.dataset.k; renderLib() };
-renderLib();
-$("libMaj").textContent = "Les musiques, fonds animés et effets sonores de Klip-IA sont aussi gratuits et déjà dans le Studio.";
-const TYPE_L = {musique: "Musique", video: "Vidéo / clip", son: "Effet sonore", photo: "Photo / image"};
+let libCat = "videos";
+const ouvrirBib = q => { if (window.ouvrirBiblio && window.ouvrirBiblio(libCat, q)) $("libStat").textContent = ""; else $("libStat").textContent = "Créez d'abord une vidéo dans le Studio, puis revenez ici." };
+function renderFam(){ $("cats").innerHTML = CATS.map(([k, i, l, d]) => `<button data-k="${k}" aria-pressed="${k === libCat}"><i aria-hidden="true">${i}</i>${l}<small>${d}</small></button>`).join("") }
+renderFam();
+$("lib").innerHTML = LIB.map(x => `<div class="li"><b>${esc(x.nom)}</b><span>${esc(x.desc)}</span><small>${esc(x.licence)}</small><a href="${esc(x.url)}" target="_blank" rel="noopener">Ouvrir</a></div>`).join("");
+$("cats").onclick = e => { const b = e.target.closest("button"); if (!b) return; libCat = b.dataset.k; renderFam(); ouvrirBib("") };
 function searchLinks(kw){
   const q = encodeURIComponent(kw.trim().replace(/\s+/g, " ")), qd = encodeURIComponent(kw.trim().replace(/\s+/g, "-"));
   return [["Musiques Pixabay", `https://pixabay.com/music/search/${qd}/`], ["Effets sonores Pixabay", `https://pixabay.com/sound-effects/search/${qd}/`], ["Vidéos Pixabay", `https://pixabay.com/videos/search/${qd}/`], ["Vidéos Pexels", `https://www.pexels.com/search/videos/${q}/`], ["Photos Pexels", `https://www.pexels.com/search/${q}/`], ["Photos Unsplash", `https://unsplash.com/s/photos/${qd}`], ["Sons Freesound", `https://freesound.org/search/?q=${q}`]];
 }
 $("libQ").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); $("libGo").click() } });
-$("libGo").onclick = async () => {
-  const need = $("libQ").value.trim(); if (!need){ $("libQ").focus(); return }
-  $("libGo").disabled = true; $("libStat").textContent = "L'IA cherche des médias gratuits pour vous…"; $("libRes").innerHTML = ""; $("libLinks").innerHTML = "";
-  try {
-    const p = await sample.json(`Un utilisateur de Klip-IA (création de vidéos courtes) cherche des médias GRATUITS et libres d'utilisation : « ${need} ».
-Cherche sur le web des fichiers précis et réels (musiques, clips vidéo, effets sonores, photos) sur Pixabay, Pexels, Mixkit, Unsplash, Coverr, Freesound, Openverse. Donne 4 à 8 résultats variés, avec l'adresse exacte de chaque fichier ou de la page de recherche la plus pertinente. N'invente aucune adresse.
-Réponds uniquement en JSON : {"motsCles":"2 à 3 mots-clés en anglais","resultats":[{"type":"musique|video|son|photo","titre":"titre court","plateforme":"nom","url":"https://...","licence":"résumé prudent de la licence","pourquoi":"une phrase en français"}]}`, {webSearch: true});
-    const res = (p.resultats || []).filter(x => /^https:\/\//.test(String(x.url || ""))).slice(0, 8);
-    $("libRes").innerHTML = res.map(x => `<div class="li"><em>${esc(TYPE_L[x.type] || "Média")}</em><b>${esc(x.titre)}</b><span>${esc(x.pourquoi)}</span><small>${esc(x.plateforme)} · ${esc(x.licence)}</small><a href="${esc(x.url)}" target="_blank" rel="noopener">Ouvrir</a></div>`).join("");
-    const kw = String(p.motsCles || need);
-    $("libLinks").innerHTML = '<p class="note" style="margin:0 0 4px">Voir plus de résultats pour « ' + esc(kw) + ' » :</p>' + searchLinks(kw).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("");
-    $("libStat").textContent = res.length ? "Voici ce que l'IA a trouvé. Téléchargez le fichier, puis ajoutez-le dans le Studio. Vérifiez toujours la licence." : "Pas de fichier précis trouvé : essayez les liens ci-dessous.";
-  } catch(e){
-    $("libStat").textContent = aiErr(e) + " Voici des liens de recherche :";
-    $("libLinks").innerHTML = searchLinks(need).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("");
-  }
-  $("libGo").disabled = false;
-};
+$("libGo").onclick = () => { const q = $("libQ").value.trim(); if (!q){ $("libStat").textContent = "Écrivez d'abord ce que vous cherchez, ou touchez une famille."; $("libQ").focus(); return } ouvrirBib(q) };
 
 // ===== Dons =====
 $("amt").innerHTML = ["2 €","5 €","10 €","Montant libre"].map(a => `<a href="${esc(DON_URL)}" target="_blank" rel="noopener">${a}</a>`).join("");
@@ -1871,7 +1851,7 @@ $("donNote").textContent = "Paiement sécurisé par Stripe, montant libre et san
 
 // ===== Style des sous-titres =====
 $("stSel").onchange = () => { S.style = $("stSel").value; if (S.style !== "aucun") lastSub = S.style; setSubs(S.style !== "aucun"); save(); if (!playing) draw(Math.max(cur, .9)) };
-$("subOn").onchange = () => { setSubs($("subOn").checked); S.style = $("subOn").checked ? (lastSub || "karaoke") : "aucun"; $("stSel").value = S.style; save(); sel = -1; if (!playing) draw(Math.max(cur, .9)) };
+
 
 // ===== Ma marque =====
 function getBrand(){ try { return JSON.parse(localStorage.getItem("klipia.marque")) || {} } catch(e){ return {} } }
@@ -2047,7 +2027,7 @@ setAuthMode("up");
 for (const id of ["gen","exp","pSave","trad","tgo","vir","wizBtn","askGo","libGo","refresh"]){
   const b = $(id); b.addEventListener("click", e => { if (!cguOk()){ e.stopImmediatePropagation(); e.preventDefault(); needCgu(() => b.click()) } }, true);
 }
-for (const id of ["tpl","exs","tl"]) $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!cguOk() && b){ e.stopImmediatePropagation(); needCgu(() => b.click()) } }, true);
+for (const id of ["tpl","exs","tl","cats"]) $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!cguOk() && b){ e.stopImmediatePropagation(); needCgu(() => b.click()) } }, true);
 
 // ===== Retour après un don =====
 function checkMerci(){ if (location.hash === "#merci"){ $("merciM").hidden = false; setTimeout(() => $("merciGo").focus(), 50) } }
@@ -2194,7 +2174,6 @@ $("wiz").addEventListener("click", e => { if (e.target === $("wiz")) $("wiz").hi
 renderTools();
 setProject(localScript("Votre idée ici", 30));
 hist = []; lastSnap = JSON.stringify(S); $("undo").disabled = true;
-$("subOn").checked = subsOn();
 if (!subsOn() && S.style !== "aucun"){ lastSub = S.style; S.style = "aucun"; $("stSel").value = "aucun"; save() }
 setFormat();
 $("format").addEventListener("change", setFormat);
@@ -2432,52 +2411,78 @@ async function micEnregistrer(field, b, t, base){
   $("fseTools").onclick = e => { const b = e.target.closest("button"); if (!b) return; tool === b.dataset.t && !sh.hidden ? fermerSh() : outil(b.dataset.t) };
 
   // ===== Bibliothèque : recherche sur le web de musiques, sons, clips et photos =====
-  const bib = {type: "music", q: "", items: [], src: "Tout"}; const pre = new Audio(); let preK = -1, preT = 0;
-  const BIB_T = [["music", "🎵 Musiques"], ["sfx", "🔊 Sons"], ["videos", "🎬 Clips"], ["photos", "📷 Photos"]];
-  const BIB_S = {music: ["joyeuse", "lofi calme", "épique cinéma", "pop dansante", "piano émotion", "orientale", "hip hop", "jazz café", "suspense", "été tropical"], sfx: ["whoosh", "applaudissements", "rire", "clic", "ding", "explosion", "caisse enregistreuse", "notification", "foule", "pluie"], videos: ["ville la nuit", "nature", "plage", "cuisine", "sport", "bureau", "famille", "mariage", "voiture", "drone paysage"], photos: ["portrait souriant", "nourriture", "coucher de soleil", "fleurs", "montagne", "boutique", "café", "fête", "animaux", "technologie"]};
+  const bib = {type: "music", q: "", items: [], src: "Tout", j: 0, page: 1, fin: true, req: null}; const pre = new Audio(); let preK = -1, preT = 0;
+  const BIB_T = CATS.map(([k, i, l]) => [k, i + " " + l]), estSon = t => t === "music" || t === "sfx";
+  // Thèmes : [nom affiché, mots anglais envoyés aux banques, sans traduction à payer]
+  const TH_IMG = [["Nature", "nature"], ["Mer", "sea"], ["Montagne", "mountain"], ["Forêt", "forest"], ["Coucher de soleil", "sunset"], ["Ville", "city"], ["Voyage", "travel"], ["Animaux", "animals"], ["Cuisine", "food"], ["Boulangerie", "bakery"], ["Café", "coffee"], ["Fleurs", "flowers"], ["Famille", "family"], ["Enfants", "children"], ["Mariage", "wedding"], ["Fête", "party"], ["Noël", "christmas"], ["Sport", "sport"], ["Bureau", "office"], ["Artisan", "craftsman"], ["Coiffure", "hairdresser"], ["Beauté", "beauty"], ["Mode", "fashion"], ["Maison", "house"], ["Voiture", "car"], ["Technologie", "technology"], ["Santé", "health"], ["Argent", "money"], ["Espace", "space"], ["Istanbul", "istanbul"], ["Paris", "paris"]];
+  const BIB_S = {
+    videos: TH_IMG, photos: TH_IMG,
+    images: [["Fonds", "background"], ["Cœurs", "heart"], ["Étoiles", "stars"], ["Flèches", "arrow"], ["Cadres", "frame"], ["Bannières", "banner"], ["Fleurs", "flowers"], ["Animaux", "animals"], ["Personnages", "character"], ["Nourriture", "food"], ["Noël", "christmas"], ["Anniversaire", "birthday"], ["Mariage", "wedding"], ["Fête", "party"], ["Voyage", "travel"], ["Ville", "city"], ["Sport", "sport"], ["Musique", "music"], ["École", "school"], ["Bureau", "business"], ["Santé", "health"], ["Nature", "nature"], ["Espace", "space"], ["Aquarelle", "watercolor"]],
+    effets: [["Particules", "particles"], ["Neige", "snow"], ["Feu", "fire"], ["Fumée", "smoke"], ["Confettis", "confetti"], ["Feux d'artifice", "fireworks"], ["Étincelles", "sparks"], ["Lumières", "lights"], ["Paillettes", "glitter"], ["Bulles", "bubbles"], ["Pluie", "rain"], ["Cœurs", "hearts"], ["Étoiles", "stars"], ["Galaxie", "galaxy"], ["Néon", "neon"], ["Dégradés", "gradient"], ["Abstrait", "abstract"], ["Tunnel", "tunnel"], ["Vagues", "waves"], ["Compte à rebours", "countdown"], ["Fond vert", "green screen"], ["Noël", "christmas"], ["Technologie", "technology"], ["Or", "gold"]],
+    music: [["Joyeuse", "happy upbeat"], ["Calme", "calm ambient"], ["Lofi", "lofi"], ["Piano", "piano"], ["Guitare", "acoustic guitar"], ["Pop", "pop"], ["Électro", "electronic"], ["Danse", "dance"], ["Hip hop", "hip hop"], ["Rock", "rock"], ["Jazz", "jazz"], ["Cinéma", "cinematic"], ["Épique", "epic"], ["Émotion", "emotional"], ["Romantique", "romantic"], ["Orientale", "oriental"], ["Africaine", "african"], ["Latine", "latin"], ["Reggae", "reggae"], ["Classique", "classical"], ["Suspense", "suspense"], ["Drôle", "funny"], ["Été", "summer"], ["Noël", "christmas"], ["Entreprise", "corporate"], ["Détente", "relaxing"]],
+    sfx: [["Whoosh", "whoosh"], ["Pop", "pop"], ["Clic", "click"], ["Ding", "ding"], ["Transition", "transition"], ["Applaudissements", "applause"], ["Rire", "laugh"], ["Foule", "crowd"], ["Explosion", "explosion"], ["Impact", "impact"], ["Tambour", "drum roll"], ["Victoire", "success"], ["Erreur", "error"], ["Caisse", "cash register"], ["Notification", "notification"], ["Téléphone", "phone ring"], ["Appareil photo", "camera shutter"], ["Clavier", "keyboard typing"], ["Porte", "door"], ["Pas", "footsteps"], ["Pluie", "rain"], ["Tonnerre", "thunder"], ["Vent", "wind"], ["Mer", "ocean waves"], ["Oiseaux", "birds"], ["Chat", "cat meow"], ["Chien", "dog bark"], ["Voiture", "car"], ["Cuisine", "cooking"], ["Magie", "magic"]]
+  };
+  const estImg = t => t === "photos" || t === "images";
   const dureeT = x => x ? mmss(x) : "";
-  function biblio(type){
+  function biblio(type, auto){
     stop(); tool = "bib"; bib.type = type; [...$("fseTools").children].forEach(b => b.classList.toggle("on", b.dataset.t === "bib"));
-    const ph = {music: "Ex. musique joyeuse pour boulangerie", sfx: "Ex. applaudissements, whoosh", videos: "Ex. pâtissier qui sort le pain du four", photos: "Ex. croissants dorés"}[type];
+    const ph = {music: "Ex. musique joyeuse pour boulangerie", sfx: "Ex. applaudissements, whoosh", videos: "Ex. pâtissier qui sort le pain du four", effets: "Ex. confettis dorés", photos: "Ex. croissants dorés", images: "Ex. dessin de gâteau"}[type];
     feuille("Bibliothèque", `<div class="fseBibS"><input type="search" id="bibQ" enterkeyhint="search" placeholder="${esc(ph)}" value="${esc(bib.q)}" aria-label="Rechercher"><button data-a="bibGo" aria-label="Chercher">🔎</button></div>`
-      + chips(BIB_T, type, "bibT") + `<button class="sec" data-a="bibShare">➕ Partager un son, une musique, une photo ou un clip avec la communauté</button><div id="bibSrcs"></div><div id="bibR"></div><div class="lb">Idées</div><div class="ch">${BIB_S[type].map(x => `<button data-a="bibS">${esc(x)}</button>`).join("")}</div>`
-      + `<p class="nt">Sources : Communauté Klip-IA, Pixabay, Freesound, ccMixter, NASA, Openverse (Flickr, Wikimedia, Jamendo…). Les crédits à citer s'affichent dans « Publication ».</p>`);
+      + chips(BIB_T, type, "bibT") + `<div class="lb">Thèmes</div><div class="ch defil">${BIB_S[type].map(([l, en]) => `<button data-a="bibS" data-v="${esc(en)}">${esc(l)}</button>`).join("")}</div><div id="bibSrcs"></div><div id="bibR"></div>`
+      + `<button class="sec" data-a="bibShare">➕ Partager un fichier avec la communauté</button><p class="nt">Sources : Communauté Klip-IA, Pixabay, Pexels, Freesound, Jamendo, ccMixter, NASA, Openverse (Flickr, Wikimedia…). Les crédits à citer s'affichent dans « Publication ».</p>`);
     const q = sh.querySelector("#bibQ"); attachMic(q);
     q.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); chercher() } });
     if (bib.items.length && bib.items._type === type) rendreBib();
-    else if ((type === "videos" || type === "photos") && !lienPixabay(bib.q)){ bib.items = []; bib.page = 0; parcourir() }
+    else if (auto === false) return;
+    else if (estSon(type)) theme(sh.querySelector('[data-a="bibS"]'));
+    else if (!lienPixabay(bib.q)){ bib.items = []; bib.page = 0; bib.parcourir = false; parcourir() }
   }
   // Parcourir Pixabay comme sur pixabay.com/videos : les plus populaires, page après page
   async function parcourir(){
     const ty = bib.type, r = sh.querySelector("#bibR"); if (!r) return;
-    const page = (bib.parcourir ? bib.page : 0) + 1; bib.parcourir = true;
-    const more = sh.querySelector('[data-a="bibMore"]'); if (more){ more.disabled = true; more.textContent = "Chargement…" } else if (!bib.items.length) r.innerHTML = `<p class="nt">Chargement des ${ty === "videos" ? "vidéos" : "photos"} populaires de Pixabay…</p>`;
+    const page = (bib.parcourir ? bib.page : 0) + 1, j = ++bib.j; bib.parcourir = true;
+    const more = sh.querySelector('[data-a="bibMore"]'); if (more){ more.disabled = true; more.textContent = "Chargement…" } else if (!bib.items.length) r.innerHTML = `<p class="nt">Chargement des plus populaires…</p>`;
     try {
       const res = await fetch(API + "/klipia-media?parcourir=1&type=" + ty + "&orientation=" + oriNow() + "&page=" + page, {headers: await authH()});
       let d = {}; try { d = await res.json() } catch(e){}
       if (!res.ok) throw {code: d.error};
-      if (tool !== "bib" || bib.type !== ty || !bib.parcourir) return;
-      const vus0 = new Set(bib.items.map(x => x.url));
-      bib.items = [...bib.items, ...(d.items || []).filter(x => !vus0.has(x.url))]; bib.items._type = ty; bib.page = page; bib.en = ""; bib.src = "Tout";
+      if (tool !== "bib" || j !== bib.j) return;
+      ajouter(d.items || [], ty); bib.page = page; bib.fin = page >= 8 || !(d.items || []).length; bib.en = ""; bib.src = "Tout";
       rendreBib();
-    } catch(e){ if (r) r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour voir la bibliothèque." : "Chargement impossible, réessayez."}</p>` }
+    } catch(e){ if (j !== bib.j) return; if (page > 1){ rendreBib(); msg("Suite impossible à charger, réessayez."); return } r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour voir la bibliothèque." : "Chargement impossible, réessayez."}</p>` }
   }
-  window.ouvrirBiblioLien = v => { if (!open) ouvrir(); bib.q = v; biblio(lienPixabay(v)?.type || "videos"); setTimeout(() => { const q = sh.querySelector("#bibQ"); if (q){ q.value = v; chercher() } }, 50) };
+  function ajouter(l, ty){ const vus = new Set(bib.items.map(x => x.url)); bib.items = [...bib.items, ...l.filter(x => !vus.has(x.url))]; bib.items._type = ty }
+  // Un thème touché : recherche directe, sans traduction
+  function theme(b){ sh.querySelectorAll('[data-a="bibS"]').forEach(x => x.classList.toggle("on", x === b)); sh.querySelector("#bibQ").value = ""; bib.q = ""; lancer({q: b.dataset.v, en: true}) }
+  async function lancer(req){
+    const r = sh.querySelector("#bibR"), ty = bib.type, j = ++bib.j; if (!r) return;
+    pre.pause(); preK = -1; bib.src = "Tout"; bib.parcourir = false; bib.items = []; bib.req = req; r.innerHTML = `<p class="nt">Recherche dans les banques gratuites…</p>`; sh.querySelector("#bibSrcs").innerHTML = "";
+    let l;
+    try { l = await findMedia(req.q, ty, 150, req) } catch(e){ if (j !== bib.j) return; r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour chercher." : e && e.code === "rate_limited" ? "Vous avez fait beaucoup de recherches aujourd'hui. Revenez demain." : estSon(ty) ? "Les banques de sons sont très demandées en ce moment, réessayez dans une minute." : "La recherche n'a pas marché, réessayez."}</p>`; return }
+    if (tool !== "bib" || j !== bib.j) return;
+    if (!req.en && lastMediaQ) bib.req = {q: lastMediaQ, en: true};
+    ajouter(l, ty); bib.page = 1; bib.fin = !l.length; bib.en = req.en ? "" : lastMediaQ; rendreBib();
+  }
+  async function suite(b){
+    if (bib.parcourir) return parcourir();
+    const ty = bib.type, j = ++bib.j; b.disabled = true; b.textContent = "Chargement…";
+    try { const l = await findMedia(bib.req.q, ty, 150, {...bib.req, page: bib.page + 1}); if (tool !== "bib" || j !== bib.j) return; const n = bib.items.length; ajouter(l, ty); bib.page++; bib.fin = bib.page >= 8 || bib.items.length === n; rendreBib(); if (bib.items.length === n) msg("Vous avez tout vu pour ce thème.") }
+    catch(e){ if (j === bib.j){ rendreBib(); msg(e && e.code === "rate_limited" ? "Vous avez fait beaucoup de recherches aujourd'hui. Revenez demain." : "Suite impossible à charger, réessayez.") } }
+  }
+  window.ouvrirBiblio = (type, q) => { if (!open) ouvrir(); if (!open) return false; bib.items = []; bib.q = q; biblio(type, q ? false : undefined); if (q) chercher(); return true };
+  window.ouvrirBiblioLien = v => { if (!open) ouvrir(); bib.q = v; biblio(lienPixabay(v)?.type || "videos", false); setTimeout(() => { const q = sh.querySelector("#bibQ"); if (q){ q.value = v; chercher() } }, 50) };
   async function chercher(){
     const q = sh.querySelector("#bibQ"), r = sh.querySelector("#bibR"); if (!q || !r) return;
     let v = q.value.trim(); if (!v){ q.focus(); return } q.blur();
     const lp = lienPixabay(v);
     if (lp){
       if (bib.type !== lp.type){ bib.type = lp.type; sh.querySelectorAll('[data-a="bibT"]').forEach(x => x.classList.toggle("on", x.dataset.v === lp.type)) }
-      if (lp.id){ r.innerHTML = `<p class="nt">Chargement de ce média Pixabay…</p>`; try { const res = await fetch(API + "/klipia-media?parcourir=1&type=" + lp.type + "&pid=" + lp.id, {headers: await authH()}); const d = await res.json(); if (!res.ok || !(d.items || []).length) throw 0; bib.parcourir = false; bib.items = d.items; bib.items._type = lp.type; bib.en = ""; bib.q = v; rendreBib(); msg("Touchez le média pour le mettre sur la scène", 3000) } catch(e){ r.innerHTML = `<p class="nt">Ce lien Pixabay n'a pas pu être chargé.</p>` } return }
+      if (lp.id){ r.innerHTML = `<p class="nt">Chargement de ce média Pixabay…</p>`; try { const res = await fetch(API + "/klipia-media?parcourir=1&type=" + lp.type + "&pid=" + lp.id, {headers: await authH()}); const d = await res.json(); if (!res.ok || !(d.items || []).length) throw 0; bib.parcourir = false; bib.fin = true; bib.items = d.items; bib.items._type = lp.type; bib.en = ""; bib.q = v; rendreBib(); msg("Touchez le média pour le mettre sur la scène", 3000) } catch(e){ r.innerHTML = `<p class="nt">Ce lien Pixabay n'a pas pu être chargé.</p>` } return }
       if (lp.q) v = lp.q;
       else { bib.items = []; bib.parcourir = true; bib.page = lp.page - 1; q.value = ""; parcourir(); return }
     }
-    bib.q = v; bib.src = "Tout"; bib.parcourir = false; r.innerHTML = `<p class="nt">Recherche sur le web…</p>`;
-    let items = []; const ty = bib.type;
-    try { items = await findMedia(v, ty, 30) } catch(e){ r.innerHTML = `<p class="nt">${e && e.code === "login_required" ? "Connectez-vous pour chercher." : (bib.type === "music" || bib.type === "sfx" ? "Les banques de sons sont très demandées en ce moment, réessayez dans une minute." : "La recherche n'a pas marché, réessayez.")}</p>`; return }
-    if (tool !== "bib" || bib.type !== ty) return;
-    bib.items = items; bib.items._type = ty; bib.en = lastMediaQ; rendreBib();
+    sh.querySelectorAll('[data-a="bibS"]').forEach(x => x.classList.remove("on"));
+    bib.q = v; lancer({q: v});
   }
   function rendreBib(){
     const r = sh.querySelector("#bibR"), sr = sh.querySelector("#bibSrcs"); if (!r) return;
@@ -2486,10 +2491,11 @@ async function micEnregistrer(field, b, t, base){
     sr.innerHTML = info + (srcs.length > 1 ? `<div class="lb">Sources</div>` + chips([["Tout", "Tout (" + bib.items.length + ")"], ...srcs.map(x => [x, x])], bib.src, "bibSrc") : "");
     const list = bib.items.map((x, k) => [x, k]).filter(([x]) => bib.src === "Tout" || (x.source || "Web") === bib.src);
     if (!list.length){ r.innerHTML = `<p class="nt">Aucun résultat. Essayez d'autres mots (en anglais, il y a souvent plus de choix).</p>`; return }
-    if (bib.type === "music" || bib.type === "sfx"){
-      r.innerHTML = list.map(([x, k]) => `<div class="fseBibA"><button data-a="bibP" data-k="${k}" aria-label="Écouter">${k === preK && !pre.paused ? "❚❚" : "▶"}</button><div><b>${esc(x.titre || "Sans titre")}</b><small>${esc([x.auteur, x.source, bib.type === "music" && x.dur > total() + 5 ? "extrait " + Math.round(total()) + " s" : dureeT(x.dur), x.credit ? "crédit à citer" : "libre"].filter(Boolean).join(" · "))}</small></div>${x.pid ? `<button data-a="bibSig" data-k="${k}" class="sig" aria-label="Signaler">⚑</button>` : ""}<button data-a="bibU" data-k="${k}">Utiliser</button></div>`).join("");
+    const plus = bib.fin ? "" : `<button class="sec" data-a="bibMore">Voir plus</button>`;
+    if (estSon(bib.type)){
+      r.innerHTML = list.map(([x, k]) => `<div class="fseBibA"><button data-a="bibP" data-k="${k}" aria-label="Écouter">${k === preK && !pre.paused ? "❚❚" : "▶"}</button><div><b>${esc(x.titre || "Sans titre")}</b><small>${esc([x.auteur, x.source, bib.type === "music" && x.dur > total() + 5 ? "extrait " + Math.round(total()) + " s" : dureeT(x.dur), x.credit ? "crédit à citer" : "libre"].filter(Boolean).join(" · "))}</small></div>${x.pid ? `<button data-a="bibSig" data-k="${k}" class="sig" aria-label="Signaler">⚑</button>` : ""}<button data-a="bibU" data-k="${k}">Utiliser</button></div>`).join("") + plus;
     } else {
-      r.innerHTML = (bib.parcourir ? `<div class="lb">🔥 Populaires sur Pixabay — page ${bib.page}</div>` : "") + `<div class="fseBibG">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média">${x.poster || x.thumb || bib.type === "photos" ? `<img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}">` : `<em class="ph">🎬<br>${esc((x.titre || "").slice(0, 40))}</em>`}<span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>` + (bib.parcourir && bib.page < 20 ? `<button class="sec" data-a="bibMore">Voir plus (page ${bib.page + 1})</button>` : "");
+      r.innerHTML = (bib.parcourir ? `<div class="lb">🔥 Les plus populaires</div>` : "") + `<div class="fseBibG">` + list.map(([x, k]) => `<button data-a="bibU" data-k="${k}" aria-label="Utiliser ce média">${x.poster || x.thumb || estImg(bib.type) ? `<img loading="lazy" alt="" src="${esc(x.poster || x.thumb || x.url)}">` : `<em class="ph">🎬<br>${esc((x.titre || "").slice(0, 40))}</em>`}<span>${esc(x.source || "")}${x.dur ? " · " + dureeT(x.dur) : ""}</span></button>`).join("") + `</div>` + plus;
     }
   }
   // ===== Partage avec la communauté =====
@@ -2546,7 +2552,7 @@ async function micEnregistrer(field, b, t, base){
       if (!r.ok) throw {m: d.raison ? (d.error === "refuse" ? "⛔ Refusé : " + d.raison : d.raison) : "L'envoi n'a pas marché, réessayez."};
       try { localStorage.setItem("klipia.pseudo", pseudo) } catch(e){}
       msg("Merci ! Votre fichier est dans la bibliothèque de la communauté ✓", 3500);
-      bib.q = titre; bib.items = []; biblio(type); setTimeout(() => chercher(), 50);
+      bib.q = titre; bib.items = []; biblio(type, false); setTimeout(() => chercher(), 50);
     } catch(e){ st.textContent = e && e.m ? e.m : "L'envoi n'a pas marché, réessayez."; b.disabled = false }
   }
 
@@ -2562,7 +2568,7 @@ async function micEnregistrer(field, b, t, base){
   async function utiliser(k, b){
     const x = bib.items[k]; if (!x) return; pre.pause();
     const i = curI(), s = S.scenes[i];
-    if ((bib.type === "sfx" || bib.type === "videos" || bib.type === "photos") && (!s || s.kind)){ const j = S.scenes.findIndex(y => !y.kind); if (j >= 0) voir(j); return utiliser(k, b) }
+    if (bib.type !== "music" && (!s || s.kind)){ const j = S.scenes.findIndex(y => !y.kind); if (j >= 0) voir(j); return utiliser(k, b) }
     b.disabled = true; msg("Téléchargement…", 0);
     try {
       if (bib.type === "music"){
@@ -2574,9 +2580,9 @@ async function micEnregistrer(field, b, t, base){
         s.son = key; s.sonInfo = {url: x.url, id: String(x.id), titre: String(x.titre || ""), auteur: String(x.auteur || ""), source: String(x.source || ""), licence: String(x.licence || ""), credit: !!x.credit};
         sfx(key); maj(); msg("Son ajouté à la scène " + numDe(i) + " ✓");
       } else {
-        s.clip = {url: x.url, id: String(x.id || ""), kind: bib.type === "photos" ? "photo" : "video", auteur: String(x.auteur || ""), source: String(x.source || ""), page: String(x.page || ""), q: bib.q};
+        s.clip = {url: x.url, id: String(x.id || ""), kind: estImg(bib.type) ? "photo" : "video", auteur: String(x.auteur || ""), source: String(x.source || ""), page: String(x.page || ""), q: bib.q};
         s.off = 0; s.svg = ""; delete illu[s.id]; delete media[s.id]; marquerVu(x.id);
-        await loadClip(s); maj(i); msg((bib.type === "photos" ? "Photo" : "Clip") + " mis sur la scène " + numDe(i) + " ✓");
+        await loadClip(s); maj(i); msg((({photos: "Photo", images: "Image", effets: "Effet"})[bib.type] || "Clip") + " mis sur la scène " + numDe(i) + " ✓");
       }
     } catch(e){ msg("Téléchargement impossible, choisissez-en un autre.") }
     b.disabled = false;
@@ -2591,13 +2597,13 @@ async function micEnregistrer(field, b, t, base){
     if (a === "extOk"){ fermerSh(); play(0); return }
     if (a === "bibX"){ biblio("sfx"); return }
     if (a === "bibV"){ biblio("videos"); return }
-    if (a === "bibT"){ bib.items = []; bib.src = "Tout"; biblio(v); return }
-    if (a === "bibS"){ sh.querySelector("#bibQ").value = b.textContent; chercher(); return }
+    if (a === "bibT"){ bib.items = []; bib.src = "Tout"; pre.pause(); const q0 = bib.q && !lienPixabay(bib.q) ? bib.q : ""; bib.q = q0; biblio(v, q0 ? false : undefined); if (q0) chercher(); return }
+    if (a === "bibS"){ theme(b); return }
     if (a === "bibGo"){ chercher(); return }
     if (a === "bibSrc"){ bib.src = v; rendreBib(); sh.querySelectorAll('[data-a="bibSrc"]').forEach(x => x.classList.toggle("on", x.dataset.v === v)); return }
     if (a === "bibP"){ ecouter(+b.dataset.k, b); return }
     if (a === "bibShare"){ partager(); return }
-    if (a === "bibMore"){ parcourir(); return }
+    if (a === "bibMore"){ suite(b); return }
     if (a === "pFile"){ sh.querySelector("#pIn").click(); return }
     if (a === "pGo"){ envoyerPartage(b); return }
     if (a === "bibSig"){ const k = +b.dataset.k, x = bib.items[k]; if (!x || !x.pid) return; if (!confirm("Signaler ce fichier ? Il sera supprimé et bloqué immédiatement.")) return; b.disabled = true;
