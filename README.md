@@ -19,6 +19,8 @@ Chaque demande à une fonction du serveur est comptée (`hit` dans `common.ts`, 
 | Signalement (`signal`) | 10 | 1000 |
 | Inscription (`signup`, par adresse IP) | 5 | 1000 |
 
+La dictée refuse aussi les enregistrements de plus de 5 Mo.
+
 Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fonction concernée, reporter le total dans `CAPS` de `klipia-veille`, puis redéployer ces fonctions sur Supabase.
 
 Tests : `node --experimental-strip-types --test supabase/tests/compteur.test.mjs`

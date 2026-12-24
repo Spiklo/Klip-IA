@@ -2219,7 +2219,7 @@ async function micEnregistrer(field, b, t, base){
       if (d.text) micEcrire(field, base + d.text);
       micEtat(b, t, false, "");
     } catch(e){
-      micEtat(b, t, false, e.code === "login_required" ? "Connectez-vous pour utiliser le micro" : e.code === "vide" ? "Je n'ai rien entendu, réessayez" : "Le micro n'a pas marché, réessayez");
+      micEtat(b, t, false, e.code === "login_required" ? "Connectez-vous pour utiliser le micro" : e.code === "vide" ? "Je n'ai rien entendu, réessayez" : e.code === "too_big" ? "Enregistrement trop long, dictez en plusieurs fois" : "Le micro n'a pas marché, réessayez");
       setTimeout(() => t.hidden = true, 4000);
     } finally { b.disabled = false }
   };
