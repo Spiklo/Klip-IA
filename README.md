@@ -14,14 +14,16 @@ Chaque demande à une fonction du serveur est comptée (`hit` dans `common.ts`, 
 | Recherche web de l'IA (`web`) | 5 | 50 |
 | Voix off (`voice`) | 15 | 100 |
 | Dictée au micro (`ecoute`) | 30 | 200 |
-| Recherche de médias (`media`) | 300 | 3000 |
+| Recherche de médias (`media`) | 1000 | 3000 |
 | Partage (`partage`) | 10 | 200 |
 | Signalement (`signal`) | 10 | 1000 |
 | Inscription (`signup`, par adresse IP) | 5 | 1000 |
 
 La dictée refuse aussi les enregistrements de plus de 5 Mo.
 
-Pour changer une limite : modifier les nombres de l'appel `hit(...)` dans la fonction concernée, reporter le total dans `CAPS` de `klipia-veille`, puis redéployer ces fonctions sur Supabase.
+La limite par membre peut aussi se régler sans redéployer, dans la table `klipia_cfg`, clé `limite_<fonction>` (ex. `limite_media` = 1000) : elle remplace alors le nombre écrit dans le code. Le total du site ne change pas.
+
+Pour changer une limite dans le code : modifier les nombres de l'appel `hit(...)` dans la fonction concernée, reporter le total dans `CAPS` de `klipia-veille`, puis redéployer ces fonctions sur Supabase.
 
 ## Création d'une vidéo
 
